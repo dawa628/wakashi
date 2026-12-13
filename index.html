@@ -77,7 +77,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 </head>
 <body>
   <!-- =================================================================
@@ -463,13 +463,20 @@
 
         <div class="field-group" style="margin-top: 18px;">
           <label>学生ですか？</label>
-          <div class="m3-chip-group" id="onb-student-chips">
-            <button type="button" class="m3-chip active" data-student="elementary"><span class="ms chip-check">check</span>小学生</button>
-            <button type="button" class="m3-chip" data-student="junior"><span class="ms chip-check">check</span>中学生</button>
-            <button type="button" class="m3-chip" data-student="high"><span class="ms chip-check">check</span>高校生</button>
-            <button type="button" class="m3-chip" data-student="univ"><span class="ms chip-check">check</span>大学生・専門</button>
-            <button type="button" class="m3-chip" data-student="parent"><span class="ms chip-check">check</span>学生ではない（親・大人）</button>
+          <div class="m3-chip-group" id="onb-group-chips">
+            <button type="button" class="m3-chip active" data-group="student"><span class="ms chip-check">check</span>学生</button>
+            <button type="button" class="m3-chip" data-group="adult"><span class="ms chip-check">check</span>大人（学生ではない）</button>
           </div>
+        </div>
+
+        <div class="field-group" style="margin-top: 14px;">
+          <label for="onb-detail-select" id="onb-detail-label">区分を選択</label>
+          <select id="onb-detail-select" class="m3-field"></select>
+        </div>
+
+        <div class="field-group hidden" id="onb-other-wrap" style="margin-top: 12px;">
+          <label for="onb-other-input">その他の内容を入力</label>
+          <input type="text" id="onb-other-input" class="m3-field" placeholder="例：フリーター、浪人生、など" maxlength="24" />
         </div>
 
         <div class="onb-nav-row">
@@ -1123,6 +1130,33 @@
             <label for="set-family-name">家の名前</label>
             <input type="text" id="set-family-name" class="m3-field" maxlength="20" required />
           </div>
+          <hr class="m3-divider" style="margin: 6px 0;" />
+          <div class="card-label">自分のプロフィール</div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="set-nickname">表示名</label>
+              <input type="text" id="set-nickname" class="m3-field" maxlength="20" required />
+            </div>
+            <div class="field-group">
+              <label for="set-birthday">生年月日</label>
+              <input type="date" id="set-birthday" class="m3-field" min="1920-01-01" max="2026-12-31" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label>学生ですか？</label>
+            <div class="m3-chip-group" id="set-group-chips">
+              <button type="button" class="m3-chip active" data-set-group="student"><span class="ms chip-check">check</span>学生</button>
+              <button type="button" class="m3-chip" data-set-group="adult"><span class="ms chip-check">check</span>大人（学生ではない）</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="set-detail-select" id="set-detail-label">区分を選択</label>
+            <select id="set-detail-select" class="m3-field"></select>
+          </div>
+          <div class="field-group hidden" id="set-other-wrap">
+            <label for="set-other-input">その他の内容を入力</label>
+            <input type="text" id="set-other-input" class="m3-field" placeholder="例：フリーター、など" maxlength="24" />
+          </div>
           <button type="submit" class="m3-btn-filled full-width">保存</button>
         </form>
         <hr class="m3-divider" />
@@ -1190,7 +1224,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=15"></script>
-  <script src="./app.js?v=15"></script>
+  <script src="./firebase-config.js?v=16"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>

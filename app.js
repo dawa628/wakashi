@@ -20,6 +20,26 @@
     parent: "親・大人"
   };
 
+  const PROFILE_OPTIONS = {
+    student: [
+      { value: "幼稚園・保育園", type: "elementary" },
+      { value: "小学生", type: "elementary" },
+      { value: "中学生", type: "junior" },
+      { value: "高校生", type: "high" },
+      { value: "専門学校生", type: "univ" },
+      { value: "大学生・大学院生", type: "univ" },
+      { value: "__other__", label: "その他（自由入力）", type: "junior" }
+    ],
+    adult: [
+      { value: "会社員", type: "parent" },
+      { value: "公務員", type: "parent" },
+      { value: "パート・アルバイト", type: "parent" },
+      { value: "自営業・フリーランス", type: "parent" },
+      { value: "専業主婦・主夫", type: "parent" },
+      { value: "__other__", label: "その他（自由入力）", type: "parent" }
+    ]
+  };
+
   const TEMPLATES = {
     chore: [
       { title: "お風呂わかし＋浴槽洗い", amount: 120, note: "お湯はりまで完了" },
@@ -55,7 +75,8 @@
         photoURL: "",
         birthday: "",
         age: null,
-        studentType: "junior"
+        studentType: "junior",
+        occupation: "中学生"
       },
       onboardingCompleted: false,
       family: {
@@ -77,6 +98,8 @@
   let activeApplyCat = "chore";
   let activeHistoryFilter = "all";
   let selectedStudentType = "junior";
+  let onbGroup = "student";
+  let setGroup = "student";
   let onboardingStep = "1";
   let pendingPhotoDataUrl = null;
   let pendingCashProofPhoto = null;
@@ -301,7 +324,8 @@
             const latestAge = calculateAgeFromBirthday(me.birthday);
             if (latestAge !== null && latestAge !== me.age) {
               me.age = latestAge;
-              me.roleLabel = `${STUDENT_LABELS[me.studentType] || ""}${latestAge ? `・${latestAge}歳` : ""}`;
+              const occ = me.occupation || STUDENT_LABELS[me.studentType] || "";
+              me.roleLabel = `${occ}${latestAge !== null ? `・${latestAge}歳` : ""}`;
               state.auth.age = latestAge;
               persistHouseToCloud();
               saveUserProfileDoc(state.family.inviteCode);
@@ -488,8 +512,73 @@
     document.getElementById("modal-accounts").classList.remove("hidden");
   }
 
+  function populateProfileSelect(group, selectEl, labelEl, otherWrapEl, otherInputEl, currentOccupation = "") {
+    const opts = PROFILE_OPTIONS[group] || PROFILE_OPTIONS.student;
+    labelEl.textContent = group === "student" ? "学年・学校区分" : "職業・区分";
+    selectEl.innerHTML = opts
+      .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label || o.value)}</option>`)
+      .join("");
+
+    const exact = opts.find((o) => o.value !== "__other__" && o.value === currentOccupation);
+    if (exact) {
+      selectEl.value = exact.value;
+      otherWrapEl.classList.add("hidden");
+      otherInputEl.value = "";
+    } else if (currentOccupation) {
+      selectEl.value = "__other__";
+      otherWrapEl.classList.remove("hidden");
+      otherInputEl.value = currentOccupation;
+    } else {
+      selectEl.value = opts[0].value;
+      otherWrapEl.classList.add("hidden");
+      otherInputEl.value = "";
+    }
+  }
+
+  function resolveProfileChoice(group, selectEl, otherInputEl) {
+    const val = selectEl.value;
+    const opts = PROFILE_OPTIONS[group] || PROFILE_OPTIONS.student;
+    if (val === "__other__") {
+      const custom = otherInputEl.value.trim();
+      return {
+        occupation: custom || (group === "adult" ? "その他（大人）" : "その他（学生）"),
+        studentType: group === "adult" ? "parent" : "junior"
+      };
+    }
+    const found = opts.find((o) => o.value === val) || opts[0];
+    return {
+      occupation: found.value,
+      studentType: found.type
+    };
+  }
+
+  function guessProfileFromAge(age) {
+    if (age === null || age === undefined) return { group: "student", occupation: "中学生", studentType: "junior" };
+    if (age <= 6) return { group: "student", occupation: "幼稚園・保育園", studentType: "elementary" };
+    if (age <= 12) return { group: "student", occupation: "小学生", studentType: "elementary" };
+    if (age <= 15) return { group: "student", occupation: "中学生", studentType: "junior" };
+    if (age <= 18) return { group: "student", occupation: "高校生", studentType: "high" };
+    if (age <= 22) return { group: "student", occupation: "大学生・大学院生", studentType: "univ" };
+    return { group: "adult", occupation: "会社員", studentType: "parent" };
+  }
+
   function openSettingsSheet() {
+    const me = currentUser();
     document.getElementById("set-family-name").value = state.family.name;
+    document.getElementById("set-nickname").value = me.name || state.auth.displayName || "";
+    document.getElementById("set-birthday").value = me.birthday || state.auth.birthday || "";
+    setGroup = me.role === "parent" ? "adult" : "student";
+    document.querySelectorAll("#set-group-chips .m3-chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.setGroup === setGroup);
+    });
+    populateProfileSelect(
+      setGroup,
+      document.getElementById("set-detail-select"),
+      document.getElementById("set-detail-label"),
+      document.getElementById("set-other-wrap"),
+      document.getElementById("set-other-input"),
+      me.occupation || state.auth.occupation || ""
+    );
     document.getElementById("modal-settings").classList.remove("hidden");
   }
 
@@ -558,9 +647,17 @@
       ? `${formatBirthdayJa(state.auth.birthday)}・誕生日が来ると自動で年齢が更新されます`
       : "";
 
-    document.querySelectorAll("#onb-student-chips .m3-chip").forEach((c) => {
-      c.classList.toggle("active", c.dataset.student === selectedStudentType);
+    document.querySelectorAll("#onb-group-chips .m3-chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.group === onbGroup);
     });
+    populateProfileSelect(
+      onbGroup,
+      document.getElementById("onb-detail-select"),
+      document.getElementById("onb-detail-label"),
+      document.getElementById("onb-other-wrap"),
+      document.getElementById("onb-other-input"),
+      state.auth.occupation || ""
+    );
 
     setOnboardingStep(onboardingStep);
   }
@@ -1694,14 +1791,16 @@
     return `WK-${Math.floor(1000 + Math.random() * 9000)}`;
   }
 
-  function buildMemberObject(nickname, birthday, age, studentType) {
+  function buildMemberObject(nickname, birthday, age, studentType, occupation) {
     const isParent = studentType === "parent";
+    const occLabel = occupation || STUDENT_LABELS[studentType] || (isParent ? "大人" : "学生");
     return {
       id: state.auth.uid,
       name: nickname,
       initial: nickname.slice(0, 1),
       role: isParent ? "parent" : "child",
-      roleLabel: `${STUDENT_LABELS[studentType] || ""}${age !== null ? `・${age}歳` : ""}`,
+      roleLabel: `${occLabel}${age !== null ? `・${age}歳` : ""}`,
+      occupation: occLabel,
       photoURL: state.auth.photoURL || "",
       birthday: birthday || "",
       age,
@@ -1883,13 +1982,26 @@
       btn.addEventListener("click", startGoogleLogin);
     });
 
-    document.querySelectorAll("#onb-student-chips .m3-chip").forEach((chip) => {
+    // オンボーディング：学生／大人 切替＆プルダウン＆その他入力
+    document.querySelectorAll("#onb-group-chips .m3-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        selectedStudentType = chip.dataset.student;
-        document.querySelectorAll("#onb-student-chips .m3-chip").forEach((c) => {
-          c.classList.toggle("active", c.dataset.student === selectedStudentType);
+        onbGroup = chip.dataset.group;
+        document.querySelectorAll("#onb-group-chips .m3-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.group === onbGroup);
         });
+        populateProfileSelect(
+          onbGroup,
+          document.getElementById("onb-detail-select"),
+          document.getElementById("onb-detail-label"),
+          document.getElementById("onb-other-wrap"),
+          document.getElementById("onb-other-input"),
+          ""
+        );
       });
+    });
+
+    document.getElementById("onb-detail-select").addEventListener("change", (e) => {
+      document.getElementById("onb-other-wrap").classList.toggle("hidden", e.target.value !== "__other__");
     });
 
     // Step 1 → Step 2（生年月日から年齢を自動計算）
@@ -1904,8 +2016,11 @@
       state.auth.displayName = nickname;
       state.auth.birthday = birthday;
       state.auth.age = age;
-      selectedStudentType = guessStudentTypeFromAge(age);
-      state.auth.studentType = selectedStudentType;
+      const guessed = guessProfileFromAge(age);
+      onbGroup = guessed.group;
+      selectedStudentType = guessed.studentType;
+      state.auth.studentType = guessed.studentType;
+      state.auth.occupation = guessed.occupation;
       onboardingStep = "2";
       renderOnboarding();
     });
@@ -1913,7 +2028,16 @@
     // Step 2 戻る / 次へ → Step 3（家を作る・家に入る選択）
     document.getElementById("btn-onb-back-1").addEventListener("click", () => setOnboardingStep("1"));
     document.getElementById("btn-onb-next-3").addEventListener("click", () => {
-      state.auth.studentType = selectedStudentType;
+      const sel = document.getElementById("onb-detail-select");
+      const oth = document.getElementById("onb-other-input");
+      if (sel.value === "__other__" && !oth.value.trim()) {
+        showSnackbar("その他の内容を入力してください");
+        return;
+      }
+      const resolved = resolveProfileChoice(onbGroup, sel, oth);
+      selectedStudentType = resolved.studentType;
+      state.auth.studentType = resolved.studentType;
+      state.auth.occupation = resolved.occupation;
       setOnboardingStep("3");
     });
 
@@ -1940,7 +2064,7 @@
       state.auth.birthday = birthday;
       state.auth.age = age;
       state.auth.studentType = selectedStudentType;
-      const member = buildMemberObject(nickname, birthday, age, selectedStudentType);
+      const member = buildMemberObject(nickname, birthday, age, selectedStudentType, state.auth.occupation);
 
       try {
         await db.collection("houses").doc(code).set({
@@ -1989,6 +2113,7 @@
         state.auth.age = age;
         state.auth.studentType = selectedStudentType;
 
+        const occLabel = state.auth.occupation || STUDENT_LABELS[selectedStudentType] || "";
         const existingMember = (data.members || {})[state.auth.uid];
         const member = existingMember
           ? {
@@ -1996,12 +2121,13 @@
               name: nickname,
               initial: nickname.slice(0, 1),
               role: selectedStudentType === "parent" ? "parent" : "child",
-              roleLabel: `${STUDENT_LABELS[selectedStudentType] || ""}・${age}歳`,
+              roleLabel: `${occLabel}・${age}歳`,
+              occupation: occLabel,
               birthday,
               age,
               studentType: selectedStudentType
             }
-          : buildMemberObject(nickname, birthday, age, selectedStudentType);
+          : buildMemberObject(nickname, birthday, age, selectedStudentType, occLabel);
 
         const nextMemberUids = Array.from(new Set([...(data.memberUids || []), state.auth.uid]));
         await houseRef.update({
@@ -2367,13 +2493,67 @@
       });
     });
 
+    // 設定モーダル：学生／大人切替＆その他入力
+    document.querySelectorAll("#set-group-chips .m3-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        setGroup = chip.dataset.setGroup;
+        document.querySelectorAll("#set-group-chips .m3-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.setGroup === setGroup);
+        });
+        populateProfileSelect(
+          setGroup,
+          document.getElementById("set-detail-select"),
+          document.getElementById("set-detail-label"),
+          document.getElementById("set-other-wrap"),
+          document.getElementById("set-other-input"),
+          ""
+        );
+      });
+    });
+
+    document.getElementById("set-detail-select").addEventListener("change", (e) => {
+      document.getElementById("set-other-wrap").classList.toggle("hidden", e.target.value !== "__other__");
+    });
+
     document.getElementById("settings-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      state.family.name = document.getElementById("set-family-name").value.trim() || "マイホーム";
+      const familyName = document.getElementById("set-family-name").value.trim() || "マイホーム";
+      const nickname = document.getElementById("set-nickname").value.trim() || currentUser().name;
+      const birthday = document.getElementById("set-birthday").value || currentUser().birthday || "";
+      const sel = document.getElementById("set-detail-select");
+      const oth = document.getElementById("set-other-input");
+      if (sel.value === "__other__" && !oth.value.trim()) {
+        showSnackbar("その他の内容を入力してください");
+        return;
+      }
+      const resolved = resolveProfileChoice(setGroup, sel, oth);
+      const age = calculateAgeFromBirthday(birthday) ?? currentUser().age ?? state.auth.age;
+      const isParent = resolved.studentType === "parent";
+
+      state.family.name = familyName;
+      state.auth.displayName = nickname;
+      state.auth.birthday = birthday;
+      state.auth.age = age;
+      state.auth.studentType = resolved.studentType;
+      state.auth.occupation = resolved.occupation;
+
+      const me = state.users[state.currentUserId];
+      if (me) {
+        me.name = nickname;
+        me.initial = nickname.slice(0, 1);
+        me.birthday = birthday;
+        me.age = age;
+        me.studentType = resolved.studentType;
+        me.occupation = resolved.occupation;
+        me.role = isParent ? "parent" : "child";
+        me.roleLabel = `${resolved.occupation}${age !== null ? `・${age}歳` : ""}`;
+      }
+
       document.getElementById("modal-settings").classList.add("hidden");
       await persistHouseToCloud();
+      await saveUserProfileDoc(state.family.inviteCode);
       renderAll();
-      showSnackbar("家の名前を保存しました");
+      showSnackbar("家とプロフィールの設定を保存しました");
     });
 
     document.getElementById("btn-reset-demo").addEventListener("click", async () => {

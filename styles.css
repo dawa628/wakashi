@@ -2231,15 +2231,17 @@ textarea {
 }
 
 .onb-title {
-  margin: 8px 0 0;
-  font-size: 28px;
+  margin: 0 0 8px;
+  font-size: 24px;
   font-weight: 700;
+  line-height: 1.35;
   letter-spacing: -0.02em;
 }
 
 .onb-sub {
-  margin: -10px 0 4px;
-  font-size: 14px;
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
   color: var(--md-on-surface-variant);
 }
 
