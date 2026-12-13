@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 公開後にあなたの実際のURLへ書き換えてください
+# Sitemap: https://your-wakashi-site.vercel.app/sitemap.xml

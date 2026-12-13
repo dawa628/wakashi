@@ -1,0 +1,17 @@
+{
+  "name": "わかし - 家族のお手伝い＆デジタルマネー",
+  "short_name": "わかし",
+  "description": "お手伝いも勉強も自分から見積もり・申請できる、家族のためのデジタルマネーアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF9F2",
+  "theme_color": "#FF6B35",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

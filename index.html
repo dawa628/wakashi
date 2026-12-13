@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F7F8FA" />
+  <title>わかし｜家族のお手伝い・勉強を申請できるデジタルマネーWebアプリ（無料）</title>
+  <meta name="description" content="「わかし」は子どもからお手伝いや勉強を見積もり申請・金額交渉できる、完全無料の家族向けデジタルマネーWebアプリ。貯金箱の金利体験、PayPay・現金への換金リクエスト、家族の沸騰メーターで毎日が楽しくなる！" />
+  <meta name="robots" content="index, follow" />
+  <!-- OGP（X・LINE等でURL共有したときのカード表示） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="わかし" />
+  <meta property="og:title" content="わかし｜家族のお手伝い＆デジタルマネーアプリ" />
+  <meta property="og:description" content="お手伝いも勉強も自分から申請＆交渉！家族みんなで使える無料のデジタルお小遣い・貯金箱Webアプリ。" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google検索向け構造化データ（JSON-LD） -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "わかし",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Android, iOS, Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "description": "家族のお手伝い・勉強を子どもから見積もり申請・交渉できるデジタルマネーWebアプリ。貯金箱の金利体験や換金リクエスト機能を搭載。"
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="m3-app">
+    <!-- ========== Navigation Rail（タブレット・PC） ========== -->
+    <aside class="m3-rail" aria-label="ナビゲーション">
+      <button class="m3-fab rail-fab" id="rail-fab-btn" title="申請・募集">
+        <span class="ms" id="rail-fab-icon">add</span>
+      </button>
+
+      <nav class="rail-nav">
+        <button class="m3-nav-item active" data-tab="tab-home">
+          <span class="nav-pill"><span class="ms">home</span></span>
+          <span class="nav-text">ホーム</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-review">
+          <span class="nav-pill">
+            <span class="ms">task_alt</span>
+            <span class="nav-dot hidden" data-review-badge>0</span>
+          </span>
+          <span class="nav-text">承認</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-bank">
+          <span class="nav-pill"><span class="ms">account_balance</span></span>
+          <span class="nav-text">銀行</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-history">
+          <span class="nav-pill"><span class="ms">receipt_long</span></span>
+          <span class="nav-text">通帳</span>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <button class="m3-icon-btn" id="rail-btn-theme" title="テーマ切替">
+          <span class="ms" id="rail-theme-icon">dark_mode</span>
+        </button>
+        <button class="m3-icon-btn" id="rail-btn-settings" title="設定">
+          <span class="ms">settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========== メインカラム ========== -->
+    <div class="m3-shell">
+      <!-- Top App Bar（Android標準スタイル：タイトル＋右上に丸アバター） -->
+      <header class="m3-topbar">
+        <div class="topbar-title-group">
+          <h1 class="topbar-title" id="topbar-title">わかし</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="m3-icon-btn" id="btn-sound" title="効果音">
+            <span class="ms" id="sound-icon">volume_up</span>
+          </button>
+          <button class="m3-icon-btn" id="btn-theme" title="テーマ切替">
+            <span class="ms" id="theme-icon">dark_mode</span>
+          </button>
+          <button class="m3-icon-btn" id="btn-settings" title="設定">
+            <span class="ms">settings</span>
+          </button>
+          <!-- Googleアプリ式アカウント切替アバター -->
+          <button class="account-avatar-btn" id="btn-account-menu" title="アカウント切替" aria-label="アカウント切替">
+            <span id="current-avatar-initial">レ</span>
+            <span class="avatar-dot hidden" id="avatar-alert-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- メインコンテンツ -->
+      <main class="m3-main" id="app-main">
+        <!-- ===================== TAB 1: ホーム ===================== -->
+        <section class="tab-panel active" id="tab-home">
+          <div class="adaptive-grid">
+            <div class="col-main">
+              <!-- ミニマルなGoogle Wallet風 残高カード -->
+              <div class="wallet-hero" id="wallet-card">
+                <div class="wallet-hero-top">
+                  <span class="wallet-caption" id="wallet-balance-label">残高</span>
+                  <span class="rank-pill" id="card-rank-badge">出世イナダ</span>
+                </div>
+
+                <div class="wallet-amount-line">
+                  <span class="wallet-num" id="card-balance">1,450</span>
+                  <span class="wallet-yen">円</span>
+                </div>
+
+                <div class="wallet-meta-row">
+                  <span id="card-savings-pill">貯金箱 500円</span>
+                  <span id="rank-next-remaining">次のランクまで 1,050円</span>
+                </div>
+
+                <div class="wallet-actions" id="quick-actions"></div>
+              </div>
+
+              <!-- 必要なときだけ出る1行アラート -->
+              <div id="home-alert-area"></div>
+
+              <!-- 募集クエスト（スッキリしたM3リスト） -->
+              <div class="m3-section">
+                <div class="section-header">
+                  <h2>クエスト</h2>
+                  <button class="m3-text-btn hidden" id="btn-goto-add-quest">追加</button>
+                </div>
+                <div class="m3-list-card" id="home-quest-list"></div>
+              </div>
+            </div>
+
+            <div class="col-side">
+              <!-- スリムな沸騰メーター -->
+              <div class="m3-surface-card">
+                <div class="boil-header">
+                  <div>
+                    <div class="card-label">家族の沸騰メーター</div>
+                    <div class="card-sub" id="boil-reward-text">100℃ご褒美：週末みんなで回転寿司</div>
+                  </div>
+                  <div class="boil-degree" id="boil-temp-badge">72℃</div>
+                </div>
+                <div class="m3-progress-track">
+                  <div class="m3-progress-bar" id="boil-liquid" style="width: 72%"></div>
+                </div>
+                <div class="boil-foot">
+                  <span><strong id="boil-current-pts">1,440</strong> / <span id="boil-target-pts">2,000</span>円</span>
+                  <span id="boil-remain-text">あと 560円</span>
+                </div>
+              </div>
+
+              <!-- 最近の履歴（3件だけ） -->
+              <div class="m3-section">
+                <div class="section-header">
+                  <h2>最近の動き</h2>
+                  <button class="m3-text-btn" id="btn-see-all-rank">すべて見る</button>
+                </div>
+                <div class="m3-list-card" id="home-recent-tx"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TAB 2: 承認・交渉 ===================== -->
+        <section class="tab-panel" id="tab-review">
+          <div id="review-content"></div>
+        </section>
+
+        <!-- ===================== TAB 3: 銀行・換金 ===================== -->
+        <section class="tab-panel" id="tab-bank">
+          <div class="adaptive-grid">
+            <div class="col-main">
+              <!-- 貯金箱 -->
+              <div class="m3-surface-card">
+                <div class="boil-header">
+                  <div>
+                    <div class="card-label">わかし貯金箱</div>
+                    <div class="card-sub">月利 <strong id="bank-rate-label">5%</strong>（来月 <span id="bank-next-interest">+25円</span>）</div>
+                  </div>
+                  <span class="ms card-icon-muted">savings</span>
+                </div>
+
+                <div class="stat-pair">
+                  <div class="stat-box">
+                    <span class="stat-label">貯金箱</span>
+                    <strong class="stat-val" id="vault-balance">500円</strong>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">お財布</span>
+                    <strong class="stat-val" id="vault-wallet-balance">1,450円</strong>
+                  </div>
+                </div>
+
+                <div class="inline-action-row">
+                  <input type="number" id="vault-amount" class="m3-field" min="10" step="10" value="100" aria-label="金額" />
+                  <button type="button" class="m3-btn-filled" id="btn-vault-deposit">預ける</button>
+                  <button type="button" class="m3-btn-outlined" id="btn-vault-withdraw">戻す</button>
+                </div>
+
+                <button type="button" class="m3-btn-tonal full-width" id="btn-sim-interest" style="margin-top: 12px;">
+                  <span class="ms">fast_forward</span>
+                  <span>1ヶ月進めて利息を受け取る</span>
+                </button>
+              </div>
+
+              <!-- 家族間送金 -->
+              <div class="m3-surface-card">
+                <div class="card-label" style="margin-bottom: 14px;">家族へ送金</div>
+                <form id="transfer-form" class="m3-form">
+                  <div class="field-row-2">
+                    <div class="field-group">
+                      <label for="transfer-to">送る相手</label>
+                      <select id="transfer-to" class="m3-field"></select>
+                    </div>
+                    <div class="field-group">
+                      <label for="transfer-amount">金額（円）</label>
+                      <input type="number" id="transfer-amount" class="m3-field" min="10" step="10" value="50" required />
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label for="transfer-memo">メモ</label>
+                    <input type="text" id="transfer-memo" class="m3-field" placeholder="ゴミ出し代わってくれてありがとう" required maxlength="40" />
+                  </div>
+                  <button type="submit" class="m3-btn-tonal full-width">送金する</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="col-side">
+              <!-- 換金リクエスト -->
+              <div class="m3-surface-card" id="cashout-card">
+                <div class="card-label">換金リクエスト</div>
+                <div class="card-sub" style="margin-bottom: 14px;">残高を親にリアル精算してもらいます</div>
+
+                <form id="cashout-form" class="m3-form">
+                  <div class="m3-chip-group" id="cashout-methods">
+                    <label class="m3-chip active">
+                      <input type="radio" name="cashoutMethod" value="PayPay" checked hidden />
+                      <span class="ms chip-check">check</span>
+                      <span>PayPay</span>
+                    </label>
+                    <label class="m3-chip">
+                      <input type="radio" name="cashoutMethod" value="現金" hidden />
+                      <span class="ms chip-check">check</span>
+                      <span>現金</span>
+                    </label>
+                    <label class="m3-chip">
+                      <input type="radio" name="cashoutMethod" value="ギフト券" hidden />
+                      <span class="ms chip-check">check</span>
+                      <span>ギフト券</span>
+                    </label>
+                    <label class="m3-chip">
+                      <input type="radio" name="cashoutMethod" value="チケット" hidden />
+                      <span class="ms chip-check">check</span>
+                      <span>チケット</span>
+                    </label>
+                  </div>
+
+                  <div class="field-row-2">
+                    <div class="field-group">
+                      <label for="cashout-amount">金額（円）</label>
+                      <input type="number" id="cashout-amount" class="m3-field" min="50" step="50" value="500" required />
+                    </div>
+                    <div class="field-group">
+                      <label for="cashout-memo">メモ</label>
+                      <input type="text" id="cashout-memo" class="m3-field" placeholder="用途（任意）" maxlength="30" />
+                    </div>
+                  </div>
+                  <button type="submit" class="m3-btn-filled full-width">換金をリクエスト</button>
+                </form>
+              </div>
+
+              <div class="m3-surface-card hidden" id="parent-bank-note">
+                <div class="card-label">精算について</div>
+                <p class="card-sub" style="margin-top: 6px; line-height: 1.6;">
+                  子どもからの換金リクエストは「承認」タブから精算完了できます。実際に現金やPayPayを渡したあとに完了を押すと残高が更新されます。
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TAB 4: 通帳・ランク ===================== -->
+        <section class="tab-panel" id="tab-history">
+          <div class="adaptive-grid">
+            <div class="col-side">
+              <div class="m3-section">
+                <div class="section-header">
+                  <h2>出世ランク</h2>
+                </div>
+                <div class="m3-list-card" id="family-rank-list"></div>
+                <div class="rank-caption">ワカシ(0円〜) → イナダ(1,000円〜) → ワラサ(2,500円〜) → ブリ(5,000円〜)</div>
+              </div>
+            </div>
+
+            <div class="col-main">
+              <div class="m3-section">
+                <div class="section-header">
+                  <h2>デジタル通帳</h2>
+                  <div class="m3-chip-group" id="history-filters">
+                    <button class="m3-chip active" data-filter="all"><span class="ms chip-check">check</span>すべて</button>
+                    <button class="m3-chip" data-filter="in"><span class="ms chip-check">check</span>収入</button>
+                    <button class="m3-chip" data-filter="out"><span class="ms chip-check">check</span>支出</button>
+                  </div>
+                </div>
+                <div class="m3-list-card" id="tx-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ========== スマホ用 Extended FAB ========== -->
+      <button class="m3-fab mobile-fab" id="mobile-fab-btn" aria-label="申請または募集">
+        <span class="ms" id="mobile-fab-icon">add</span>
+        <span class="fab-label" id="mobile-fab-label">申請</span>
+      </button>
+
+      <!-- ========== スマホ用 Navigation Bar（4タブ） ========== -->
+      <nav class="m3-bottom-bar" aria-label="メインナビゲーション">
+        <button class="m3-nav-item active" data-tab="tab-home">
+          <span class="nav-pill"><span class="ms">home</span></span>
+          <span class="nav-text">ホーム</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-review">
+          <span class="nav-pill">
+            <span class="ms">task_alt</span>
+            <span class="nav-dot hidden" data-review-badge>0</span>
+          </span>
+          <span class="nav-text">承認</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-bank">
+          <span class="nav-pill"><span class="ms">account_balance</span></span>
+          <span class="nav-text">銀行</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-history">
+          <span class="nav-pill"><span class="ms">receipt_long</span></span>
+          <span class="nav-text">通帳</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===================== Google式アカウント切替ダイアログ ===================== -->
+  <div class="modal-backdrop hidden" id="modal-accounts">
+    <div class="m3-dialog account-dialog">
+      <div class="dialog-head">
+        <div>
+          <div class="dialog-title" id="family-name-label">ワダ家</div>
+          <div class="card-sub">アカウントを切り替え（プロトタイプ体験）</div>
+        </div>
+        <button class="m3-icon-btn" data-close="modal-accounts"><span class="ms">close</span></button>
+      </div>
+      <div class="account-list" id="account-switcher-list"></div>
+    </div>
+  </div>
+
+  <!-- ===================== Modal Bottom Sheet：申請／募集 ===================== -->
+  <div class="sheet-backdrop hidden" id="sheet-apply">
+    <div class="m3-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body">
+        <!-- 子ども用 -->
+        <div id="apply-child-view">
+          <div class="dialog-head">
+            <h2 class="dialog-title">申請を作成</h2>
+            <button class="m3-icon-btn" data-close="sheet-apply"><span class="ms">close</span></button>
+          </div>
+
+          <div class="m3-chip-group" id="apply-cat-tabs" style="margin-bottom: 14px;">
+            <button type="button" class="m3-chip active" data-cat="chore"><span class="ms chip-check">check</span>お手伝い</button>
+            <button type="button" class="m3-chip" data-cat="study"><span class="ms chip-check">check</span>勉強</button>
+            <button type="button" class="m3-chip" data-cat="reverse"><span class="ms chip-check">check</span>親へお願い</button>
+          </div>
+
+          <div class="template-row" id="template-chips"></div>
+
+          <form id="apply-form" class="m3-form">
+            <div class="field-group">
+              <label for="apply-title">内容</label>
+              <input type="text" id="apply-title" class="m3-field" placeholder="お風呂わかし＋浴槽洗い" required maxlength="40" />
+            </div>
+
+            <div class="field-group">
+              <div class="amount-head">
+                <label for="apply-amount" id="apply-amount-label">希望金額</label>
+                <span class="amount-preview" id="apply-amount-live">100円</span>
+              </div>
+              <input type="range" id="apply-amount-range" min="10" max="500" step="10" value="100" class="m3-slider" />
+              <div class="amount-box">
+                <input type="number" id="apply-amount" class="m3-field" min="10" max="5000" step="10" value="100" required />
+                <span class="unit-label">円</span>
+              </div>
+              <p class="field-hint hidden" id="reverse-note">自分の残高を使って親にリクエストします</p>
+            </div>
+
+            <div class="field-group">
+              <label for="apply-note">メモ（任意）</label>
+              <textarea id="apply-note" class="m3-field" rows="2" placeholder="排水溝まで掃除したよ" maxlength="120"></textarea>
+            </div>
+
+            <div class="photo-row">
+              <label class="m3-btn-outlined" for="apply-photo" style="cursor: pointer;">
+                <span class="ms">photo_camera</span>
+                <span>写真を添付</span>
+              </label>
+              <input type="file" id="apply-photo" accept="image/*" hidden />
+              <div class="photo-thumb-wrap hidden" id="apply-photo-preview-wrap">
+                <img id="apply-photo-preview" alt="プレビュー" />
+                <button type="button" class="photo-del" id="btn-remove-photo"><span class="ms">close</span></button>
+              </div>
+            </div>
+
+            <button type="submit" class="m3-btn-filled full-width" id="btn-submit-apply">申請を送信</button>
+          </form>
+        </div>
+
+        <!-- 親用 -->
+        <div id="apply-parent-view" class="hidden">
+          <div class="dialog-head">
+            <h2 class="dialog-title">クエスト募集・ボーナス</h2>
+            <button class="m3-icon-btn" data-close="sheet-apply"><span class="ms">close</span></button>
+          </div>
+
+          <form id="quest-form" class="m3-form">
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="quest-cat">カテゴリ</label>
+                <select id="quest-cat" class="m3-field">
+                  <option value="chore">お手伝い</option>
+                  <option value="study">勉強</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="quest-reward">報酬（円）</label>
+                <input type="number" id="quest-reward" class="m3-field" min="10" max="3000" step="10" value="100" required />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="quest-title">クエスト内容</label>
+              <input type="text" id="quest-title" class="m3-field" placeholder="洗濯物をたたむ" required maxlength="36" />
+            </div>
+            <button type="submit" class="m3-btn-filled full-width">クエストを募集</button>
+          </form>
+
+          <hr class="m3-divider" />
+
+          <div class="card-label" style="margin-bottom: 10px;">ボーナスを直接贈る</div>
+          <form id="bonus-form" class="m3-form">
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="bonus-target">相手</label>
+                <select id="bonus-target" class="m3-field">
+                  <option value="ren">レン</option>
+                  <option value="mio">ミオ</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="bonus-amount">金額（円）</label>
+                <input type="number" id="bonus-amount" class="m3-field" min="10" max="5000" step="10" value="100" required />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="bonus-memo">メッセージ</label>
+              <input type="text" id="bonus-memo" class="m3-field" placeholder="テストお疲れさま" required maxlength="50" />
+            </div>
+            <button type="submit" class="m3-btn-tonal full-width">ボーナスを贈る</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Modal Bottom Sheet：交渉 ===================== -->
+  <div class="sheet-backdrop hidden" id="modal-negotiate">
+    <div class="m3-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body">
+        <div class="dialog-head">
+          <h2 class="dialog-title" id="neg-modal-title">金額の交渉</h2>
+          <button class="m3-icon-btn" data-close="modal-negotiate"><span class="ms">close</span></button>
+        </div>
+        <p class="card-sub" id="neg-modal-desc" style="margin-bottom: 14px;"></p>
+        <form id="negotiate-form" class="m3-form">
+          <input type="hidden" id="neg-req-id" />
+          <div class="field-group">
+            <label for="neg-amount">提案金額（円）</label>
+            <input type="number" id="neg-amount" class="m3-field" min="10" step="10" required />
+          </div>
+          <div class="field-group">
+            <label for="neg-comment">コメント</label>
+            <input type="text" id="neg-comment" class="m3-field" placeholder="条件を入力" required maxlength="80" />
+          </div>
+          <button type="submit" class="m3-btn-filled full-width">提案を送信</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Modal Bottom Sheet：設定 ===================== -->
+  <div class="sheet-backdrop hidden" id="modal-settings">
+    <div class="m3-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body">
+        <div class="dialog-head">
+          <h2 class="dialog-title">家族設定</h2>
+          <button class="m3-icon-btn" data-close="modal-settings"><span class="ms">close</span></button>
+        </div>
+        <form id="settings-form" class="m3-form">
+          <div class="field-group">
+            <label for="set-family-name">家族の名前</label>
+            <input type="text" id="set-family-name" class="m3-field" maxlength="20" required />
+          </div>
+          <div class="field-group">
+            <label for="set-boil-target">沸騰100℃の目標金額（円）</label>
+            <input type="number" id="set-boil-target" class="m3-field" min="300" step="100" required />
+          </div>
+          <div class="field-group">
+            <label for="set-boil-reward">100℃達成のご褒美</label>
+            <input type="text" id="set-boil-reward" class="m3-field" maxlength="40" required />
+          </div>
+          <div class="field-group">
+            <label for="set-interest-rate">貯金箱の月利（%）</label>
+            <input type="number" id="set-interest-rate" class="m3-field" min="1" max="30" step="1" required />
+          </div>
+          <button type="submit" class="m3-btn-filled full-width">保存</button>
+        </form>
+        <hr class="m3-divider" />
+        <button class="m3-btn-danger full-width" id="btn-reset-demo">デモデータを初期化</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== M3 Dialog：沸騰100℃お祝い ===================== -->
+  <div class="modal-backdrop hidden" id="modal-boil">
+    <div class="m3-dialog center-dialog">
+      <div class="dialog-hero-icon"><span class="ms">local_fire_department</span></div>
+      <h2 class="dialog-title">100℃ 沸騰達成</h2>
+      <p class="card-sub" style="margin: 8px 0 16px;">家族みんなの合計が目標に達しました</p>
+      <div class="reward-banner">
+        <span class="reward-kicker">REWARD</span>
+        <strong id="celebrate-reward-name">週末みんなで回転寿司</strong>
+      </div>
+      <button class="m3-btn-filled full-width" id="btn-reset-boil">次の目標へ</button>
+    </div>
+  </div>
+
+  <!-- ===================== M3 Dialog：写真拡大 ===================== -->
+  <div class="modal-backdrop hidden" id="modal-photo">
+    <div class="m3-dialog">
+      <div class="dialog-head">
+        <h2 class="dialog-title">添付写真</h2>
+        <button class="m3-icon-btn" data-close="modal-photo"><span class="ms">close</span></button>
+      </div>
+      <img id="modal-photo-img" class="modal-photo-img" alt="添付写真" />
+    </div>
+  </div>
+
+  <!-- M3 Snackbar -->
+  <div class="m3-snackbar-host" id="toast-container"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
