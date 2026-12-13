@@ -77,7 +77,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
   <!-- =================================================================
@@ -661,10 +661,10 @@
               <!-- 必要なときだけ出る1行アラート -->
               <div id="home-alert-area"></div>
 
-              <!-- 募集クエスト（スッキリしたM3リスト） -->
+              <!-- 募集リクエスト（スッキリしたM3リスト） -->
               <div class="m3-section">
                 <div class="section-header">
-                  <h2>クエスト</h2>
+                  <h2>リクエスト</h2>
                   <button class="m3-text-btn hidden" id="btn-goto-add-quest">追加</button>
                 </div>
                 <div class="m3-list-card" id="home-quest-list"></div>
@@ -793,9 +793,9 @@
       </main>
 
       <!-- ========== スマホ用 Extended FAB ========== -->
-      <button class="m3-fab mobile-fab" id="mobile-fab-btn" aria-label="申請または募集">
+      <button class="m3-fab mobile-fab" id="mobile-fab-btn" aria-label="お手伝いを申請する">
         <span class="ms" id="mobile-fab-icon">add</span>
-        <span class="fab-label" id="mobile-fab-label">申請</span>
+        <span class="fab-label" id="mobile-fab-label">お手伝いを申請する</span>
       </button>
 
       <!-- ========== スマホ用 Navigation Bar（4タブ） ========== -->
@@ -917,7 +917,7 @@
         <!-- 子ども用 -->
         <div id="apply-child-view">
           <div class="dialog-head">
-            <h2 class="dialog-title">申請を作成</h2>
+            <h2 class="dialog-title">お手伝いを申請する</h2>
             <button class="m3-icon-btn" data-close="sheet-apply"><span class="ms">close</span></button>
           </div>
 
@@ -965,14 +965,14 @@
               </div>
             </div>
 
-            <button type="submit" class="m3-btn-filled full-width" id="btn-submit-apply">申請を送信</button>
+            <button type="submit" class="m3-btn-filled full-width" id="btn-submit-apply">お手伝いを申請する</button>
           </form>
         </div>
 
         <!-- 親用 -->
         <div id="apply-parent-view" class="hidden">
           <div class="dialog-head">
-            <h2 class="dialog-title">クエスト募集・ボーナス</h2>
+            <h2 class="dialog-title">リクエスト募集・ボーナス</h2>
             <button class="m3-icon-btn" data-close="sheet-apply"><span class="ms">close</span></button>
           </div>
 
@@ -991,10 +991,10 @@
               </div>
             </div>
             <div class="field-group">
-              <label for="quest-title">クエスト内容</label>
+              <label for="quest-title">リクエスト内容</label>
               <input type="text" id="quest-title" class="m3-field" placeholder="洗濯物をたたむ" required maxlength="36" />
             </div>
-            <button type="submit" class="m3-btn-filled full-width">クエストを募集</button>
+            <button type="submit" class="m3-btn-filled full-width">リクエストを募集</button>
           </form>
 
           <hr class="m3-divider" />
@@ -1224,7 +1224,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=16"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./firebase-config.js?v=17"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

@@ -708,7 +708,7 @@
     const myBadge = countBadgesForUser(user.id);
     document.getElementById("avatar-alert-dot").classList.toggle("hidden", myBadge === 0);
 
-    document.getElementById("mobile-fab-label").textContent = isParent ? "募集" : "申請";
+    document.getElementById("mobile-fab-label").textContent = isParent ? "リクエスト募集" : "お手伝いを申請する";
     document.getElementById("mobile-fab-icon").textContent = isParent ? "campaign" : "add";
     document.getElementById("rail-fab-icon").textContent = isParent ? "campaign" : "add";
 
@@ -793,13 +793,13 @@
           <span class="ms">task_alt</span><span>承認する</span>
         </button>
         <button class="m3-btn-tonal" data-open-apply="1">
-          <span class="ms">add</span><span>クエスト募集</span>
+          <span class="ms">add</span><span>リクエスト募集</span>
         </button>
       `;
     } else {
       qa.innerHTML = `
         <button class="m3-btn-filled" data-open-apply="1">
-          <span class="ms">add</span><span>申請する</span>
+          <span class="ms">add</span><span>お手伝いを申請する</span>
         </button>
         <button class="m3-btn-tonal" data-open-cashout="1">
           <span class="ms">payments</span><span>現金で受け取る</span>
@@ -833,7 +833,7 @@
     document.getElementById("btn-goto-add-quest").classList.toggle("hidden", !isParent);
     const questEl = document.getElementById("home-quest-list");
     if (state.quests.length === 0) {
-      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在募集中のクエストはありません</div></div>`;
+      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在募集中のリクエストはありません</div></div>`;
     } else {
       questEl.innerHTML = state.quests
         .map(
@@ -862,7 +862,7 @@
           openApplySheet();
           document.getElementById("apply-title").value = q.title;
           setApplyAmount(q.reward);
-          document.getElementById("apply-note").value = "クエスト完了";
+          document.getElementById("apply-note").value = "リクエスト完了";
         });
       });
 
@@ -871,7 +871,7 @@
           state.quests = state.quests.filter((item) => item.id !== btn.dataset.delQuest);
           await persistHouseToCloud();
           renderAll();
-          showSnackbar("クエストを削除しました");
+          showSnackbar("リクエストを削除しました");
         });
       });
     }
@@ -924,7 +924,7 @@
     const isReverse = activeApplyCat === "reverse";
     document.getElementById("apply-amount-label").textContent = isReverse ? "使う金額" : "希望金額";
     document.getElementById("reverse-note").classList.toggle("hidden", !isReverse);
-    document.getElementById("btn-submit-apply").textContent = isReverse ? "お願いを送信" : "申請を送信";
+    document.getElementById("btn-submit-apply").textContent = isReverse ? "お願いを送信" : "お手伝いを申請する";
 
     const chipsEl = document.getElementById("template-chips");
     chipsEl.innerHTML = TEMPLATES[activeApplyCat]
@@ -2312,7 +2312,7 @@
       document.getElementById("sheet-apply").classList.add("hidden");
       await persistHouseToCloud();
       switchTab("tab-home");
-      showSnackbar("クエストを募集しました");
+      showSnackbar("リクエストを募集しました");
     });
 
     document.getElementById("bonus-form").addEventListener("submit", async (e) => {
