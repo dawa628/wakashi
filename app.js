@@ -1,7 +1,15 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "wakashi_android_m3_v5";
+  const THEME_STORAGE_KEY = "wakashi_theme_v9";
+  const SOUND_STORAGE_KEY = "wakashi_sound_v9";
+
+  const TAB_TITLES = {
+    "tab-home": "わかし",
+    "tab-review": "承認・交渉",
+    "tab-bank": "銀行・換金",
+    "tab-history": "通帳・ランク"
+  };
 
   const STUDENT_LABELS = {
     elementary: "小学生",
@@ -9,13 +17,6 @@
     high: "高校生",
     univ: "大学生・専門",
     parent: "親・大人"
-  };
-
-  const TAB_TITLES = {
-    "tab-home": "わかし",
-    "tab-review": "承認・交渉",
-    "tab-bank": "銀行・換金",
-    "tab-history": "通帳・ランク"
   };
 
   const RANKS = [
@@ -46,15 +47,14 @@
     ]
   };
 
-  function createDefaultState() {
-    const now = Date.now();
+  function createEmptyState() {
     return {
-      currentUserId: "ren",
-      soundEnabled: true,
-      theme: "light",
+      currentUserId: "",
+      soundEnabled: localStorage.getItem(SOUND_STORAGE_KEY) !== "false",
+      theme: localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light",
       auth: {
         signedIn: false,
-        mode: "none",
+        uid: "",
         email: "",
         displayName: "",
         photoURL: "",
@@ -63,108 +63,32 @@
       },
       onboardingCompleted: false,
       family: {
-        name: "ワダ家",
-        inviteCode: "WK-4829"
+        name: "",
+        inviteCode: "",
+        ownerUid: ""
       },
-      users: {
-        ren: { id: "ren", name: "レン", initial: "レ", role: "child", roleLabel: "子ども", balance: 1450, savings: 500, totalEarned: 1450 },
-        mama: { id: "mama", name: "ママ", initial: "マ", role: "parent", roleLabel: "親（管理者）", balance: 5000, savings: 0, totalEarned: 600 },
-        mio: { id: "mio", name: "ミオ", initial: "ミ", role: "child", roleLabel: "妹", balance: 780, savings: 200, totalEarned: 780 }
-      },
-      quests: [
-        { id: "q1", cat: "chore", title: "お風呂わかし＆追い焚き準備", reward: 100 },
-        { id: "q2", cat: "study", title: "漢字・英単語の小テスト練習", reward: 150 },
-        { id: "q3", cat: "chore", title: "玄関の靴をそろえる", reward: 50 }
-      ],
-      requests: [
-        {
-          id: "req1",
-          fromId: "ren",
-          cat: "chore",
-          title: "お風呂わかし＋排水溝掃除",
-          amount: 150,
-          note: "排水溝まで念入りに磨いたから150円どう？",
-          photo: null,
-          status: "pending",
-          negotiation: null,
-          createdAt: now - 1000 * 60 * 18
-        },
-        {
-          id: "req2",
-          fromId: "ren",
-          cat: "study",
-          title: "数学ワーク5ページ完了",
-          amount: 200,
-          note: "テスト範囲の図形を全部解いた",
-          photo: null,
-          status: "negotiating",
-          negotiation: {
-            by: "mama",
-            proposedAmount: 180,
-            comment: "丸つけまで終わったら200円にするよ。今は180円どう？"
-          },
-          createdAt: now - 1000 * 60 * 75
-        }
-      ],
-      cashouts: [
-        {
-          id: "co1",
-          fromId: "mio",
-          method: "PayPay",
-          amount: 300,
-          memo: "文房具を買いたい",
-          status: "pending",
-          createdAt: now - 1000 * 60 * 42
-        }
-      ],
-      transactions: [
-        { id: "tx1", userId: "ren", type: "in", icon: "menu_book", title: "英単語テスト満点", sub: "ママ承認・ボーナス+30円", amount: 180, createdAt: now - 1000 * 60 * 180 },
-        { id: "tx2", userId: "ren", type: "out", icon: "savings", title: "貯金箱へ預け入れ", sub: "お財布から移動", amount: 200, createdAt: now - 1000 * 60 * 320 },
-        { id: "tx3", userId: "mio", type: "in", icon: "cleaning_services", title: "洗濯物たたみ", sub: "ママ承認", amount: 120, createdAt: now - 1000 * 60 * 400 },
-        { id: "tx4", userId: "ren", type: "in", icon: "cleaning_services", title: "お風呂わかし＋掃除", sub: "ママ承認", amount: 120, createdAt: now - 1000 * 60 * 900 }
-      ]
+      memberUids: [],
+      users: {},
+      quests: [],
+      requests: [],
+      cashouts: [],
+      transactions: []
     };
   }
 
-  let state = loadState();
-  if (!state.auth) {
-    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "", age: null, studentType: "junior" };
-  }
-  if (typeof state.onboardingCompleted !== "boolean") {
-    state.onboardingCompleted = false;
-  }
-  if (!state.family.inviteCode) {
-    state.family.inviteCode = "WK-4829";
-  }
-  let selectedStudentType = state.auth.studentType || "junior";
+  let state = createEmptyState();
   let activeTab = "tab-home";
   let activeApplyCat = "chore";
   let activeHistoryFilter = "all";
+  let selectedStudentType = "junior";
   let pendingPhotoDataUrl = null;
   let audioCtx = null;
   let firebaseAuth = null;
+  let db = null;
+  let unsubscribeHouse = null;
   let lpSlideIdx = 0;
   let lpAutoPlay = true;
   let lpTimer = null;
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createDefaultState();
-      const parsed = JSON.parse(raw);
-      return parsed && parsed.users && parsed.family ? parsed : createDefaultState();
-    } catch {
-      return createDefaultState();
-    }
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      showSnackbar("保存容量がいっぱいです");
-    }
-  }
 
   function uid(prefix) {
     return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -211,7 +135,156 @@
   }
 
   function currentUser() {
-    return state.users[state.currentUserId];
+    return (
+      state.users[state.currentUserId] || {
+        id: state.auth.uid || "me",
+        name: state.auth.displayName || "ユーザー",
+        initial: (state.auth.displayName || "U").slice(0, 1),
+        role: "child",
+        roleLabel: "",
+        balance: 0,
+        savings: 0,
+        totalEarned: 0
+      }
+    );
+  }
+
+  /* ==================== Cloud Firestore 同期 ==================== */
+  async function persistHouseToCloud() {
+    if (!db || !state.family.inviteCode) return;
+    try {
+      await db.collection("houses").doc(state.family.inviteCode).update({
+        name: state.family.name,
+        memberUids: Object.keys(state.users),
+        members: state.users,
+        quests: state.quests,
+        requests: state.requests,
+        cashouts: state.cashouts,
+        transactions: state.transactions.slice(0, 100),
+        updatedAt: Date.now()
+      });
+    } catch (err) {
+      console.error("Firestore save error:", err);
+      showSnackbar("クラウド保存に失敗しました（通信または権限を確認してください）");
+    }
+  }
+
+  function stopHouseListener() {
+    if (unsubscribeHouse) {
+      unsubscribeHouse();
+      unsubscribeHouse = null;
+    }
+  }
+
+  function subscribeToHouse(houseCode) {
+    stopHouseListener();
+    if (!db || !houseCode) return;
+    unsubscribeHouse = db
+      .collection("houses")
+      .doc(houseCode)
+      .onSnapshot(
+        (doc) => {
+          if (!doc.exists) {
+            state.onboardingCompleted = false;
+            state.family = { name: "", inviteCode: "", ownerUid: "" };
+            state.users = {};
+            state.quests = [];
+            state.requests = [];
+            state.cashouts = [];
+            state.transactions = [];
+            renderAll();
+            return;
+          }
+          const data = doc.data();
+          const members = data.members || {};
+          if (!members[state.auth.uid]) {
+            // 自分が家から削除された場合
+            state.onboardingCompleted = false;
+            renderAll();
+            return;
+          }
+          state.family = {
+            name: data.name || "マイホーム",
+            inviteCode: data.code || houseCode,
+            ownerUid: data.ownerUid || ""
+          };
+          state.memberUids = Array.isArray(data.memberUids) ? data.memberUids : Object.keys(members);
+          state.users = members;
+          state.quests = Array.isArray(data.quests) ? data.quests : [];
+          state.requests = Array.isArray(data.requests) ? data.requests : [];
+          state.cashouts = Array.isArray(data.cashouts) ? data.cashouts : [];
+          state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+          state.currentUserId = state.auth.uid;
+          state.onboardingCompleted = true;
+          renderAll();
+        },
+        (err) => {
+          console.error("Firestore snapshot error:", err);
+          showSnackbar("クラウド同期の読み込みに失敗しました");
+        }
+      );
+  }
+
+  async function saveUserProfileDoc(houseId) {
+    if (!db || !state.auth.uid) return;
+    const isParent = state.auth.studentType === "parent";
+    await db
+      .collection("users")
+      .doc(state.auth.uid)
+      .set(
+        {
+          uid: state.auth.uid,
+          email: state.auth.email || "",
+          displayName: state.auth.displayName || "ユーザー",
+          photoURL: state.auth.photoURL || "",
+          age: state.auth.age ?? null,
+          studentType: state.auth.studentType || "junior",
+          role: isParent ? "parent" : "child",
+          houseId: houseId || null,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+  }
+
+  async function loadSignedInUserFromCloud(fbUser) {
+    state.auth.signedIn = true;
+    state.auth.uid = fbUser.uid;
+    state.auth.email = fbUser.email || "";
+    state.auth.displayName = state.auth.displayName || fbUser.displayName || "Googleユーザー";
+    state.auth.photoURL = fbUser.photoURL || "";
+    state.currentUserId = fbUser.uid;
+
+    if (!db) {
+      renderAll();
+      return;
+    }
+
+    try {
+      const userSnap = await db.collection("users").doc(fbUser.uid).get();
+      if (userSnap.exists) {
+        const uData = userSnap.data();
+        if (uData.displayName) state.auth.displayName = uData.displayName;
+        if (uData.age) state.auth.age = uData.age;
+        if (uData.studentType) {
+          state.auth.studentType = uData.studentType;
+          selectedStudentType = uData.studentType;
+        }
+        if (uData.houseId) {
+          const houseSnap = await db.collection("houses").doc(uData.houseId).get();
+          if (houseSnap.exists && houseSnap.data().members && houseSnap.data().members[fbUser.uid]) {
+            subscribeToHouse(uData.houseId);
+            return;
+          }
+        }
+      }
+      state.onboardingCompleted = false;
+      renderAll();
+    } catch (err) {
+      console.error("User load error:", err);
+      state.onboardingCompleted = false;
+      renderAll();
+    }
   }
 
   /* ==================== Theme & Sound ==================== */
@@ -227,7 +300,7 @@
 
   function toggleTheme() {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    saveState();
+    localStorage.setItem(THEME_STORAGE_KEY, state.theme);
     applyTheme();
     showSnackbar(state.theme === "dark" ? "ダークテーマに切り替えました" : "ライトテーマに切り替えました");
   }
@@ -274,7 +347,7 @@
       el.style.opacity = "0";
       el.style.transition = "opacity 0.2s ease";
       setTimeout(() => el.remove(), 220);
-    }, 2600);
+    }, 2800);
   }
 
   /* ==================== Domain Helpers ==================== */
@@ -293,6 +366,7 @@
 
   function countBadgesForUser(userId) {
     const u = state.users[userId];
+    if (!u) return 0;
     if (u.role === "parent") {
       return (
         state.requests.filter((r) => r.status === "pending").length +
@@ -358,7 +432,7 @@
     }
     document.getElementById("onb-birthday-hint").textContent = state.auth.age
       ? `Googleアカウントから年齢（${state.auth.age}歳）を読み取りました。学生区分を確認してください。`
-      : "年齢と学生区分を入力してください（Googleアカウントで誕生日が非公開の場合は手入力できます）";
+      : "年齢と学生区分を入力してください（クラウドに保存されます）";
 
     document.querySelectorAll("#onb-student-chips .m3-chip").forEach((c) => {
       c.classList.toggle("active", c.dataset.student === selectedStudentType);
@@ -368,6 +442,7 @@
   function renderAll() {
     syncViewVisibility();
     applyTheme();
+    if (!state.auth.signedIn || !state.onboardingCompleted) return;
     renderChrome();
     renderHome();
     renderApplySheet();
@@ -380,8 +455,8 @@
     const user = currentUser();
     const isParent = user.role === "parent";
 
-    document.getElementById("family-name-label").textContent = state.family.name;
-    document.getElementById("house-invite-code").textContent = state.family.inviteCode || "WK-4829";
+    document.getElementById("family-name-label").textContent = state.family.name || "マイホーム";
+    document.getElementById("house-invite-code").textContent = state.family.inviteCode || "----";
     document.getElementById("sound-icon").textContent = state.soundEnabled ? "volume_up" : "volume_off";
 
     const signedLabel = document.getElementById("google-signed-in-label");
@@ -392,31 +467,25 @@
       ]
         .filter(Boolean)
         .join("・");
-      signedLabel.textContent = state.auth.email
-        ? `${state.auth.email}${profileMeta ? `（${profileMeta}）` : ""}`
-        : profileMeta || "ログイン中";
+      signedLabel.textContent = `${state.auth.email || ""}${profileMeta ? `（${profileMeta}）` : ""}`;
     }
 
     const avBtn = document.getElementById("btn-account-menu");
     avBtn.classList.toggle("is-parent", isParent);
     const avInner = document.getElementById("current-avatar-initial");
-    if (state.auth.mode === "firebase" && state.auth.photoURL) {
+    if (state.auth.photoURL) {
       avInner.innerHTML = `<img src="${escapeHtml(state.auth.photoURL)}" alt="Googleプロフィール" />`;
     } else {
       avInner.textContent = user.initial;
     }
 
-    // 他アカウントに未読があるかドット表示
-    const anyOtherAlert = Object.keys(state.users).some((id) => id !== user.id && countBadgesForUser(id) > 0);
-    document.getElementById("avatar-alert-dot").classList.toggle("hidden", !anyOtherAlert);
+    const myBadge = countBadgesForUser(user.id);
+    document.getElementById("avatar-alert-dot").classList.toggle("hidden", myBadge === 0);
 
-    // FAB
     document.getElementById("mobile-fab-label").textContent = isParent ? "募集" : "申請";
     document.getElementById("mobile-fab-icon").textContent = isParent ? "campaign" : "add";
     document.getElementById("rail-fab-icon").textContent = isParent ? "campaign" : "add";
 
-    // ナビバッジ
-    const myBadge = countBadgesForUser(user.id);
     document.querySelectorAll("[data-review-badge]").forEach((el) => {
       if (myBadge > 0) {
         el.textContent = String(myBadge);
@@ -427,9 +496,9 @@
     });
   }
 
-  function deleteFamilyMember(memberId) {
+  async function deleteFamilyMember(memberId) {
     if (memberId === state.currentUserId) {
-      showSnackbar("現在使用中のアカウントは削除できません");
+      showSnackbar("自分のアカウントは下の「自分のアカウントを削除」から削除してください");
       return;
     }
     const target = state.users[memberId];
@@ -438,48 +507,40 @@
     state.requests = state.requests.filter((r) => r.fromId !== memberId);
     state.cashouts = state.cashouts.filter((c) => c.fromId !== memberId);
     state.transactions = state.transactions.filter((tx) => tx.userId !== memberId);
-    saveState();
+    await persistHouseToCloud();
     renderAll();
     renderAccountSwitcher();
-    showSnackbar(`${target.name} を削除しました`);
+    showSnackbar(`${target.name} を家から削除しました`);
   }
 
   function renderAccountSwitcher() {
     const listEl = document.getElementById("account-switcher-list");
+    const me = currentUser();
+    const canRemoveOthers = me.role === "parent" || state.family.ownerUid === me.id;
     listEl.innerHTML = Object.values(state.users)
       .map((u) => {
-        const isActive = u.id === state.currentUserId;
-        const badge = countBadgesForUser(u.id);
+        const isMe = u.id === state.currentUserId;
         return `
           <div class="account-row-wrap">
-            <button class="account-row ${isActive ? "active" : ""}" data-switch-user="${u.id}">
-              <span class="acc-circle ${u.role === "parent" ? "is-parent" : ""}">${escapeHtml(u.initial)}</span>
+            <div class="account-row ${isMe ? "active" : ""}" style="cursor: default;">
+              <span class="acc-circle ${u.role === "parent" ? "is-parent" : ""}">
+                ${u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />` : escapeHtml(u.initial)}
+              </span>
               <div class="acc-info">
-                <div class="acc-name">${escapeHtml(u.name)}</div>
+                <div class="acc-name">${escapeHtml(u.name)}${isMe ? "（あなた）" : ""}</div>
                 <div class="acc-role">${escapeHtml(u.roleLabel)}・残高 ${fmt(u.balance)}円</div>
               </div>
-              ${badge > 0 ? `<span class="status-tag negotiating">${badge}件</span>` : ""}
-              ${isActive ? `<span class="ms">check</span>` : ""}
-            </button>
+              ${isMe ? `<span class="ms">check</span>` : ""}
+            </div>
             ${
-              isActive
-                ? ""
-                : `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除" aria-label="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
+              !isMe && canRemoveOthers
+                ? `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
+                : ""
             }
           </div>
         `;
       })
       .join("");
-
-    listEl.querySelectorAll("[data-switch-user]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.currentUserId = btn.dataset.switchUser;
-        saveState();
-        document.getElementById("modal-accounts").classList.add("hidden");
-        renderAll();
-        showSnackbar(`${currentUser().name}（${currentUser().roleLabel}）に切り替えました`);
-      });
-    });
 
     listEl.querySelectorAll("[data-delete-member]").forEach((btn) => {
       btn.addEventListener("click", () => deleteFamilyMember(btn.dataset.deleteMember));
@@ -492,20 +553,19 @@
     const rank = getRank(user.totalEarned);
 
     document.getElementById("wallet-balance-label").textContent = isParent
-      ? `${user.name}・予算メモ`
+      ? `${user.name}・管理アカウント`
       : `${user.name}の残高`;
-    document.getElementById("card-rank-badge").textContent = isParent ? "管理者" : rank.name;
+    document.getElementById("card-rank-badge").textContent = isParent ? "親・管理者" : rank.name;
     document.getElementById("card-balance").textContent = fmt(user.balance);
     document.getElementById("card-savings-pill").textContent = isParent
       ? `家族メンバー ${Object.keys(state.users).length}人`
       : `貯金箱 ${fmt(user.savings)}円`;
     document.getElementById("rank-next-remaining").textContent = isParent
-      ? `未対応 ${countBadgesForUser("mama")}件`
+      ? `未対応 ${countBadgesForUser(user.id)}件`
       : rank.next
       ? `次「${rank.next}」まで ${fmt(rank.nextMin - user.totalEarned)}円`
       : "最高ランク達成";
 
-    // ウォレット内アクション（2ボタンでスッキリ）
     const qa = document.getElementById("quick-actions");
     if (isParent) {
       qa.innerHTML = `
@@ -529,13 +589,12 @@
     qa.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.go)));
     qa.querySelectorAll("[data-open-apply]").forEach((b) => b.addEventListener("click", openApplySheet));
 
-    // アラート（必要なときだけ）
     const alertArea = document.getElementById("home-alert-area");
     const myBadge = countBadgesForUser(user.id);
     if (myBadge > 0) {
       const msg = isParent
         ? `未対応の申請・換金が ${myBadge}件 あります`
-        : `ママから金額交渉が ${myBadge}件 届いています`;
+        : `金額交渉が ${myBadge}件 届いています`;
       alertArea.innerHTML = `
         <div class="m3-alert-banner" id="alert-jump-review">
           <div class="m3-alert-left">
@@ -550,7 +609,6 @@
       alertArea.innerHTML = "";
     }
 
-    // クエストリスト
     document.getElementById("btn-goto-add-quest").classList.toggle("hidden", !isParent);
     const questEl = document.getElementById("home-quest-list");
     if (state.quests.length === 0) {
@@ -588,25 +646,23 @@
       });
 
       questEl.querySelectorAll("[data-del-quest]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           state.quests = state.quests.filter((item) => item.id !== btn.dataset.delQuest);
-          saveState();
+          await persistHouseToCloud();
           renderAll();
           showSnackbar("クエストを削除しました");
         });
       });
     }
 
-    // 最近の動き（3件のみ）
     const recent = state.transactions
       .filter((tx) => (isParent ? true : tx.userId === user.id))
       .slice(0, 3);
     const recentEl = document.getElementById("home-recent-tx");
-    if (recent.length === 0) {
-      recentEl.innerHTML = `<div class="list-row"><div class="list-sub">まだ履歴がありません</div></div>`;
-    } else {
-      recentEl.innerHTML = recent.map((tx) => renderTxRow(tx, isParent)).join("");
-    }
+    recentEl.innerHTML =
+      recent.length === 0
+        ? `<div class="list-row"><div class="list-sub">まだ履歴がありません</div></div>`
+        : recent.map((tx) => renderTxRow(tx, isParent)).join("");
   }
 
   function renderTxRow(tx, showOwner) {
@@ -632,11 +688,11 @@
     document.getElementById("apply-parent-view").classList.toggle("hidden", !isParent);
     if (isParent) {
       const bonusSelect = document.getElementById("bonus-target");
-      const children = Object.values(state.users).filter((u) => u.id !== currentUser().id);
+      const others = Object.values(state.users).filter((u) => u.id !== currentUser().id);
       bonusSelect.innerHTML =
-        children.length === 0
-          ? `<option value="">贈る相手の家族がいません</option>`
-          : children.map((u) => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join("");
+        others.length === 0
+          ? `<option value="">贈る相手の家族がいません（招待コードで呼んでください）</option>`
+          : others.map((u) => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join("");
       return;
     }
 
@@ -746,7 +802,7 @@
   }
 
   function renderParentReqCard(r) {
-    const sender = state.users[r.fromId];
+    const sender = state.users[r.fromId] || { name: "メンバー" };
     const isReverse = r.cat === "reverse";
     const isNeg = r.status === "negotiating";
     return `
@@ -783,7 +839,7 @@
   }
 
   function renderParentCashoutCard(c) {
-    const sender = state.users[c.fromId];
+    const sender = state.users[c.fromId] || { name: "メンバー", balance: 0 };
     return `
       <div class="req-item">
         <div class="req-top">
@@ -821,7 +877,7 @@
           r.status === "negotiating" && r.negotiation
             ? `
             <div class="neg-box">
-              <strong>ママからの提案：${fmt(r.negotiation.proposedAmount)}円</strong><br />
+              <strong>提案金額：${fmt(r.negotiation.proposedAmount)}円</strong><br />
               ${escapeHtml(r.negotiation.comment)}
             </div>
             <div class="req-btn-row">
@@ -835,11 +891,12 @@
     `;
   }
 
-  function approveRequest(reqId, bonus = 0) {
+  async function approveRequest(reqId, bonus = 0) {
     const req = state.requests.find((r) => r.id === reqId);
     if (!req) return;
     const child = state.users[req.fromId];
-    const parent = state.users.mama;
+    const approver = currentUser();
+    if (!child) return;
 
     if (req.cat === "reverse") {
       if (child.balance < req.amount) {
@@ -847,11 +904,11 @@
         return;
       }
       child.balance -= req.amount;
-      parent.balance += req.amount;
+      approver.balance += req.amount;
       req.status = "approved";
       req.finalAmount = req.amount;
-      addTransaction(child.id, "out", "volunteer_activism", req.title, "親へのお願い承認", req.amount);
-      addTransaction(parent.id, "in", "volunteer_activism", `${child.name}のお願い`, req.title, req.amount);
+      addTransaction(child.id, "out", "volunteer_activism", req.title, "お願い承認", req.amount);
+      addTransaction(approver.id, "in", "volunteer_activism", `${child.name}のお願い`, req.title, req.amount);
       playCoinSound();
       showSnackbar(`${child.name}のお願いを引き受けました`);
     } else {
@@ -865,13 +922,13 @@
         "in",
         getCatIcon(req.cat),
         req.title,
-        bonus > 0 ? `ママ承認・ボーナス+${bonus}円` : "ママ承認",
+        bonus > 0 ? `${approver.name}承認・ボーナス+${bonus}円` : `${approver.name}承認`,
         total
       );
       playCoinSound();
       showSnackbar(`${child.name}に +${fmt(total)}円 付与しました`);
     }
-    saveState();
+    await persistHouseToCloud();
     renderAll();
   }
 
@@ -879,11 +936,11 @@
     box.querySelectorAll("[data-approve]").forEach((b) => b.addEventListener("click", () => approveRequest(b.dataset.approve, 0)));
     box.querySelectorAll("[data-bonus]").forEach((b) => b.addEventListener("click", () => approveRequest(b.dataset.bonus, 50)));
     box.querySelectorAll("[data-reject]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         const req = state.requests.find((r) => r.id === b.dataset.reject);
         if (!req) return;
         req.status = "rejected";
-        saveState();
+        await persistHouseToCloud();
         renderAll();
         showSnackbar("見送りにしました");
       })
@@ -892,29 +949,29 @@
       b.addEventListener("click", () => openNegotiateModal(b.dataset.negotiate, "parent"))
     );
     box.querySelectorAll("[data-complete-cashout]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         const co = state.cashouts.find((c) => c.id === b.dataset.completeCashout);
         if (!co) return;
         const child = state.users[co.fromId];
-        if (child.balance < co.amount) {
-          showSnackbar(`${child.name}の残高が不足しています`);
+        if (!child || child.balance < co.amount) {
+          showSnackbar("残高が不足しています");
           return;
         }
         child.balance -= co.amount;
         co.status = "completed";
         addTransaction(child.id, "out", "payments", `換金完了（${co.method}）`, co.memo || "精算済み", co.amount);
-        saveState();
+        await persistHouseToCloud();
         playCoinSound();
         renderAll();
         showSnackbar(`${child.name}への ${fmt(co.amount)}円 精算を完了しました`);
       })
     );
     box.querySelectorAll("[data-reject-cashout]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         const co = state.cashouts.find((c) => c.id === b.dataset.rejectCashout);
         if (!co) return;
         co.status = "rejected";
-        saveState();
+        await persistHouseToCloud();
         renderAll();
         showSnackbar("換金リクエストを見送りました");
       })
@@ -924,17 +981,18 @@
 
   function bindChildReviewEvents(box) {
     box.querySelectorAll("[data-accept-neg]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         const req = state.requests.find((r) => r.id === b.dataset.acceptNeg);
         if (!req || !req.negotiation) return;
         const agreed = req.negotiation.proposedAmount;
         const child = state.users[req.fromId];
+        if (!child) return;
         child.balance += agreed;
         child.totalEarned += agreed;
         req.status = "approved";
         req.finalAmount = agreed;
         addTransaction(child.id, "in", getCatIcon(req.cat), req.title, "交渉成立", agreed);
-        saveState();
+        await persistHouseToCloud();
         playCoinSound();
         renderAll();
         showSnackbar(`交渉成立！+${fmt(agreed)}円 受け取りました`);
@@ -994,6 +1052,7 @@
   function renderHistoryTab() {
     const user = currentUser();
     const ranked = Object.values(state.users).sort((a, b) => b.totalEarned - a.totalEarned);
+    const canRemoveOthers = user.role === "parent" || state.family.ownerUid === user.id;
 
     const rankEl = document.getElementById("family-rank-list");
     rankEl.innerHTML = ranked
@@ -1009,9 +1068,9 @@
             </div>
             <div class="list-trailing">${fmt(u.totalEarned)}円</div>
             ${
-              isMe
-                ? ""
-                : `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除" aria-label="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
+              !isMe && canRemoveOthers
+                ? `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
+                : ""
             }
           </div>
         `;
@@ -1045,12 +1104,12 @@
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, 480 / img.width);
+        const scale = Math.min(1, 360 / img.width);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        pendingPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        pendingPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.65);
         document.getElementById("apply-photo-preview").src = pendingPhotoDataUrl;
         document.getElementById("apply-photo-preview-wrap").classList.remove("hidden");
       };
@@ -1094,23 +1153,24 @@
     return `WK-${Math.floor(1000 + Math.random() * 9000)}`;
   }
 
-  function applyOnboardingProfileToCurrentUser(nickname, age, studentType) {
+  function buildMemberObject(nickname, age, studentType) {
     const isParent = studentType === "parent";
-    const preferredId = isParent ? "mama" : "ren";
-    const targetId = state.users[preferredId] ? preferredId : state.currentUserId;
-    state.currentUserId = targetId;
-    const u = state.users[targetId];
-    u.name = nickname;
-    u.initial = nickname.slice(0, 1);
-    u.role = isParent ? "parent" : "child";
-    u.roleLabel = `${STUDENT_LABELS[studentType] || ""}${age ? `・${age}歳` : ""}`;
-    state.auth.age = age;
-    state.auth.studentType = studentType;
-    state.auth.displayName = nickname;
-    selectedStudentType = studentType;
+    return {
+      id: state.auth.uid,
+      name: nickname,
+      initial: nickname.slice(0, 1),
+      role: isParent ? "parent" : "child",
+      roleLabel: `${STUDENT_LABELS[studentType] || ""}${age ? `・${age}歳` : ""}`,
+      photoURL: state.auth.photoURL || "",
+      age,
+      studentType,
+      balance: 0,
+      savings: 0,
+      totalEarned: 0
+    };
   }
 
-  function initFirebaseAuthIfConfigured() {
+  function initFirebase() {
     const cfg = window.WAKASHI_FIREBASE_CONFIG;
     if (!cfg || !cfg.apiKey || !window.firebase) return;
     try {
@@ -1118,76 +1178,63 @@
         window.firebase.initializeApp(cfg);
       }
       firebaseAuth = window.firebase.auth();
+      db = window.firebase.firestore();
       firebaseAuth.onAuthStateChanged((fbUser) => {
         if (fbUser) {
-          state.auth = {
-            ...state.auth,
-            signedIn: true,
-            mode: "firebase",
-            email: fbUser.email || "",
-            displayName: fbUser.displayName || state.auth.displayName || "Googleユーザー",
-            photoURL: fbUser.photoURL || ""
-          };
-          saveState();
+          loadSignedInUserFromCloud(fbUser);
+        } else {
+          stopHouseListener();
+          state = createEmptyState();
           renderAll();
         }
       });
-    } catch {
-      firebaseAuth = null;
+    } catch (err) {
+      console.error("Firebase init error:", err);
     }
   }
 
   async function startGoogleLogin() {
-    if (firebaseAuth) {
-      let result = null;
-      try {
-        const provider = new window.firebase.auth.GoogleAuthProvider();
-        provider.addScope("https://www.googleapis.com/auth/user.birthday.read");
-        result = await firebaseAuth.signInWithPopup(provider);
-      } catch (err) {
-        // 誕生日スコープで拒否・未承認の場合は標準Googleログインで自動リトライ
-        try {
-          const fallbackProvider = new window.firebase.auth.GoogleAuthProvider();
-          result = await firebaseAuth.signInWithPopup(fallbackProvider);
-        } catch {
-          showSnackbar("Googleログインがキャンセルされました");
-          return;
-        }
-      }
-      if (result && result.user) {
-        const token = result.credential && result.credential.accessToken;
-        const age = await tryFetchGoogleAge(token);
-        const guessed = guessStudentTypeFromAge(age);
-        selectedStudentType = guessed;
-        state.auth = {
-          signedIn: true,
-          mode: "firebase",
-          email: result.user.email || "",
-          displayName: result.user.displayName || "Googleユーザー",
-          photoURL: result.user.photoURL || "",
-          age,
-          studentType: guessed
-        };
-        saveState();
-        renderAll();
-        showSnackbar("Googleアカウントでログインしました");
-      }
+    if (!firebaseAuth) {
+      showSnackbar("Firebase が初期化されていません");
       return;
     }
-    document.getElementById("modal-google-demo").classList.remove("hidden");
+    let result = null;
+    try {
+      const provider = new window.firebase.auth.GoogleAuthProvider();
+      provider.addScope("https://www.googleapis.com/auth/user.birthday.read");
+      result = await firebaseAuth.signInWithPopup(provider);
+    } catch {
+      try {
+        const fallbackProvider = new window.firebase.auth.GoogleAuthProvider();
+        result = await firebaseAuth.signInWithPopup(fallbackProvider);
+      } catch {
+        showSnackbar("Googleログインがキャンセルされました");
+        return;
+      }
+    }
+    if (result && result.user) {
+      const token = result.credential && result.credential.accessToken;
+      const age = await tryFetchGoogleAge(token);
+      if (age) {
+        state.auth.age = age;
+        state.auth.studentType = guessStudentTypeFromAge(age);
+        selectedStudentType = state.auth.studentType;
+      }
+      await loadSignedInUserFromCloud(result.user);
+      showSnackbar("Googleアカウントでログインしました");
+    }
   }
 
   async function logoutUser() {
-    if (firebaseAuth && state.auth.mode === "firebase") {
+    stopHouseListener();
+    if (firebaseAuth) {
       try {
         await firebaseAuth.signOut();
       } catch {
         // ignore
       }
     }
-    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "", age: null, studentType: "junior" };
-    state.onboardingCompleted = false;
-    saveState();
+    state = createEmptyState();
     document.getElementById("modal-accounts").classList.add("hidden");
     renderAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1201,6 +1248,42 @@
   }
 
   async function deleteOwnAccount() {
+    const myUid = state.auth.uid;
+    const houseCode = state.family.inviteCode;
+    stopHouseListener();
+
+    // 1. Firestore の家ドキュメントとユーザープロファイルを完全削除
+    if (db && myUid) {
+      try {
+        if (houseCode) {
+          const houseRef = db.collection("houses").doc(houseCode);
+          const snap = await houseRef.get();
+          if (snap.exists) {
+            const data = snap.data();
+            const remainingUids = (data.memberUids || []).filter((id) => id !== myUid);
+            if (remainingUids.length === 0) {
+              await houseRef.delete();
+            } else {
+              const members = { ...(data.members || {}) };
+              delete members[myUid];
+              await houseRef.update({
+                memberUids: remainingUids,
+                members,
+                requests: (data.requests || []).filter((r) => r.fromId !== myUid),
+                cashouts: (data.cashouts || []).filter((c) => c.fromId !== myUid),
+                transactions: (data.transactions || []).filter((t) => t.userId !== myUid),
+                updatedAt: Date.now()
+              });
+            }
+          }
+        }
+        await db.collection("users").doc(myUid).delete();
+      } catch (err) {
+        console.error("Cloud delete error:", err);
+      }
+    }
+
+    // 2. Firebase Authentication アカウントを削除
     if (firebaseAuth && firebaseAuth.currentUser) {
       try {
         await firebaseAuth.currentUser.delete();
@@ -1211,7 +1294,7 @@
             await firebaseAuth.currentUser.reauthenticateWithPopup(provider);
             await firebaseAuth.currentUser.delete();
           } catch {
-            showSnackbar("削除には再ログインが必要です。キャンセルされました");
+            showSnackbar("アカウント削除には再ログインが必要です。キャンセルされました");
             return;
           }
         } else {
@@ -1224,16 +1307,11 @@
       }
     }
 
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-    state = createDefaultState();
+    state = createEmptyState();
     document.getElementById("modal-delete-account").classList.add("hidden");
     renderAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    showSnackbar("自分のアカウントとデータを削除しました");
+    showSnackbar("クラウド上のアカウントとデータをすべて削除しました");
   }
 
   function updateLpSlide(nextIdx) {
@@ -1252,12 +1330,10 @@
 
   /* ==================== Events ==================== */
   function initEvents() {
-    // Googleログインボタン（LP内のすべて）
     document.querySelectorAll("[data-google-login]").forEach((btn) => {
       btn.addEventListener("click", startGoogleLogin);
     });
 
-    // オンボーディング：学生区分チップ選択
     document.querySelectorAll("#onb-student-chips .m3-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         selectedStudentType = chip.dataset.student;
@@ -1267,89 +1343,114 @@
       });
     });
 
-    // オンボーディング：家を作る
-    document.getElementById("create-house-form").addEventListener("submit", (e) => {
+    // 家を作る（クラウドに真っさらな家を作成：本人1人・0円スタート）
+    document.getElementById("create-house-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nickname = document.getElementById("onb-nickname").value.trim() || state.auth.displayName || "ユーザー";
       const age = Number(document.getElementById("onb-age").value) || null;
       const houseName = document.getElementById("create-house-name").value.trim();
       if (!age) return showSnackbar("年齢を入力してください");
       if (!houseName) return showSnackbar("家の名前を入力してください");
+      if (!db || !state.auth.uid) return showSnackbar("クラウド接続を確認してください");
 
-      state.family.name = houseName;
-      state.family.inviteCode = generateInviteCode();
-      applyOnboardingProfileToCurrentUser(nickname, age, selectedStudentType);
-      state.onboardingCompleted = true;
-      saveState();
-      renderAll();
-      window.scrollTo({ top: 0 });
-      showSnackbar(`「${houseName}」を作成しました！招待コード：${state.family.inviteCode}`);
+      const code = generateInviteCode();
+      state.auth.displayName = nickname;
+      state.auth.age = age;
+      state.auth.studentType = selectedStudentType;
+      const member = buildMemberObject(nickname, age, selectedStudentType);
+
+      try {
+        await db.collection("houses").doc(code).set({
+          code,
+          name: houseName,
+          ownerUid: state.auth.uid,
+          memberUids: [state.auth.uid],
+          members: { [state.auth.uid]: member },
+          quests: [],
+          requests: [],
+          cashouts: [],
+          transactions: [],
+          updatedAt: Date.now()
+        });
+        await saveUserProfileDoc(code);
+        subscribeToHouse(code);
+        window.scrollTo({ top: 0 });
+        showSnackbar(`「${houseName}」を作成しました！招待コード：${code}`);
+      } catch (err) {
+        console.error("Create house error:", err);
+        showSnackbar("家の作成に失敗しました（通信または権限を確認してください）");
+      }
     });
 
-    // オンボーディング：家に入る
-    document.getElementById("join-house-form").addEventListener("submit", (e) => {
+    // 家に入る（招待コードでクラウドの家に合流）
+    document.getElementById("join-house-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nickname = document.getElementById("onb-nickname").value.trim() || state.auth.displayName || "ユーザー";
       const age = Number(document.getElementById("onb-age").value) || null;
       const code = document.getElementById("join-house-code").value.trim().toUpperCase();
       if (!age) return showSnackbar("年齢を入力してください");
       if (!code) return showSnackbar("招待コードを入力してください");
+      if (!db || !state.auth.uid) return showSnackbar("クラウド接続を確認してください");
 
-      state.family.inviteCode = code;
-      applyOnboardingProfileToCurrentUser(nickname, age, selectedStudentType);
-      state.onboardingCompleted = true;
-      saveState();
-      renderAll();
-      window.scrollTo({ top: 0 });
-      showSnackbar(`招待コード ${code} の家に入りました！`);
+      try {
+        const houseRef = db.collection("houses").doc(code);
+        const snap = await houseRef.get();
+        if (!snap.exists) {
+          showSnackbar(`招待コード「${code}」の家が見つかりません`);
+          return;
+        }
+        const data = snap.data();
+        state.auth.displayName = nickname;
+        state.auth.age = age;
+        state.auth.studentType = selectedStudentType;
+
+        const existingMember = (data.members || {})[state.auth.uid];
+        const member = existingMember
+          ? {
+              ...existingMember,
+              name: nickname,
+              initial: nickname.slice(0, 1),
+              role: selectedStudentType === "parent" ? "parent" : "child",
+              roleLabel: `${STUDENT_LABELS[selectedStudentType] || ""}・${age}歳`,
+              age,
+              studentType: selectedStudentType
+            }
+          : buildMemberObject(nickname, age, selectedStudentType);
+
+        const nextMemberUids = Array.from(new Set([...(data.memberUids || []), state.auth.uid]));
+        await houseRef.update({
+          memberUids: nextMemberUids,
+          [`members.${state.auth.uid}`]: member,
+          updatedAt: Date.now()
+        });
+        await saveUserProfileDoc(code);
+        subscribeToHouse(code);
+        window.scrollTo({ top: 0 });
+        showSnackbar(`「${data.name || code}」に入りました！`);
+      } catch (err) {
+        console.error("Join house error:", err);
+        showSnackbar("家への参加に失敗しました（招待コードを確認してください）");
+      }
     });
 
-    // オンボーディングのログアウト & アカウントメニューからの再設定・招待コードコピー
     document.getElementById("btn-onb-logout").addEventListener("click", logoutUser);
     document.getElementById("btn-back-to-onboarding").addEventListener("click", () => {
       state.onboardingCompleted = false;
-      saveState();
       document.getElementById("modal-accounts").classList.add("hidden");
       renderAll();
       window.scrollTo({ top: 0 });
     });
     document.getElementById("btn-copy-code").addEventListener("click", () => {
-      const code = state.family.inviteCode || "WK-4829";
-      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      const code = state.family.inviteCode || "";
+      if (navigator.clipboard && code) navigator.clipboard.writeText(code).catch(() => {});
       showSnackbar(`招待コード ${code} をコピーしました`);
     });
 
-    // デモ用Googleアカウント選択
-    document.querySelectorAll("[data-demo-google]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const uidKey = btn.dataset.demoGoogle;
-        state.currentUserId = uidKey;
-        const guessed = uidKey === "mama" ? "parent" : "junior";
-        selectedStudentType = guessed;
-        state.auth = {
-          signedIn: true,
-          mode: "demo",
-          email: btn.dataset.email || "",
-          displayName: btn.dataset.name || "",
-          photoURL: "",
-          age: uidKey === "mama" ? 42 : 14,
-          studentType: guessed
-        };
-        state.onboardingCompleted = false;
-        saveState();
-        document.getElementById("modal-google-demo").classList.add("hidden");
-        renderAll();
-        window.scrollTo({ top: 0 });
-      });
-    });
-
-    // ログアウト & 自分のアカウント削除
     document.getElementById("btn-logout").addEventListener("click", logoutUser);
     document.getElementById("btn-open-delete-account").addEventListener("click", openDeleteAccountModal);
     document.getElementById("btn-settings-delete-account").addEventListener("click", openDeleteAccountModal);
     document.getElementById("btn-confirm-delete-account").addEventListener("click", deleteOwnAccount);
 
-    // LP スライダー操作
     document.getElementById("lp-slide-prev").addEventListener("click", () => updateLpSlide(lpSlideIdx - 1));
     document.getElementById("lp-slide-next").addEventListener("click", () => updateLpSlide(lpSlideIdx + 1));
     document.getElementById("lp-slide-toggle").addEventListener("click", () => {
@@ -1374,7 +1475,7 @@
 
     document.getElementById("btn-sound").addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
-      saveState();
+      localStorage.setItem(SOUND_STORAGE_KEY, String(state.soundEnabled));
       renderChrome();
       showSnackbar(state.soundEnabled ? "効果音 ON" : "効果音 OFF");
     });
@@ -1402,7 +1503,7 @@
       document.getElementById("apply-photo-preview-wrap").classList.add("hidden");
     });
 
-    document.getElementById("apply-form").addEventListener("submit", (e) => {
+    document.getElementById("apply-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const user = currentUser();
       const title = document.getElementById("apply-title").value.trim();
@@ -1433,12 +1534,12 @@
       pendingPhotoDataUrl = null;
       document.getElementById("apply-photo-preview-wrap").classList.add("hidden");
       document.getElementById("sheet-apply").classList.add("hidden");
-      saveState();
+      await persistHouseToCloud();
       switchTab("tab-review");
-      showSnackbar("申請を送信しました（右上のアバターからママに切替できます）");
+      showSnackbar("申請をクラウドへ送信しました！");
     });
 
-    document.getElementById("quest-form").addEventListener("submit", (e) => {
+    document.getElementById("quest-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const cat = document.getElementById("quest-cat").value;
       const title = document.getElementById("quest-title").value.trim();
@@ -1448,17 +1549,17 @@
       document.getElementById("quest-form").reset();
       document.getElementById("quest-reward").value = "100";
       document.getElementById("sheet-apply").classList.add("hidden");
-      saveState();
+      await persistHouseToCloud();
       switchTab("tab-home");
       showSnackbar("クエストを募集しました");
     });
 
-    document.getElementById("bonus-form").addEventListener("submit", (e) => {
+    document.getElementById("bonus-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const child = state.users[document.getElementById("bonus-target").value];
       const amount = Math.max(10, Math.round(Number(document.getElementById("bonus-amount").value)));
       const memo = document.getElementById("bonus-memo").value.trim();
-      if (!child) return;
+      if (!child) return showSnackbar("贈る相手の家族がいません");
 
       child.balance += amount;
       child.totalEarned += amount;
@@ -1466,13 +1567,13 @@
       document.getElementById("bonus-form").reset();
       document.getElementById("bonus-amount").value = "100";
       document.getElementById("sheet-apply").classList.add("hidden");
-      saveState();
+      await persistHouseToCloud();
       playCoinSound();
       renderAll();
       showSnackbar(`${child.name}に ${fmt(amount)}円 贈りました`);
     });
 
-    document.getElementById("negotiate-form").addEventListener("submit", (e) => {
+    document.getElementById("negotiate-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const req = state.requests.find((r) => r.id === document.getElementById("neg-req-id").value);
       const amount = Math.max(10, Math.round(Number(document.getElementById("neg-amount").value)));
@@ -1481,7 +1582,7 @@
 
       if (negotiateMode === "parent") {
         req.status = "negotiating";
-        req.negotiation = { by: "mama", proposedAmount: amount, comment };
+        req.negotiation = { by: currentUser().id, proposedAmount: amount, comment };
         showSnackbar("交渉メッセージを送信しました");
       } else {
         req.status = "pending";
@@ -1491,31 +1592,31 @@
         showSnackbar("再アピールを送信しました");
       }
       document.getElementById("modal-negotiate").classList.add("hidden");
-      saveState();
+      await persistHouseToCloud();
       renderAll();
     });
 
-    document.getElementById("btn-vault-deposit").addEventListener("click", () => {
+    document.getElementById("btn-vault-deposit").addEventListener("click", async () => {
       const u = currentUser();
       const amt = Math.max(10, Math.round(Number(document.getElementById("vault-amount").value)));
       if (u.balance < amt) return showSnackbar("お財布の残高が不足しています");
       u.balance -= amt;
       u.savings += amt;
       addTransaction(u.id, "out", "savings", "貯金箱へ預け入れ", "お財布から移動", amt);
-      saveState();
+      await persistHouseToCloud();
       playCoinSound();
       renderAll();
       showSnackbar(`${fmt(amt)}円を貯金箱に預けました`);
     });
 
-    document.getElementById("btn-vault-withdraw").addEventListener("click", () => {
+    document.getElementById("btn-vault-withdraw").addEventListener("click", async () => {
       const u = currentUser();
       const amt = Math.max(10, Math.round(Number(document.getElementById("vault-amount").value)));
       if (u.savings < amt) return showSnackbar("貯金箱の残高が不足しています");
       u.savings -= amt;
       u.balance += amt;
       addTransaction(u.id, "in", "savings", "貯金箱から引き出し", "お財布へ移動", amt);
-      saveState();
+      await persistHouseToCloud();
       renderAll();
       showSnackbar(`${fmt(amt)}円をお財布に戻しました`);
     });
@@ -1529,7 +1630,7 @@
       });
     });
 
-    document.getElementById("cashout-form").addEventListener("submit", (e) => {
+    document.getElementById("cashout-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const u = currentUser();
       const amount = Math.max(50, Math.round(Number(document.getElementById("cashout-amount").value)));
@@ -1540,18 +1641,18 @@
 
       state.cashouts.unshift({ id: uid("co"), fromId: u.id, method, amount, memo, status: "pending", createdAt: Date.now() });
       document.getElementById("cashout-memo").value = "";
-      saveState();
+      await persistHouseToCloud();
       renderAll();
       showSnackbar(`${fmt(amount)}円（${method}）の換金をリクエストしました`);
     });
 
-    document.getElementById("transfer-form").addEventListener("submit", (e) => {
+    document.getElementById("transfer-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const sender = currentUser();
       const target = state.users[document.getElementById("transfer-to").value];
       const amount = Math.max(10, Math.round(Number(document.getElementById("transfer-amount").value)));
       const memo = document.getElementById("transfer-memo").value.trim();
-      if (!target) return;
+      if (!target) return showSnackbar("送る相手の家族がいません");
       if (sender.balance < amount) return showSnackbar("残高が不足しています");
 
       sender.balance -= amount;
@@ -1559,7 +1660,7 @@
       addTransaction(sender.id, "out", "swap_horiz", `${target.name}へ送金`, memo, amount);
       addTransaction(target.id, "in", "swap_horiz", `${sender.name}から受取`, memo, amount);
       document.getElementById("transfer-memo").value = "";
-      saveState();
+      await persistHouseToCloud();
       playCoinSound();
       renderAll();
       showSnackbar(`${target.name}に ${fmt(amount)}円 送金しました`);
@@ -1572,21 +1673,29 @@
       });
     });
 
-    document.getElementById("settings-form").addEventListener("submit", (e) => {
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      state.family.name = document.getElementById("set-family-name").value.trim() || "ワダ家";
+      state.family.name = document.getElementById("set-family-name").value.trim() || "マイホーム";
       document.getElementById("modal-settings").classList.add("hidden");
-      saveState();
+      await persistHouseToCloud();
       renderAll();
-      showSnackbar("設定を保存しました");
+      showSnackbar("家の名前を保存しました");
     });
 
-    document.getElementById("btn-reset-demo").addEventListener("click", () => {
-      state = createDefaultState();
-      saveState();
+    document.getElementById("btn-reset-demo").addEventListener("click", async () => {
+      Object.values(state.users).forEach((u) => {
+        u.balance = 0;
+        u.savings = 0;
+        u.totalEarned = 0;
+      });
+      state.quests = [];
+      state.requests = [];
+      state.cashouts = [];
+      state.transactions = [];
       document.getElementById("modal-settings").classList.add("hidden");
+      await persistHouseToCloud();
       switchTab("tab-home");
-      showSnackbar("データを初期状態に戻しました");
+      showSnackbar("家のデータを0円・履歴なしに初期化しました");
     });
 
     document.querySelectorAll("[data-close]").forEach((b) => {
@@ -1600,7 +1709,7 @@
     });
   }
 
-  initFirebaseAuthIfConfigured();
+  initFirebase();
   initEvents();
   startLpAutoSlide();
   renderAll();
