@@ -81,7 +81,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=25" />
+  <link rel="stylesheet" href="./styles.css?v=26" />
 </head>
 <body>
   <!-- =================================================================
@@ -590,6 +590,10 @@
           </span>
           <span class="nav-text">リスト</span>
         </button>
+        <button class="m3-nav-item" data-tab="tab-plan">
+          <span class="nav-pill"><span class="ms">calendar_month</span></span>
+          <span class="nav-text">計画表</span>
+        </button>
         <button class="m3-nav-item" data-tab="tab-kakeibo">
           <span class="nav-pill"><span class="ms">calculate</span></span>
           <span class="nav-text">家計簿</span>
@@ -690,9 +694,25 @@
           </div>
         </section>
 
-        <!-- ===================== TAB 2: 承認・交渉 ===================== -->
+        <!-- ===================== TAB 2: リスト ===================== -->
         <section class="tab-panel" id="tab-review">
           <div id="review-content"></div>
+        </section>
+
+        <!-- ===================== TAB 2.5: 家の計画表（旅行・イベント） ===================== -->
+        <section class="tab-panel" id="tab-plan">
+          <div class="m3-surface-card plan-hero-card">
+            <div class="plan-hero-head">
+              <div>
+                <div class="card-label">家の計画表（旅行・イベント）</div>
+                <p class="card-sub" style="margin: 4px 0 0;">旅行の日程・行き先・予算・持ち物チェックリストを家族みんなで共有できます</p>
+              </div>
+              <button type="button" class="m3-btn-filled" id="btn-open-new-plan">
+                <span class="ms">add</span><span>計画を立てる</span>
+              </button>
+            </div>
+          </div>
+          <div class="plan-grid" id="plan-list"></div>
         </section>
 
         <!-- ===================== TAB 3: 家計簿（和田ホームシステム移植） ===================== -->
@@ -832,6 +852,10 @@
             <span class="nav-dot hidden" data-review-badge>0</span>
           </span>
           <span class="nav-text">リスト</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-plan">
+          <span class="nav-pill"><span class="ms">calendar_month</span></span>
+          <span class="nav-text">計画表</span>
         </button>
         <button class="m3-nav-item" data-tab="tab-kakeibo">
           <span class="nav-pill"><span class="ms">calculate</span></span>
@@ -1312,6 +1336,71 @@
     </div>
   </div>
 
+  <!-- ===================== Modal Bottom Sheet：家の計画作成・編集 ===================== -->
+  <div class="sheet-backdrop hidden" id="sheet-plan">
+    <div class="m3-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body">
+        <div class="dialog-head">
+          <h2 class="dialog-title" id="plan-sheet-title">新しい計画を立てる</h2>
+          <button type="button" class="m3-icon-btn" data-close="sheet-plan"><span class="ms">close</span></button>
+        </div>
+
+        <form id="plan-form" class="m3-form">
+          <input type="hidden" id="plan-edit-id" value="" />
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="plan-cat">種類</label>
+              <select id="plan-cat" class="m3-field">
+                <option value="travel">✈️ 旅行</option>
+                <option value="outing">🚗 おでかけ</option>
+                <option value="event">🎂 イベント・記念日</option>
+                <option value="home">🏠 家の予定</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="plan-budget">予算（円・任意）</label>
+              <input type="number" id="plan-budget" class="m3-field" min="0" max="10000000" step="100" placeholder="例：50000" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="plan-title">計画タイトル</label>
+            <input type="text" id="plan-title" class="m3-field" placeholder="例：家族で箱根温泉旅行！" maxlength="40" required />
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="plan-start">開始日</label>
+              <input type="date" id="plan-start" class="m3-field" required />
+            </div>
+            <div class="field-group">
+              <label for="plan-end">終了日（任意）</label>
+              <input type="date" id="plan-end" class="m3-field" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="plan-place">行き先・場所（任意）</label>
+            <input type="text" id="plan-place" class="m3-field" placeholder="例：箱根・大涌谷 / ディズニーシー" maxlength="50" />
+          </div>
+
+          <div class="field-group">
+            <label for="plan-memo">スケジュール・メモ（任意）</label>
+            <textarea id="plan-memo" class="m3-field" rows="3" placeholder="1日目：9時出発 → 昼ごはん → 旅館&#10;2日目：おみやげ → 帰宅" maxlength="300"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="plan-checklist">持ち物・やることリスト（1行に1つ・任意）</label>
+            <textarea id="plan-checklist" class="m3-field" rows="3" placeholder="着替え&#10;スマホ充電器&#10;保険証&#10;おやつ" maxlength="300"></textarea>
+          </div>
+
+          <button type="submit" class="m3-btn-filled full-width">家族の計画表に保存</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== M3 Dialog：写真拡大 ===================== -->
   <div class="modal-backdrop hidden" id="modal-photo">
     <div class="m3-dialog">
@@ -1330,7 +1419,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=25"></script>
-  <script src="./app.js?v=25"></script>
+  <script src="./firebase-config.js?v=26"></script>
+  <script src="./app.js?v=26"></script>
 </body>
 </html>

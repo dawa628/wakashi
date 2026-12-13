@@ -8,6 +8,7 @@
   const TAB_TITLES = {
     "tab-home": "わかし",
     "tab-review": "リスト",
+    "tab-plan": "家の計画表",
     "tab-kakeibo": "家計簿",
     "tab-history": "通帳"
   };
@@ -87,6 +88,7 @@
       memberUids: [],
       users: {},
       quests: [],
+      plans: [],
       requests: [],
       cashouts: [],
       transactions: []
@@ -191,7 +193,10 @@
         name: state.family.name,
         memberUids: Object.keys(state.users),
         members: state.users,
-        quests: state.quests,
+        quests: [
+          ...state.quests,
+          ...(Array.isArray(state.plans) ? state.plans.map((p) => ({ ...p, kind: "plan" })) : [])
+        ],
         requests: state.requests,
         cashouts: state.cashouts,
         transactions: state.transactions.slice(0, 100),
@@ -336,12 +341,18 @@
             return;
           }
 
+          const rawQuests = Array.isArray(data.quests) ? data.quests : [];
+          const choreQuests = rawQuests.filter((q) => q && q.kind !== "plan");
+          const familyPlans = rawQuests.filter((q) => q && q.kind === "plan");
+
           if (prevHouseSnapshot) {
-            notifyHouseDiff(prevHouseSnapshot, data, state.auth.uid);
+            notifyHouseDiff(prevHouseSnapshot, { ...data, quests: choreQuests }, state.auth.uid);
           }
           prevHouseSnapshot = {
+            quests: choreQuests,
             requests: Array.isArray(data.requests) ? data.requests : [],
-            cashouts: Array.isArray(data.cashouts) ? data.cashouts : []
+            cashouts: Array.isArray(data.cashouts) ? data.cashouts : [],
+            transactions: Array.isArray(data.transactions) ? data.transactions : []
           };
 
           state.family = {
@@ -351,7 +362,8 @@
           };
           state.memberUids = Array.isArray(data.memberUids) ? data.memberUids : Object.keys(members);
           state.users = members;
-          state.quests = Array.isArray(data.quests) ? data.quests : [];
+          state.quests = choreQuests;
+          state.plans = familyPlans;
           state.requests = Array.isArray(data.requests) ? data.requests : [];
           state.cashouts = Array.isArray(data.cashouts) ? data.cashouts : [];
           state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
@@ -712,6 +724,7 @@
     renderHome();
     renderApplySheet();
     renderReviewTab();
+    renderPlanTab();
     renderKakeiboTab();
     renderHistoryTab();
   }
@@ -1003,7 +1016,9 @@
 
     if (isParent) {
       const pendingReqs = state.requests.filter((r) => r.status === "pending" || r.status === "negotiating");
-      const activeCashouts = state.cashouts.filter((c) => c.status === "pending" || c.status === "placed" || c.status === "completed");
+      const pastReqs = state.requests.filter((r) => r.status === "approved" || r.status === "rejected");
+      const activeCashouts = state.cashouts.filter((c) => c.status === "pending" || c.status === "placed" || c.status === "completed" || c.status === "rejected");
+      const doneCashouts = activeCashouts.filter((c) => c.status === "completed" || c.status === "rejected");
 
       box.innerHTML = `
         <div class="adaptive-grid">
@@ -1014,9 +1029,23 @@
                 ? `<div class="empty-box">未対応の申請はありません</div>`
                 : pendingReqs.map(renderParentReqCard).join("")
             }
+            ${
+              pastReqs.length > 0
+                ? `
+              <div class="section-header" style="margin-top: 22px;">
+                <h2>申請履歴（${pastReqs.length}件）</h2>
+                <button type="button" class="m3-text-btn" data-clear-past-reqs="1">履歴をまとめて削除</button>
+              </div>
+              ${pastReqs.slice(0, 30).map(renderPastReqCard).join("")}
+            `
+                : ""
+            }
           </div>
           <div class="col-side">
-            <div class="section-header"><h2>現金受け取り・証拠写真（${activeCashouts.length}件）</h2></div>
+            <div class="section-header">
+              <h2>現金受け取り・証拠写真（${activeCashouts.length}件）</h2>
+              ${doneCashouts.length > 0 ? `<button type="button" class="m3-text-btn" data-clear-past-cashouts="1">完了済みを削除</button>` : ""}
+            </div>
             ${
               activeCashouts.length === 0
                 ? `<div class="empty-box">現金リクエストはありません</div>`
@@ -1028,12 +1057,17 @@
       bindParentReviewEvents(box);
     } else {
       const myReqs = state.requests.filter((r) => r.fromId === user.id);
+      const myPastReqs = myReqs.filter((r) => r.status === "approved" || r.status === "rejected");
       const myCashouts = state.cashouts.filter((c) => c.fromId === user.id);
+      const myDoneCashouts = myCashouts.filter((c) => c.status === "completed" || c.status === "rejected");
 
       box.innerHTML = `
         <div class="adaptive-grid">
           <div class="col-main">
-            <div class="section-header"><h2>自分の申請（${myReqs.length}件）</h2></div>
+            <div class="section-header">
+              <h2>自分の申請（${myReqs.length}件）</h2>
+              ${myPastReqs.length > 0 ? `<button type="button" class="m3-text-btn" data-clear-past-reqs="1">完了済みを削除</button>` : ""}
+            </div>
             ${
               myReqs.length === 0
                 ? `<div class="empty-box">まだ申請がありません</div>`
@@ -1041,7 +1075,10 @@
             }
           </div>
           <div class="col-side">
-            <div class="section-header"><h2>現金受け取り・証拠写真（${myCashouts.length}件）</h2></div>
+            <div class="section-header">
+              <h2>現金受け取り・証拠写真（${myCashouts.length}件）</h2>
+              ${myDoneCashouts.length > 0 ? `<button type="button" class="m3-text-btn" data-clear-past-cashouts="1">完了済みを削除</button>` : ""}
+            </div>
             ${
               myCashouts.length === 0
                 ? `<div class="empty-box">現金受け取り申請はありません</div>`
@@ -1052,6 +1089,27 @@
       `;
       bindChildReviewEvents(box);
     }
+  }
+
+  function renderPastReqCard(r) {
+    const sender = state.users[r.fromId] || { name: "メンバー" };
+    const statusLabel = { approved: "承認済み", rejected: "見送り" }[r.status] || "";
+    const isReverse = r.cat === "reverse";
+    return `
+      <div class="req-item">
+        <div class="req-top">
+          <div>
+            <div class="req-title">${escapeHtml(r.title)}</div>
+            <div class="req-meta">${escapeHtml(sender.name)}・${getCatLabel(r.cat)}・${timeAgo(r.createdAt)}</div>
+          </div>
+          <div class="req-amount ${isReverse ? "" : "plus"}">${isReverse ? "-" : "+"}${fmt(r.finalAmount ?? r.amount)}円</div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span class="status-tag ${r.status}">${statusLabel}</span>
+          <button type="button" class="m3-text-btn" data-del-req="${r.id}">削除</button>
+        </div>
+      </div>
+    `;
   }
 
   function renderParentReqCard(r) {
@@ -1146,6 +1204,8 @@
             <button class="m3-btn-outlined m3-btn-sm" data-reject-cashout="${c.id}">見送り</button>
           </div>
         `
+            : c.status === "completed" || c.status === "rejected"
+            ? `<div class="req-card-footer"><button type="button" class="m3-text-btn" data-del-cashout="${c.id}">履歴を削除</button></div>`
             : ""
         }
       </div>
@@ -1180,6 +1240,8 @@
             </button>
           </div>
         `
+            : c.status === "completed" || c.status === "rejected"
+            ? `<div class="req-card-footer"><button type="button" class="m3-text-btn" data-del-cashout="${c.id}">履歴を削除</button></div>`
             : ""
         }
       </div>
@@ -1198,7 +1260,10 @@
           </div>
           <div class="req-amount ${isReverse ? "" : "plus"}">${isReverse ? "-" : "+"}${fmt(r.finalAmount ?? r.amount)}円</div>
         </div>
-        <div><span class="status-tag ${r.status}">${statusLabel}</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span class="status-tag ${r.status}">${statusLabel}</span>
+          <button type="button" class="m3-text-btn" data-del-req="${r.id}">削除</button>
+        </div>
         ${r.note ? `<div class="req-note">${escapeHtml(r.note)}</div>` : ""}
         ${r.photo ? `<img src="${r.photo}" class="req-photo-thumb" data-open-photo="${r.id}" alt="添付写真" />` : ""}
         ${
@@ -1293,6 +1358,7 @@
         showSnackbar("現金リクエストを見送りました");
       })
     );
+    bindReviewDeleteEvents(box, true);
     bindPhotoZoom(box);
   }
 
@@ -1321,7 +1387,204 @@
     box.querySelectorAll("[data-counter-neg]").forEach((b) =>
       b.addEventListener("click", () => openNegotiateModal(b.dataset.counterNeg, "child"))
     );
+    bindReviewDeleteEvents(box, false);
     bindPhotoZoom(box);
+  }
+
+  function bindReviewDeleteEvents(box, isParent) {
+    const uidMe = currentUser().id;
+    box.querySelectorAll("[data-del-req]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const id = b.dataset.delReq;
+        state.requests = state.requests.filter((r) => r.id !== id);
+        await persistHouseToCloud();
+        renderAll();
+        showSnackbar("申請履歴を削除しました");
+      })
+    );
+    box.querySelectorAll("[data-del-cashout]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const id = b.dataset.delCashout;
+        state.cashouts = state.cashouts.filter((c) => c.id !== id);
+        await persistHouseToCloud();
+        renderAll();
+        showSnackbar("現金受け取り履歴を削除しました");
+      })
+    );
+    box.querySelectorAll("[data-clear-past-reqs]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        state.requests = state.requests.filter((r) => {
+          const isDone = r.status === "approved" || r.status === "rejected";
+          if (!isDone) return true;
+          return isParent ? false : r.fromId !== uidMe;
+        });
+        await persistHouseToCloud();
+        renderAll();
+        showSnackbar("完了済みの申請履歴をまとめて削除しました");
+      })
+    );
+    box.querySelectorAll("[data-clear-past-cashouts]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        state.cashouts = state.cashouts.filter((c) => {
+          const isDone = c.status === "completed" || c.status === "rejected";
+          if (!isDone) return true;
+          return isParent ? false : c.fromId !== uidMe;
+        });
+        await persistHouseToCloud();
+        renderAll();
+        showSnackbar("完了済みの現金受け取り履歴を削除しました");
+      })
+    );
+  }
+
+  /* ==================== 家の計画表（旅行・イベント） ==================== */
+  const PLAN_CAT_META = {
+    travel: { emoji: "✈️", label: "旅行" },
+    outing: { emoji: "🚗", label: "おでかけ" },
+    event: { emoji: "🎂", label: "イベント" },
+    home: { emoji: "🏠", label: "家の予定" }
+  };
+
+  function getPlanCountdown(startDateStr, endDateStr) {
+    if (!startDateStr) return { text: "日程未定", past: false };
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const [sy, sm, sd] = startDateStr.split("-").map(Number);
+    const start = new Date(sy, (sm || 1) - 1, sd || 1);
+    const diffStart = Math.round((start - today) / 86400000);
+    if (diffStart > 0) return { text: `あと${diffStart}日`, past: false };
+    if (diffStart === 0) return { text: "今日！", past: false };
+    if (endDateStr) {
+      const [ey, em, ed] = endDateStr.split("-").map(Number);
+      const end = new Date(ey, (em || 1) - 1, ed || 1);
+      if (today <= end) return { text: "開催中！", past: false };
+    }
+    return { text: "終了", past: true };
+  }
+
+  function renderPlanTab() {
+    const listEl = document.getElementById("plan-list");
+    if (!listEl) return;
+    const plans = Array.isArray(state.plans) ? [...state.plans] : [];
+    plans.sort((a, b) => (a.startDate || "9999-99-99").localeCompare(b.startDate || "9999-99-99"));
+
+    if (plans.length === 0) {
+      listEl.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">まだ家の計画がありません。「計画を立てる」から旅行やおでかけの予定を追加してみましょう！</div>`;
+      return;
+    }
+
+    listEl.innerHTML = plans
+      .map((p) => {
+        const cat = PLAN_CAT_META[p.cat] || PLAN_CAT_META.travel;
+        const cd = getPlanCountdown(p.startDate, p.endDate);
+        const dateText = p.endDate && p.endDate !== p.startDate ? `${p.startDate} 〜 ${p.endDate}` : (p.startDate || "日程未定");
+        const creator = (state.users[p.createdBy] && state.users[p.createdBy].name) || "家族";
+        const checklist = Array.isArray(p.checklist) ? p.checklist : [];
+        const doneCount = checklist.filter((it) => it.done).length;
+
+        return `
+          <div class="plan-card">
+            <div class="plan-card-top">
+              <div style="min-width:0;">
+                <div class="plan-badges">
+                  <span class="plan-cat-pill">${cat.emoji} ${cat.label}</span>
+                  <span class="plan-countdown ${cd.past ? "past" : ""}">${cd.text}</span>
+                </div>
+                <div class="plan-title">${escapeHtml(p.title)}</div>
+              </div>
+              <div class="plan-actions">
+                <button type="button" class="m3-icon-btn" data-edit-plan="${p.id}" title="編集"><span class="ms">edit</span></button>
+                <button type="button" class="m3-icon-btn member-del-btn" data-del-plan="${p.id}" title="削除"><span class="ms">delete</span></button>
+              </div>
+            </div>
+
+            <div class="plan-meta-list">
+              <span class="plan-meta-item"><span class="ms">calendar_today</span>${escapeHtml(dateText)}</span>
+              ${p.place ? `<span class="plan-meta-item"><span class="ms">location_on</span>${escapeHtml(p.place)}</span>` : ""}
+              ${p.budget > 0 ? `<span class="plan-meta-item"><span class="ms">payments</span>予算 ¥${fmt(p.budget)}</span>` : ""}
+              <span class="plan-meta-item"><span class="ms">person</span>${escapeHtml(creator)}</span>
+            </div>
+
+            ${p.memo ? `<div class="plan-memo">${escapeHtml(p.memo)}</div>` : ""}
+
+            <div class="plan-checklist">
+              <div class="plan-check-head">
+                <span>持ち物・やることリスト</span>
+                <span>${doneCount} / ${checklist.length} 完了</span>
+              </div>
+              ${checklist
+                .map(
+                  (it, idx) => `
+                  <label class="plan-check-row ${it.done ? "done" : ""}">
+                    <input type="checkbox" data-plan-chk="${p.id}" data-chk-idx="${idx}" ${it.done ? "checked" : ""} />
+                    <span>${escapeHtml(it.text)}</span>
+                  </label>
+                `
+                )
+                .join("")}
+              <div class="plan-add-item-row">
+                <input type="text" class="m3-field" data-plan-add-input="${p.id}" placeholder="持ち物・やることを追加..." maxlength="40" />
+                <button type="button" class="m3-btn-tonal m3-btn-sm" data-plan-add-btn="${p.id}">追加</button>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-edit-plan]").forEach((btn) => {
+      btn.addEventListener("click", () => openPlanSheet(btn.dataset.editPlan));
+    });
+    listEl.querySelectorAll("[data-del-plan]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        state.plans = state.plans.filter((p) => p.id !== btn.dataset.delPlan);
+        await persistHouseToCloud();
+        renderPlanTab();
+        showSnackbar("計画を削除しました");
+      });
+    });
+    listEl.querySelectorAll("[data-plan-chk]").forEach((chk) => {
+      chk.addEventListener("change", async () => {
+        const plan = state.plans.find((p) => p.id === chk.dataset.planChk);
+        const idx = Number(chk.dataset.chkIdx);
+        if (!plan || !Array.isArray(plan.checklist) || !plan.checklist[idx]) return;
+        plan.checklist[idx].done = chk.checked;
+        await persistHouseToCloud();
+        renderPlanTab();
+      });
+    });
+    listEl.querySelectorAll("[data-plan-add-btn]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pid = btn.dataset.planAddBtn;
+        const inp = listEl.querySelector(`[data-plan-add-input="${pid}"]`);
+        const text = inp ? inp.value.trim() : "";
+        if (!text) return;
+        const plan = state.plans.find((p) => p.id === pid);
+        if (!plan) return;
+        if (!Array.isArray(plan.checklist)) plan.checklist = [];
+        plan.checklist.push({ text, done: false });
+        await persistHouseToCloud();
+        renderPlanTab();
+      });
+    });
+  }
+
+  function openPlanSheet(editPlanId = "") {
+    const existing = editPlanId ? state.plans.find((p) => p.id === editPlanId) : null;
+    document.getElementById("plan-edit-id").value = existing ? existing.id : "";
+    document.getElementById("plan-sheet-title").textContent = existing ? "計画を編集" : "新しい計画を立てる";
+    document.getElementById("plan-cat").value = existing ? (existing.cat || "travel") : "travel";
+    document.getElementById("plan-title").value = existing ? (existing.title || "") : "";
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("plan-start").value = existing ? (existing.startDate || todayStr) : todayStr;
+    document.getElementById("plan-end").value = existing ? (existing.endDate || "") : "";
+    document.getElementById("plan-place").value = existing ? (existing.place || "") : "";
+    document.getElementById("plan-budget").value = existing && existing.budget ? String(existing.budget) : "";
+    document.getElementById("plan-memo").value = existing ? (existing.memo || "") : "";
+    document.getElementById("plan-checklist").value = existing && Array.isArray(existing.checklist)
+      ? existing.checklist.map((it) => it.text).join("\n")
+      : "";
+    document.getElementById("sheet-plan").classList.remove("hidden");
   }
 
   function bindPhotoZoom(container) {
@@ -2568,6 +2831,7 @@
           memberUids: [state.auth.uid],
           members: { [state.auth.uid]: member },
           quests: [],
+      plans: [],
           requests: [],
           cashouts: [],
           transactions: [],
@@ -2933,6 +3197,60 @@
       switchTab("tab-review");
       sendBrowserNotification("わかし：現金受け取りを申請しました", `${fmt(amount)}円の現金受け取りを申請しました`);
       showSnackbar(`${fmt(amount)}円の現金受け取りを申請しました`);
+    });
+
+    // 家の計画表（新規作成・編集保存）
+    document.getElementById("btn-open-new-plan").addEventListener("click", () => openPlanSheet(""));
+    document.getElementById("plan-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("plan-edit-id").value;
+      const cat = document.getElementById("plan-cat").value;
+      const title = document.getElementById("plan-title").value.trim();
+      const startDate = document.getElementById("plan-start").value;
+      const endDate = document.getElementById("plan-end").value;
+      const place = document.getElementById("plan-place").value.trim();
+      const budget = Math.max(0, Math.round(Number(document.getElementById("plan-budget").value) || 0));
+      const memo = document.getElementById("plan-memo").value.trim();
+      const rawLines = document.getElementById("plan-checklist").value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!title) return;
+
+      const existing = editId ? state.plans.find((p) => p.id === editId) : null;
+      const prevMap = new Map((existing && Array.isArray(existing.checklist) ? existing.checklist : []).map((it) => [it.text, it.done]));
+      const checklist = rawLines.map((text) => ({ text, done: Boolean(prevMap.get(text)) }));
+
+      if (existing) {
+        existing.cat = cat;
+        existing.title = title;
+        existing.startDate = startDate;
+        existing.endDate = endDate;
+        existing.place = place;
+        existing.budget = budget;
+        existing.memo = memo;
+        existing.checklist = checklist;
+      } else {
+        state.plans.push({
+          id: uid("plan"),
+          kind: "plan",
+          cat,
+          title,
+          startDate,
+          endDate,
+          place,
+          budget,
+          memo,
+          checklist,
+          createdBy: currentUser().id,
+          createdAt: Date.now()
+        });
+      }
+
+      document.getElementById("sheet-plan").classList.add("hidden");
+      await persistHouseToCloud();
+      renderPlanTab();
+      showSnackbar(existing ? `計画「${title}」を更新しました` : `計画「${title}」を家族の計画表に追加しました！`);
     });
 
     // 家計簿イベント（リアルタイム計算・電卓キー・ノート追加/削除）

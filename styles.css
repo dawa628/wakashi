@@ -679,7 +679,7 @@ textarea {
   background: var(--md-surface-card);
   border-top: 1px solid var(--md-outline-variant);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .m3-nav-item {
@@ -2979,4 +2979,173 @@ textarea {
   height: 18px;
   accent-color: var(--md-primary);
   cursor: pointer;
+}
+
+/* ==================== 家の計画表（旅行・イベント） ==================== */
+.plan-hero-card {
+  margin-bottom: 16px;
+}
+
+.plan-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.plan-card {
+  background: var(--md-surface-card);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.plan-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plan-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.plan-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.plan-countdown {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--md-surface-2);
+  color: var(--md-primary);
+}
+
+.plan-countdown.past {
+  color: var(--md-on-surface-variant);
+}
+
+.plan-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  line-height: 1.35;
+}
+
+.plan-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.plan-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+.plan-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.plan-meta-item .ms {
+  font-size: 16px;
+  color: var(--md-primary);
+}
+
+.plan-memo {
+  background: var(--md-surface-2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  color: var(--md-on-surface);
+}
+
+.plan-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.plan-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+}
+
+.plan-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.plan-check-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--md-primary);
+  cursor: pointer;
+}
+
+.plan-check-row.done span {
+  text-decoration: line-through;
+  color: var(--md-on-surface-variant);
+}
+
+.plan-add-item-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.plan-add-item-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.req-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8px;
 }
