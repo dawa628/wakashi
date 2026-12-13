@@ -448,6 +448,23 @@
     });
   }
 
+  function deleteFamilyMember(memberId) {
+    if (memberId === state.currentUserId) {
+      showSnackbar("現在使用中のアカウントは削除できません");
+      return;
+    }
+    const target = state.users[memberId];
+    if (!target) return;
+    delete state.users[memberId];
+    state.requests = state.requests.filter((r) => r.fromId !== memberId);
+    state.cashouts = state.cashouts.filter((c) => c.fromId !== memberId);
+    state.transactions = state.transactions.filter((tx) => tx.userId !== memberId);
+    saveState();
+    renderAll();
+    renderAccountSwitcher();
+    showSnackbar(`${target.name} を削除しました`);
+  }
+
   function renderAccountSwitcher() {
     const listEl = document.getElementById("account-switcher-list");
     listEl.innerHTML = Object.values(state.users)
@@ -455,15 +472,22 @@
         const isActive = u.id === state.currentUserId;
         const badge = countBadgesForUser(u.id);
         return `
-          <button class="account-row ${isActive ? "active" : ""}" data-switch-user="${u.id}">
-            <span class="acc-circle ${u.role === "parent" ? "is-parent" : ""}">${escapeHtml(u.initial)}</span>
-            <div class="acc-info">
-              <div class="acc-name">${escapeHtml(u.name)}</div>
-              <div class="acc-role">${escapeHtml(u.roleLabel)}・残高 ${fmt(u.balance)}円</div>
-            </div>
-            ${badge > 0 ? `<span class="status-tag negotiating">${badge}件</span>` : ""}
-            ${isActive ? `<span class="ms">check</span>` : ""}
-          </button>
+          <div class="account-row-wrap">
+            <button class="account-row ${isActive ? "active" : ""}" data-switch-user="${u.id}">
+              <span class="acc-circle ${u.role === "parent" ? "is-parent" : ""}">${escapeHtml(u.initial)}</span>
+              <div class="acc-info">
+                <div class="acc-name">${escapeHtml(u.name)}</div>
+                <div class="acc-role">${escapeHtml(u.roleLabel)}・残高 ${fmt(u.balance)}円</div>
+              </div>
+              ${badge > 0 ? `<span class="status-tag negotiating">${badge}件</span>` : ""}
+              ${isActive ? `<span class="ms">check</span>` : ""}
+            </button>
+            ${
+              isActive
+                ? ""
+                : `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除" aria-label="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
+            }
+          </div>
         `;
       })
       .join("");
@@ -476,6 +500,10 @@
         renderAll();
         showSnackbar(`${currentUser().name}（${currentUser().roleLabel}）に切り替えました`);
       });
+    });
+
+    listEl.querySelectorAll("[data-delete-member]").forEach((btn) => {
+      btn.addEventListener("click", () => deleteFamilyMember(btn.dataset.deleteMember));
     });
   }
 
@@ -633,7 +661,15 @@
     const isParent = currentUser().role === "parent";
     document.getElementById("apply-child-view").classList.toggle("hidden", isParent);
     document.getElementById("apply-parent-view").classList.toggle("hidden", !isParent);
-    if (isParent) return;
+    if (isParent) {
+      const bonusSelect = document.getElementById("bonus-target");
+      const children = Object.values(state.users).filter((u) => u.id !== currentUser().id);
+      bonusSelect.innerHTML =
+        children.length === 0
+          ? `<option value="">贈る相手の家族がいません</option>`
+          : children.map((u) => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join("");
+      return;
+    }
 
     document.querySelectorAll("#apply-cat-tabs .m3-chip").forEach((b) => {
       b.classList.toggle("active", b.dataset.cat === activeApplyCat);
@@ -985,31 +1021,43 @@
     document.getElementById("parent-bank-note").classList.toggle("hidden", !isParent);
 
     const select = document.getElementById("transfer-to");
-    select.innerHTML = Object.values(state.users)
-      .filter((u) => u.id !== user.id)
-      .map((u) => `<option value="${u.id}">${escapeHtml(u.name)}</option>`)
-      .join("");
+    const others = Object.values(state.users).filter((u) => u.id !== user.id);
+    select.innerHTML =
+      others.length === 0
+        ? `<option value="">他の家族メンバーがいません</option>`
+        : others.map((u) => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join("");
   }
 
   function renderHistoryTab() {
     const user = currentUser();
     const ranked = Object.values(state.users).sort((a, b) => b.totalEarned - a.totalEarned);
 
-    document.getElementById("family-rank-list").innerHTML = ranked
+    const rankEl = document.getElementById("family-rank-list");
+    rankEl.innerHTML = ranked
       .map((u, idx) => {
         const r = getRank(u.totalEarned);
+        const isMe = u.id === state.currentUserId;
         return `
           <div class="list-row">
             <div class="list-leading ${idx === 0 ? "accent" : ""}">${idx + 1}</div>
             <div class="list-body">
-              <div class="list-title">${escapeHtml(u.name)}</div>
+              <div class="list-title">${escapeHtml(u.name)}${isMe ? "（あなた）" : ""}</div>
               <div class="list-sub">${r.name}</div>
             </div>
             <div class="list-trailing">${fmt(u.totalEarned)}円</div>
+            ${
+              isMe
+                ? ""
+                : `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除" aria-label="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
+            }
           </div>
         `;
       })
       .join("");
+
+    rankEl.querySelectorAll("[data-delete-member]").forEach((btn) => {
+      btn.addEventListener("click", () => deleteFamilyMember(btn.dataset.deleteMember));
+    });
 
     document.querySelectorAll("#history-filters .m3-chip").forEach((b) => {
       b.classList.toggle("active", b.dataset.filter === activeHistoryFilter);
@@ -1085,7 +1133,8 @@
 
   function applyOnboardingProfileToCurrentUser(nickname, age, studentType) {
     const isParent = studentType === "parent";
-    const targetId = isParent ? "mama" : "ren";
+    const preferredId = isParent ? "mama" : "ren";
+    const targetId = state.users[preferredId] ? preferredId : state.currentUserId;
     state.currentUserId = targetId;
     const u = state.users[targetId];
     u.name = nickname;

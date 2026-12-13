@@ -2302,3 +2302,24 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* メンバー削除ボタン */
+.account-row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.account-row-wrap .account-row {
+  flex: 1;
+}
+
+.member-del-btn {
+  color: var(--md-danger);
+  flex-shrink: 0;
+}
+
+.member-del-btn:hover {
+  background: var(--md-danger-soft);
+}
