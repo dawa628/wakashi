@@ -44,6 +44,13 @@
       currentUserId: "ren",
       soundEnabled: true,
       theme: "light",
+      auth: {
+        signedIn: false,
+        mode: "none",
+        email: "",
+        displayName: "",
+        photoURL: ""
+      },
       family: {
         name: "ワダ家",
         boilPoints: 1440,
@@ -113,11 +120,18 @@
   }
 
   let state = loadState();
+  if (!state.auth) {
+    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "" };
+  }
   let activeTab = "tab-home";
   let activeApplyCat = "chore";
   let activeHistoryFilter = "all";
   let pendingPhotoDataUrl = null;
   let audioCtx = null;
+  let firebaseAuth = null;
+  let lpSlideIdx = 0;
+  let lpAutoPlay = true;
+  let lpTimer = null;
 
   function loadState() {
     try {
@@ -315,7 +329,14 @@
   }
 
   /* ==================== Render ==================== */
+  function syncViewVisibility() {
+    const signedIn = Boolean(state.auth && state.auth.signedIn);
+    document.getElementById("landing-view").classList.toggle("hidden", signedIn);
+    document.getElementById("app-view").classList.toggle("hidden", !signedIn);
+  }
+
   function renderAll() {
+    syncViewVisibility();
     applyTheme();
     renderChrome();
     renderHome();
@@ -332,9 +353,21 @@
     document.getElementById("family-name-label").textContent = state.family.name;
     document.getElementById("sound-icon").textContent = state.soundEnabled ? "volume_up" : "volume_off";
 
+    const signedLabel = document.getElementById("google-signed-in-label");
+    if (signedLabel) {
+      signedLabel.textContent = state.auth.email
+        ? `Googleログイン中：${state.auth.email}`
+        : "ゲスト体験中（アカウント切替可）";
+    }
+
     const avBtn = document.getElementById("btn-account-menu");
     avBtn.classList.toggle("is-parent", isParent);
-    document.getElementById("current-avatar-initial").textContent = user.initial;
+    const avInner = document.getElementById("current-avatar-initial");
+    if (state.auth.mode === "firebase" && state.auth.photoURL) {
+      avInner.innerHTML = `<img src="${escapeHtml(state.auth.photoURL)}" alt="Googleプロフィール" />`;
+    } else {
+      avInner.textContent = user.initial;
+    }
 
     // 他アカウントに未読があるかドット表示
     const anyOtherAlert = Object.keys(state.users).some((id) => id !== user.id && countBadgesForUser(id) > 0);
@@ -957,8 +990,125 @@
     reader.readAsDataURL(file);
   }
 
+  /* ==================== Google Auth & LP Slider ==================== */
+  function initFirebaseAuthIfConfigured() {
+    const cfg = window.WAKASHI_FIREBASE_CONFIG;
+    if (!cfg || !cfg.apiKey || !window.firebase) return;
+    try {
+      if (!window.firebase.apps.length) {
+        window.firebase.initializeApp(cfg);
+      }
+      firebaseAuth = window.firebase.auth();
+      firebaseAuth.onAuthStateChanged((fbUser) => {
+        if (fbUser) {
+          state.auth = {
+            signedIn: true,
+            mode: "firebase",
+            email: fbUser.email || "",
+            displayName: fbUser.displayName || "Googleユーザー",
+            photoURL: fbUser.photoURL || ""
+          };
+          saveState();
+          renderAll();
+        }
+      });
+    } catch {
+      firebaseAuth = null;
+    }
+  }
+
+  async function startGoogleLogin() {
+    if (firebaseAuth) {
+      try {
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        await firebaseAuth.signInWithPopup(provider);
+        showSnackbar("Googleアカウントでログインしました");
+      } catch (err) {
+        showSnackbar("Googleログインがキャンセルまたはブロックされました");
+      }
+      return;
+    }
+    // Firebase 未設定時は Google アカウント選択デモモーダルを開く
+    document.getElementById("modal-google-demo").classList.remove("hidden");
+  }
+
+  async function logoutUser() {
+    if (firebaseAuth && state.auth.mode === "firebase") {
+      try {
+        await firebaseAuth.signOut();
+      } catch {
+        // ignore
+      }
+    }
+    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "" };
+    saveState();
+    document.getElementById("modal-accounts").classList.add("hidden");
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showSnackbar("ログアウトしました");
+  }
+
+  function updateLpSlide(nextIdx) {
+    const slides = document.querySelectorAll(".lp-slide");
+    if (!slides.length) return;
+    lpSlideIdx = (nextIdx + slides.length) % slides.length;
+    slides.forEach((el, idx) => el.classList.toggle("active", idx === lpSlideIdx));
+  }
+
+  function startLpAutoSlide() {
+    if (lpTimer) clearInterval(lpTimer);
+    lpTimer = setInterval(() => {
+      if (lpAutoPlay && !state.auth.signedIn) updateLpSlide(lpSlideIdx + 1);
+    }, 4800);
+  }
+
   /* ==================== Events ==================== */
   function initEvents() {
+    // Googleログインボタン（LP内のすべて）
+    document.querySelectorAll("[data-google-login]").forEach((btn) => {
+      btn.addEventListener("click", startGoogleLogin);
+    });
+
+    // ゲスト体験ですぐ試す
+    document.getElementById("btn-lp-guest").addEventListener("click", () => {
+      state.auth = { signedIn: true, mode: "guest", email: "", displayName: "ゲスト", photoURL: "" };
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0 });
+      showSnackbar("ゲストモードで「わかし」を開始しました");
+    });
+
+    // デモ用Googleアカウント選択
+    document.querySelectorAll("[data-demo-google]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const uidKey = btn.dataset.demoGoogle;
+        state.currentUserId = uidKey;
+        state.auth = {
+          signedIn: true,
+          mode: "demo",
+          email: btn.dataset.email || "",
+          displayName: btn.dataset.name || "",
+          photoURL: ""
+        };
+        saveState();
+        document.getElementById("modal-google-demo").classList.add("hidden");
+        renderAll();
+        window.scrollTo({ top: 0 });
+        showSnackbar(`${currentUser().name}（${state.auth.email}）でログインしました`);
+      });
+    });
+
+    // ログアウト
+    document.getElementById("btn-logout").addEventListener("click", logoutUser);
+
+    // LP スライダー操作
+    document.getElementById("lp-slide-prev").addEventListener("click", () => updateLpSlide(lpSlideIdx - 1));
+    document.getElementById("lp-slide-next").addEventListener("click", () => updateLpSlide(lpSlideIdx + 1));
+    document.getElementById("lp-slide-toggle").addEventListener("click", () => {
+      lpAutoPlay = !lpAutoPlay;
+      document.getElementById("lp-slide-toggle-icon").textContent = lpAutoPlay ? "pause" : "play_arrow";
+    });
+
     document.querySelectorAll(".m3-nav-item").forEach((b) => {
       b.addEventListener("click", () => switchTab(b.dataset.tab));
     });
@@ -1228,6 +1378,8 @@
     });
   }
 
+  initFirebaseAuthIfConfigured();
   initEvents();
+  startLpAutoSlide();
   renderAll();
 })();

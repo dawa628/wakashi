@@ -33,11 +33,342 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="m3-app">
+  <!-- =================================================================
+       LANDING VIEW（ログイン前の最初の表示：shofudosan.jp オマージュ）
+       ================================================================= -->
+  <div id="landing-view" class="lp-root">
+    <!-- 1. ファーストビュー（左右非対称 35:65 / 固定ヘッダーなし） -->
+    <section class="lp-hero" id="lp-top">
+      <!-- 左カラム（ベージュ面） -->
+      <div class="lp-hero-left">
+        <a href="#lp-top" class="lp-brand">
+          <span class="lp-arch-mark" aria-hidden="true"></span>
+          <span class="lp-brand-text">
+            <strong>わかし</strong>
+            <span>WAKASHI FAMILY BANK</span>
+          </span>
+        </a>
+
+        <div class="lp-hero-copy">
+          <h1>
+            親と子、<br />
+            努力と笑顔。<br />
+            家族の毎日を編む。
+          </h1>
+          <p class="lp-en-sub">WEAVE THE DAILY STORIES OF FAMILY</p>
+
+          <div class="lp-hero-cta">
+            <button type="button" class="lp-google-btn" data-google-login>
+              <svg class="google-g-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span>Googleアカウントでログイン</span>
+            </button>
+            <button type="button" class="lp-demo-link" id="btn-lp-guest">
+              まずはログインせずに試す →
+            </button>
+          </div>
+        </div>
+
+        <div class="lp-hero-bottom">
+          <div class="lp-slider-controls">
+            <button type="button" class="lp-circle-btn" id="lp-slide-prev" aria-label="前のスライド">
+              <span class="ms">chevron_left</span>
+            </button>
+            <button type="button" class="lp-circle-btn" id="lp-slide-toggle" aria-label="再生・停止">
+              <span class="ms" id="lp-slide-toggle-icon">pause</span>
+            </button>
+            <button type="button" class="lp-circle-btn" id="lp-slide-next" aria-label="次のスライド">
+              <span class="ms">chevron_right</span>
+            </button>
+          </div>
+          <div class="lp-dotted-line" aria-hidden="true"></div>
+          <a href="#lp-purpose" class="lp-scroll-lead">私たちがつなぐ家族の営み</a>
+        </div>
+      </div>
+
+      <!-- 右カラム（大型ビジュアルスライダー＋右下縦並び白ナビ） -->
+      <div class="lp-hero-right">
+        <div class="lp-visual-frame" id="lp-visual-frame">
+          <!-- スライド1 -->
+          <div class="lp-slide active" data-slide="0">
+            <div class="lp-art art-scene-1">
+              <div class="art-mockup">
+                <div class="art-mock-head">
+                  <span>WAKASHI WALLET</span>
+                  <span class="art-mock-pill">出世イナダ</span>
+                </div>
+                <div class="art-mock-balance">1,450<small>円</small></div>
+                <div class="art-mock-row">
+                  <span>お風呂わかし＋掃除</span>
+                  <strong>+150円</strong>
+                </div>
+                <div class="art-mock-row">
+                  <span>数学ワーク5ページ</span>
+                  <strong>交渉中 180円</strong>
+                </div>
+              </div>
+            </div>
+            <div class="lp-slide-overlay-left">
+              <div class="lp-mini-thumb"><span class="ms">account_balance_wallet</span></div>
+              <div class="lp-caption-stack">
+                <span class="lp-blue-band">お手伝いも勉強も、自分から見積もり。</span>
+                <span class="lp-blue-band">交渉して稼ぐ、家庭内デジタル財布。</span>
+                <span class="lp-slide-place">01 / WAKASHI WALLET</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- スライド2 -->
+          <div class="lp-slide" data-slide="1">
+            <div class="lp-art art-scene-2">
+              <div class="art-mockup">
+                <div class="art-mock-head">
+                  <span>FAMILY BOIL METER</span>
+                  <span class="art-mock-pill warm">72℃</span>
+                </div>
+                <div class="art-mock-bar"><span style="width: 72%"></span></div>
+                <div class="art-mock-row">
+                  <span>100℃ ご褒美</span>
+                  <strong>週末みんなで回転寿司</strong>
+                </div>
+              </div>
+            </div>
+            <div class="lp-slide-overlay-left">
+              <div class="lp-mini-thumb"><span class="ms">local_fire_department</span></div>
+              <div class="lp-caption-stack">
+                <span class="lp-blue-band">みんなの頑張りが温度になる。</span>
+                <span class="lp-blue-band">100℃沸騰で、家族のご褒美イベント。</span>
+                <span class="lp-slide-place">02 / BOIL METER</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- スライド3 -->
+          <div class="lp-slide" data-slide="2">
+            <div class="lp-art art-scene-3">
+              <div class="art-mockup">
+                <div class="art-mock-head">
+                  <span>SAVINGS &amp; INTEREST</span>
+                  <span class="art-mock-pill">月利 5%</span>
+                </div>
+                <div class="art-mock-balance">500<small>円 預け入れ中</small></div>
+                <div class="art-mock-row">
+                  <span>来月の利息予定</span>
+                  <strong>+25円</strong>
+                </div>
+              </div>
+            </div>
+            <div class="lp-slide-overlay-left">
+              <div class="lp-mini-thumb"><span class="ms">savings</span></div>
+              <div class="lp-caption-stack">
+                <span class="lp-blue-band">貯めると増える、お金の仕組みを体感。</span>
+                <span class="lp-blue-band">PayPayや現金への換金申請もかんたん。</span>
+                <span class="lp-slide-place">03 / FAMILY BANK</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右下：白矩形ボタン縦並びナビ（shofudosan.jp 特徴パーツ） -->
+          <nav class="lp-floating-nav" aria-label="ページ内ナビゲーション">
+            <a href="#lp-purpose" class="lp-nav-rect">私たちについて</a>
+            <a href="#lp-features" class="lp-nav-rect">3つの仕組み</a>
+            <a href="#lp-scenes" class="lp-nav-rect">体験シーン</a>
+            <button type="button" class="lp-nav-rect lp-nav-rect-accent" data-google-login>Googleログイン</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Our Purpose（私たちの想い：青空グラデーション＋下端アーチ） -->
+    <section class="lp-purpose" id="lp-purpose">
+      <div class="lp-purpose-inner">
+        <p class="lp-kicker">( 私たちの想い )</p>
+        <h2 class="lp-purpose-lead">
+          「やりなさい」を、<br />
+          「やってみよう」に変える場所。
+        </h2>
+        <p class="lp-purpose-desc">
+          お手伝いも、毎日の勉強も。<br />
+          自分で価値を考えて申請し、家族で相談して決めると、<br />
+          いつもの日常が少し誇らしい物語になります。
+        </p>
+        <button type="button" class="lp-pill-cta" data-google-login>
+          <span>Googleアカウントではじめる</span>
+          <span class="lp-cta-dot"><span class="ms">arrow_forward</span></span>
+        </button>
+      </div>
+      <div class="lp-arch-divider" aria-hidden="true"></div>
+    </section>
+
+    <!-- 3. Our Features（3つの仕組み：ミニアーチ見出し＋ライトベージュ横長カード） -->
+    <section class="lp-section" id="lp-features">
+      <div class="lp-container">
+        <div class="lp-sec-head">
+          <div class="lp-en-eyebrow">
+            <span class="lp-mini-arch"></span>
+            <span>Our Features</span>
+          </div>
+          <h2 class="lp-sec-title">家族の毎日を動かす、3つの仕組み</h2>
+          <p class="lp-sec-copy">
+            本物のお金を預からない安心のデジタル台帳だから、無料ですぐに始められます。
+          </p>
+        </div>
+
+        <div class="lp-dotted-hr" aria-hidden="true"></div>
+
+        <div class="lp-feature-cards">
+          <article class="lp-feature-card">
+            <div class="lp-feature-body">
+              <div class="lp-feature-icon"><span class="ms">handshake</span></div>
+              <h3>01. 見積もり＆金額交渉</h3>
+              <p>
+                子どもから「お風呂掃除＋排水溝まで磨いたから150円どう？」と提案。
+                親は承認・ボーナス上乗せ・値切り交渉の3択で楽しく返信できます。
+              </p>
+            </div>
+            <div class="lp-feature-side-visual v1">
+              <span>+150円</span>
+              <small>交渉・ボーナス対応</small>
+            </div>
+          </article>
+
+          <article class="lp-feature-card">
+            <div class="lp-feature-body">
+              <div class="lp-feature-icon"><span class="ms">account_balance</span></div>
+              <h3>02. 円建てデジタル財布＆貯金箱</h3>
+              <p>
+                貯めた残高は「PayPay・現金・ギフト券」で親に換金リクエスト。
+                貯金箱に預けると月利で利息が増え、自然と金融教育にもつながります。
+              </p>
+            </div>
+            <div class="lp-feature-side-visual v2">
+              <span>月利 5%</span>
+              <small>換金・送金もかんたん</small>
+            </div>
+          </article>
+
+          <article class="lp-feature-card">
+            <div class="lp-feature-body">
+              <div class="lp-feature-icon"><span class="ms">local_fire_department</span></div>
+              <h3>03. 沸騰メーター＆出世魚ランク</h3>
+              <p>
+                家族みんなの合計が100℃に達すると家族ご褒美イベントが発動。
+                累計獲得額に応じて「ワカシ → イナダ → ワラサ → 伝説のブリ」へ進化します。
+              </p>
+            </div>
+            <div class="lp-feature-side-visual v3">
+              <span>100℃</span>
+              <small>家族全員で達成</small>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Scenes（50:50 交互2分割大型カード：ライトベージュ＆ペールグリーン） -->
+    <section class="lp-section lp-scenes-section" id="lp-scenes">
+      <div class="lp-container">
+        <div class="lp-sec-head">
+          <div class="lp-en-eyebrow">
+            <span class="lp-mini-arch"></span>
+            <span>Daily Scenes</span>
+          </div>
+          <h2 class="lp-sec-title">こんな毎日が生まれます</h2>
+        </div>
+
+        <div class="lp-split-card">
+          <div class="lp-split-text bg-cream">
+            <span class="lp-split-tag">SCENE 01 / STUDY &amp; CHORES</span>
+            <h3>「勉強しなさい」の代わりに、<br />子どもから申請が届く。</h3>
+            <p>
+              英単語の暗記やワーク完了も、証拠写真と一言アピールを添えて申請。
+              頑張りがすぐ可視化されるから、毎日自分から動きたくなります。
+            </p>
+            <div class="lp-cross-badge">
+              <span>子ども</span>
+              <span class="lp-mini-arch"></span>
+              <span>親</span>
+            </div>
+          </div>
+          <div class="lp-split-visual sv-1">
+            <div class="sv-card">
+              <span class="sv-badge">申請が届きました</span>
+              <strong>数学ワーク 5ページ完了</strong>
+              <p>希望 200円 → 交渉 180円</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-split-card reverse">
+          <div class="lp-split-visual sv-2">
+            <div class="sv-card">
+              <span class="sv-badge">家族間送金</span>
+              <strong>ゴミ出し代わってくれてありがとう</strong>
+              <p>レン → ミオ / 50円</p>
+            </div>
+          </div>
+          <div class="lp-split-text bg-sage">
+            <span class="lp-split-tag">SCENE 02 / FAMILY ECONOMY</span>
+            <h3>きょうだい間の助け合いも、<br />親へのお願いもポイントで。</h3>
+            <p>
+              「今日の皿洗い代わってくれたら50円送る！」「今夜カレーにして！」など、
+              家族の中にちいさな経済と会話が生まれます。
+            </p>
+            <div class="lp-cross-badge">
+              <span>助け合い</span>
+              <span class="lp-mini-arch"></span>
+              <span>笑顔</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-wide-cta-wrap">
+          <button type="button" class="lp-wide-cta" data-google-login>
+            <span>Googleアカウントで「わかし」をはじめる（無料）</span>
+            <span class="lp-cta-dot"><span class="ms">arrow_forward</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. フッター（左右50:50） -->
+    <footer class="lp-footer">
+      <div class="lp-footer-left">
+        <div class="lp-brand">
+          <span class="lp-arch-mark" aria-hidden="true"></span>
+          <span class="lp-brand-text">
+            <strong>わかし</strong>
+            <span>WAKASHI FAMILY BANK</span>
+          </span>
+        </div>
+        <div class="lp-footer-links">
+          <a href="#lp-purpose">私たちについて</a>
+          <a href="#lp-features">3つの仕組み</a>
+          <a href="#lp-scenes">体験シーン</a>
+          <button type="button" class="lp-footer-login" data-google-login>ログイン</button>
+        </div>
+        <p class="lp-copyright">© 2026 WAKASHI. All Rights Reserved.</p>
+      </div>
+      <div class="lp-footer-right">
+        <div class="lp-footer-visual">
+          <p>親と子、努力と笑顔。<br />家族の毎日を編む。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =================================================================
+       APP VIEW（ログイン後に表示されるモダン Android Material 3 アプリ）
+       ================================================================= -->
+  <div class="m3-app hidden" id="app-view">
     <!-- ========== Navigation Rail（タブレット・PC） ========== -->
     <aside class="m3-rail" aria-label="ナビゲーション">
       <button class="m3-fab rail-fab" id="rail-fab-btn" title="申請・募集">
@@ -352,17 +683,72 @@
     </div>
   </div>
 
-  <!-- ===================== Google式アカウント切替ダイアログ ===================== -->
+  <!-- ===================== Google式アカウント切替＆ログアウトダイアログ ===================== -->
   <div class="modal-backdrop hidden" id="modal-accounts">
     <div class="m3-dialog account-dialog">
       <div class="dialog-head">
         <div>
           <div class="dialog-title" id="family-name-label">ワダ家</div>
-          <div class="card-sub">アカウントを切り替え（プロトタイプ体験）</div>
+          <div class="card-sub" id="google-signed-in-label">Googleログイン中</div>
         </div>
         <button class="m3-icon-btn" data-close="modal-accounts"><span class="ms">close</span></button>
       </div>
       <div class="account-list" id="account-switcher-list"></div>
+      <hr class="m3-divider" style="margin: 14px 0;" />
+      <button type="button" class="m3-btn-outlined full-width" id="btn-logout">
+        <span class="ms">logout</span>
+        <span>ログアウトしてトップページへ</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== Googleアカウントログイン選択モーダル（Firebase未設定時デモ） ===================== -->
+  <div class="modal-backdrop hidden" id="modal-google-demo">
+    <div class="m3-dialog">
+      <div class="dialog-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <svg class="google-g-svg" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <h2 class="dialog-title">Google でログイン</h2>
+        </div>
+        <button class="m3-icon-btn" data-close="modal-google-demo"><span class="ms">close</span></button>
+      </div>
+      <p class="card-sub" style="margin-bottom: 14px;">
+        ログインするアカウントを選んで「わかし」へ進みます。
+      </p>
+      <div class="account-list" id="google-demo-list">
+        <button type="button" class="account-row" data-demo-google="ren" data-email="ren.wada@gmail.com" data-name="レン（Googleアカウント）">
+          <span class="acc-circle">レ</span>
+          <div class="acc-info">
+            <div class="acc-name">レン</div>
+            <div class="acc-role">ren.wada@gmail.com・子ども</div>
+          </div>
+          <span class="ms">chevron_right</span>
+        </button>
+        <button type="button" class="account-row" data-demo-google="mama" data-email="mama.wada@gmail.com" data-name="ママ（Googleアカウント）">
+          <span class="acc-circle is-parent">マ</span>
+          <div class="acc-info">
+            <div class="acc-name">ママ</div>
+            <div class="acc-role">mama.wada@gmail.com・親（管理者）</div>
+          </div>
+          <span class="ms">chevron_right</span>
+        </button>
+        <button type="button" class="account-row" data-demo-google="mio" data-email="mio.wada@gmail.com" data-name="ミオ（Googleアカウント）">
+          <span class="acc-circle">ミ</span>
+          <div class="acc-info">
+            <div class="acc-name">ミオ</div>
+            <div class="acc-role">mio.wada@gmail.com・妹</div>
+          </div>
+          <span class="ms">chevron_right</span>
+        </button>
+      </div>
+      <p class="card-sub" style="margin-top: 14px; font-size: 11.5px; line-height: 1.5;">
+        ※ 本番の Google OAuth 認証を使うには <code>firebase-config.js</code> に Firebase 設定を入力してください。
+      </p>
     </div>
   </div>
 
@@ -570,6 +956,10 @@
   <!-- M3 Snackbar -->
   <div class="m3-snackbar-host" id="toast-container"></div>
 
+  <!-- Firebase Auth Compat SDK（本番Googleログイン用） -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="./firebase-config.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
