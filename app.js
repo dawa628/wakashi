@@ -102,6 +102,7 @@
   let setGroup = "student";
   let onboardingStep = "1";
   let pendingPhotoDataUrl = null;
+  let pendingQuestId = null;
   let pendingCashProofPhoto = null;
   let audioCtx = null;
   let firebaseAuth = null;
@@ -538,6 +539,7 @@
   }
 
   function openApplySheet() {
+    pendingQuestId = null;
     renderApplySheet();
     document.getElementById("sheet-apply").classList.remove("hidden");
   }
@@ -877,7 +879,13 @@
     } else {
       questEl.innerHTML = state.quests
         .map(
-          (q) => `
+          (q) => {
+            const alreadyApplied = state.requests.some(
+              (r) =>
+                (r.status === "pending" || r.status === "negotiating") &&
+                (r.questId === q.id || (r.title === q.title && r.amount === q.reward))
+            );
+            return `
           <div class="list-row">
             <div class="list-leading"><span class="ms">${getCatIcon(q.cat)}</span></div>
             <div class="list-body">
@@ -887,10 +895,13 @@
             ${
               isParent
                 ? `<button class="m3-text-btn" data-del-quest="${q.id}">削除</button>`
+                : alreadyApplied
+                ? `<button class="m3-btn-outlined m3-btn-sm" disabled>申請中</button>`
                 : `<button class="m3-btn-tonal m3-btn-sm" data-take-quest="${q.id}">申請</button>`
             }
           </div>
-        `
+        `;
+          }
         )
         .join("");
 
@@ -900,6 +911,7 @@
           if (!q) return;
           activeApplyCat = q.cat;
           openApplySheet();
+          pendingQuestId = q.id;
           document.getElementById("apply-title").value = q.title;
           setApplyAmount(q.reward);
           document.getElementById("apply-note").value = "リクエスト完了";
@@ -1237,6 +1249,10 @@
       child.totalEarned += total;
       req.status = "approved";
       req.finalAmount = total;
+      // 募集リクエストが残っていれば自動削除
+      state.quests = state.quests.filter(
+        (q) => !(q.id === req.questId || (q.title === req.title && q.reward === req.amount))
+      );
       addTransaction(
         child.id,
         "in",
@@ -2767,10 +2783,17 @@
         amount,
         note,
         photo: pendingPhotoDataUrl,
+        questId: pendingQuestId || null,
         status: "pending",
         negotiation: null,
         createdAt: Date.now()
       });
+
+      // 募集リクエストから申請した場合は、募集リストから自動で消す
+      if (pendingQuestId) {
+        state.quests = state.quests.filter((item) => item.id !== pendingQuestId);
+        pendingQuestId = null;
+      }
 
       document.getElementById("apply-form").reset();
       setApplyAmount(100);
