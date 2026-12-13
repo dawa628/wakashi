@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
   <!-- =================================================================
@@ -735,7 +735,7 @@
                 <span class="ms">photo_camera</span>
                 <span>写真を添付</span>
               </label>
-              <input type="file" id="apply-photo" accept="image/*" hidden />
+              <input type="file" id="apply-photo" accept="image/*" capture="environment" hidden />
               <div class="photo-thumb-wrap hidden" id="apply-photo-preview-wrap">
                 <img id="apply-photo-preview" alt="プレビュー" />
                 <button type="button" class="photo-del" id="btn-remove-photo"><span class="ms">close</span></button>
@@ -829,6 +829,44 @@
     </div>
   </div>
 
+  <!-- ===================== Modal Bottom Sheet：置きました／取りました証拠写真 ===================== -->
+  <div class="sheet-backdrop hidden" id="sheet-cash-proof">
+    <div class="m3-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body">
+        <div class="dialog-head">
+          <h2 class="dialog-title" id="cash-proof-title">置きました（証拠写真）</h2>
+          <button class="m3-icon-btn" data-close="sheet-cash-proof"><span class="ms">close</span></button>
+        </div>
+        <p class="card-sub" id="cash-proof-desc" style="margin-bottom: 14px;"></p>
+
+        <form id="cash-proof-form" class="m3-form">
+          <input type="hidden" id="cash-proof-id" />
+          <input type="hidden" id="cash-proof-action" />
+
+          <div class="photo-row">
+            <label class="m3-btn-tonal" for="cash-proof-photo" style="cursor: pointer;">
+              <span class="ms">photo_camera</span>
+              <span>写真を撮る / 選ぶ</span>
+            </label>
+            <input type="file" id="cash-proof-photo" accept="image/*" capture="environment" hidden />
+            <div class="photo-thumb-wrap hidden" id="cash-proof-preview-wrap">
+              <img id="cash-proof-preview" alt="証拠写真プレビュー" />
+              <button type="button" class="photo-del" id="btn-remove-cash-proof"><span class="ms">close</span></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cash-proof-note">ひとことメモ（場所など・任意）</label>
+            <input type="text" id="cash-proof-note" class="m3-field" placeholder="例：リビングの机の上に置いたよ" maxlength="60" />
+          </div>
+
+          <button type="submit" class="m3-btn-filled full-width" id="btn-submit-cash-proof">証拠写真を送る</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== Modal Bottom Sheet：交渉 ===================== -->
   <div class="sheet-backdrop hidden" id="modal-negotiate">
     <div class="m3-sheet">
@@ -915,7 +953,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=10"></script>
-  <script src="./app.js?v=10"></script>
+  <script src="./firebase-config.js?v=11"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>

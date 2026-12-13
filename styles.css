@@ -2327,3 +2327,45 @@ textarea {
 .m3-bottom-bar.nav-3col {
   grid-template-columns: repeat(3, 1fr);
 }
+
+/* 置きました・取りました証拠写真ペア */
+.proof-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.proof-box {
+  background: var(--md-surface);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proof-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--md-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.proof-label .ms {
+  font-size: 16px;
+}
+
+.proof-img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.proof-note {
+  font-size: 11.5px;
+  color: var(--md-on-surface-variant);
+}

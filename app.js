@@ -81,6 +81,7 @@
   let activeHistoryFilter = "all";
   let selectedStudentType = "junior";
   let pendingPhotoDataUrl = null;
+  let pendingCashProofPhoto = null;
   let audioCtx = null;
   let firebaseAuth = null;
   let db = null;
@@ -372,7 +373,10 @@
         state.cashouts.filter((c) => c.status === "pending").length
       );
     }
-    return state.requests.filter((r) => r.fromId === userId && r.status === "negotiating").length;
+    return (
+      state.requests.filter((r) => r.fromId === userId && r.status === "negotiating").length +
+      state.cashouts.filter((c) => c.fromId === userId && c.status === "placed").length
+    );
   }
 
   function openApplySheet() {
@@ -597,8 +601,8 @@
     const myBadge = countBadgesForUser(user.id);
     if (myBadge > 0) {
       const msg = isParent
-        ? `未対応の申請・換金が ${myBadge}件 あります`
-        : `金額交渉が ${myBadge}件 届いています`;
+        ? `未対応の申請・現金リクエストが ${myBadge}件 あります`
+        : `交渉や「現金を置きました」通知が ${myBadge}件 あります`;
       alertArea.innerHTML = `
         <div class="m3-alert-banner" id="alert-jump-review">
           <div class="m3-alert-left">
@@ -738,7 +742,7 @@
 
     if (isParent) {
       const pendingReqs = state.requests.filter((r) => r.status === "pending" || r.status === "negotiating");
-      const pendingCashouts = state.cashouts.filter((c) => c.status === "pending");
+      const activeCashouts = state.cashouts.filter((c) => c.status === "pending" || c.status === "placed" || c.status === "completed");
 
       box.innerHTML = `
         <div class="adaptive-grid">
@@ -751,11 +755,11 @@
             }
           </div>
           <div class="col-side">
-            <div class="section-header"><h2>現金受け取り申請（${pendingCashouts.length}件）</h2></div>
+            <div class="section-header"><h2>現金受け取り・証拠写真（${activeCashouts.length}件）</h2></div>
             ${
-              pendingCashouts.length === 0
-                ? `<div class="empty-box">未精算の現金リクエストはありません</div>`
-                : pendingCashouts.map(renderParentCashoutCard).join("")
+              activeCashouts.length === 0
+                ? `<div class="empty-box">現金リクエストはありません</div>`
+                : activeCashouts.slice(0, 15).map(renderParentCashoutCard).join("")
             }
           </div>
         </div>
@@ -776,27 +780,11 @@
             }
           </div>
           <div class="col-side">
-            <div class="section-header"><h2>現金受け取り申請（${myCashouts.length}件）</h2></div>
+            <div class="section-header"><h2>現金受け取り・証拠写真（${myCashouts.length}件）</h2></div>
             ${
               myCashouts.length === 0
                 ? `<div class="empty-box">現金受け取り申請はありません</div>`
-                : myCashouts
-                    .map((c) => {
-                      const label = c.status === "pending" ? "精算待ち" : c.status === "completed" ? "完了" : "見送り";
-                      return `
-                        <div class="req-item">
-                          <div class="req-top">
-                            <div>
-                              <div class="req-title">現金で受け取り</div>
-                              <div class="req-meta">${timeAgo(c.createdAt)}${c.memo ? `・${escapeHtml(c.memo)}` : ""}</div>
-                            </div>
-                            <div class="req-amount">${fmt(c.amount)}円</div>
-                          </div>
-                          <div><span class="status-tag ${c.status === "completed" ? "approved" : ""}">${label}</span></div>
-                        </div>
-                      `;
-                    })
-                    .join("")
+                : myCashouts.map(renderChildCashoutCard).join("")
             }
           </div>
         </div>
@@ -842,22 +830,97 @@
     `;
   }
 
+  function renderProofPairHtml(c) {
+    if (!c.placedPhoto && !c.takenPhoto && !c.placedNote && !c.takenNote) return "";
+    const boxes = [];
+    if (c.placedPhoto || c.placedNote) {
+      boxes.push(`
+        <div class="proof-box">
+          <div class="proof-label"><span class="ms">place_item</span>置きました</div>
+          ${c.placedPhoto ? `<img src="${c.placedPhoto}" class="proof-img" data-open-proof-src="${c.id}:placed" alt="置きました証拠写真" />` : ""}
+          ${c.placedNote ? `<div class="proof-note">${escapeHtml(c.placedNote)}</div>` : ""}
+        </div>
+      `);
+    }
+    if (c.takenPhoto || c.takenNote) {
+      boxes.push(`
+        <div class="proof-box">
+          <div class="proof-label"><span class="ms">check_circle</span>取りました</div>
+          ${c.takenPhoto ? `<img src="${c.takenPhoto}" class="proof-img" data-open-proof-src="${c.id}:taken" alt="取りました証拠写真" />` : ""}
+          ${c.takenNote ? `<div class="proof-note">${escapeHtml(c.takenNote)}</div>` : ""}
+        </div>
+      `);
+    }
+    return `<div class="proof-pair">${boxes.join("")}</div>`;
+  }
+
   function renderParentCashoutCard(c) {
     const sender = state.users[c.fromId] || { name: "メンバー", balance: 0 };
+    const statusLabel = {
+      pending: "申請中（置き待ち）",
+      placed: "置きました（子どもの受取待ち）",
+      completed: "受取完了（証拠あり）",
+      rejected: "見送り"
+    }[c.status] || "";
+    const tagClass = c.status === "completed" ? "approved" : c.status === "placed" ? "negotiating" : "";
     return `
       <div class="req-item">
         <div class="req-top">
           <div>
-            <div class="req-title">${escapeHtml(c.method)}で精算</div>
+            <div class="req-title">現金で受け取り</div>
             <div class="req-meta">${escapeHtml(sender.name)}・残高 ${fmt(sender.balance)}円・${timeAgo(c.createdAt)}</div>
           </div>
           <div class="req-amount">${fmt(c.amount)}円</div>
         </div>
+        <div><span class="status-tag ${tagClass}">${statusLabel}</span></div>
         ${c.memo ? `<div class="req-note">${escapeHtml(c.memo)}</div>` : ""}
-        <div class="req-btn-row">
-          <button class="m3-btn-filled m3-btn-sm" data-complete-cashout="${c.id}">精算完了</button>
-          <button class="m3-btn-outlined m3-btn-sm" data-reject-cashout="${c.id}">見送り</button>
+        ${renderProofPairHtml(c)}
+        ${
+          c.status === "pending"
+            ? `
+          <div class="req-btn-row">
+            <button class="m3-btn-filled m3-btn-sm" data-open-placed="${c.id}">
+              <span class="ms" style="font-size:18px;">photo_camera</span><span>置きました（写真）</span>
+            </button>
+            <button class="m3-btn-outlined m3-btn-sm" data-reject-cashout="${c.id}">見送り</button>
+          </div>
+        `
+            : ""
+        }
+      </div>
+    `;
+  }
+
+  function renderChildCashoutCard(c) {
+    const statusLabel = {
+      pending: "親の確認待ち",
+      placed: "親が現金を置きました！",
+      completed: "取りました（完了）",
+      rejected: "見送り"
+    }[c.status] || "";
+    const tagClass = c.status === "completed" ? "approved" : c.status === "placed" ? "negotiating" : "";
+    return `
+      <div class="req-item">
+        <div class="req-top">
+          <div>
+            <div class="req-title">現金で受け取り</div>
+            <div class="req-meta">${timeAgo(c.createdAt)}${c.memo ? `・${escapeHtml(c.memo)}` : ""}</div>
+          </div>
+          <div class="req-amount">${fmt(c.amount)}円</div>
         </div>
+        <div><span class="status-tag ${tagClass}">${statusLabel}</span></div>
+        ${renderProofPairHtml(c)}
+        ${
+          c.status === "placed"
+            ? `
+          <div class="req-btn-row">
+            <button class="m3-btn-filled m3-btn-sm" data-open-taken="${c.id}">
+              <span class="ms" style="font-size:18px;">photo_camera</span><span>取りました（写真）</span>
+            </button>
+          </div>
+        `
+            : ""
+        }
       </div>
     `;
   }
@@ -952,23 +1015,8 @@
     box.querySelectorAll("[data-negotiate]").forEach((b) =>
       b.addEventListener("click", () => openNegotiateModal(b.dataset.negotiate, "parent"))
     );
-    box.querySelectorAll("[data-complete-cashout]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        const co = state.cashouts.find((c) => c.id === b.dataset.completeCashout);
-        if (!co) return;
-        const child = state.users[co.fromId];
-        if (!child || child.balance < co.amount) {
-          showSnackbar("残高が不足しています");
-          return;
-        }
-        child.balance -= co.amount;
-        co.status = "completed";
-        addTransaction(child.id, "out", "payments", `換金完了（${co.method}）`, co.memo || "精算済み", co.amount);
-        await persistHouseToCloud();
-        playCoinSound();
-        renderAll();
-        showSnackbar(`${child.name}への ${fmt(co.amount)}円 精算を完了しました`);
-      })
+    box.querySelectorAll("[data-open-placed]").forEach((b) =>
+      b.addEventListener("click", () => openCashProofSheet(b.dataset.openPlaced, "placed"))
     );
     box.querySelectorAll("[data-reject-cashout]").forEach((b) =>
       b.addEventListener("click", async () => {
@@ -977,13 +1025,16 @@
         co.status = "rejected";
         await persistHouseToCloud();
         renderAll();
-        showSnackbar("換金リクエストを見送りました");
+        showSnackbar("現金リクエストを見送りました");
       })
     );
     bindPhotoZoom(box);
   }
 
   function bindChildReviewEvents(box) {
+    box.querySelectorAll("[data-open-taken]").forEach((b) =>
+      b.addEventListener("click", () => openCashProofSheet(b.dataset.openTaken, "taken"))
+    );
     box.querySelectorAll("[data-accept-neg]").forEach((b) =>
       b.addEventListener("click", async () => {
         const req = state.requests.find((r) => r.id === b.dataset.acceptNeg);
@@ -1017,6 +1068,41 @@
         document.getElementById("modal-photo").classList.remove("hidden");
       });
     });
+    container.querySelectorAll("[data-open-proof-src]").forEach((img) => {
+      img.addEventListener("click", () => {
+        const [coId, kind] = img.dataset.openProofSrc.split(":");
+        const co = state.cashouts.find((c) => c.id === coId);
+        if (!co) return;
+        const src = kind === "placed" ? co.placedPhoto : co.takenPhoto;
+        if (!src) return;
+        document.getElementById("modal-photo-img").src = src;
+        document.getElementById("modal-photo").classList.remove("hidden");
+      });
+    });
+  }
+
+  function openCashProofSheet(cashoutId, action) {
+    const co = state.cashouts.find((c) => c.id === cashoutId);
+    if (!co) return;
+    pendingCashProofPhoto = null;
+    document.getElementById("cash-proof-id").value = co.id;
+    document.getElementById("cash-proof-action").value = action;
+    document.getElementById("cash-proof-photo").value = "";
+    document.getElementById("cash-proof-preview-wrap").classList.add("hidden");
+    document.getElementById("cash-proof-note").value = "";
+
+    if (action === "placed") {
+      document.getElementById("cash-proof-title").textContent = "置きました（証拠写真）";
+      document.getElementById("cash-proof-desc").textContent = `${fmt(co.amount)}円の現金を置いた写真を撮って証拠を残します`;
+      document.getElementById("cash-proof-note").placeholder = "例：リビングの机の上に置いたよ";
+      document.getElementById("btn-submit-cash-proof").textContent = "置きました（証拠を送信）";
+    } else {
+      document.getElementById("cash-proof-title").textContent = "取りました（証拠写真）";
+      document.getElementById("cash-proof-desc").textContent = `${fmt(co.amount)}円の現金を受け取った写真を撮って精算を完了します`;
+      document.getElementById("cash-proof-note").placeholder = "例：500円ちゃんと受け取ったよ！ありがとう";
+      document.getElementById("btn-submit-cash-proof").textContent = "取りました（受け取り完了）";
+    }
+    document.getElementById("sheet-cash-proof").classList.remove("hidden");
   }
 
   let negotiateMode = "parent";
@@ -1084,7 +1170,7 @@
         : list.slice(0, 30).map((tx) => renderTxRow(tx, user.role === "parent")).join("");
   }
 
-  function handlePhotoFile(file) {
+  function compressPhotoFile(file, onDone) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -1095,13 +1181,19 @@
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        pendingPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.65);
-        document.getElementById("apply-photo-preview").src = pendingPhotoDataUrl;
-        document.getElementById("apply-photo-preview-wrap").classList.remove("hidden");
+        onDone(canvas.toDataURL("image/jpeg", 0.65));
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function handlePhotoFile(file) {
+    compressPhotoFile(file, (dataUrl) => {
+      pendingPhotoDataUrl = dataUrl;
+      document.getElementById("apply-photo-preview").src = pendingPhotoDataUrl;
+      document.getElementById("apply-photo-preview-wrap").classList.remove("hidden");
+    });
   }
 
   /* ==================== Google Auth & Onboarding ==================== */
@@ -1580,6 +1672,65 @@
       document.getElementById("modal-negotiate").classList.add("hidden");
       await persistHouseToCloud();
       renderAll();
+    });
+
+    // 置きました／取りました証拠写真アップロード＆送信
+    document.getElementById("cash-proof-photo").addEventListener("change", (e) => {
+      compressPhotoFile(e.target.files[0], (dataUrl) => {
+        pendingCashProofPhoto = dataUrl;
+        document.getElementById("cash-proof-preview").src = pendingCashProofPhoto;
+        document.getElementById("cash-proof-preview-wrap").classList.remove("hidden");
+      });
+    });
+    document.getElementById("btn-remove-cash-proof").addEventListener("click", () => {
+      pendingCashProofPhoto = null;
+      document.getElementById("cash-proof-photo").value = "";
+      document.getElementById("cash-proof-preview-wrap").classList.add("hidden");
+    });
+
+    document.getElementById("cash-proof-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const coId = document.getElementById("cash-proof-id").value;
+      const action = document.getElementById("cash-proof-action").value;
+      const note = document.getElementById("cash-proof-note").value.trim();
+      const co = state.cashouts.find((c) => c.id === coId);
+      if (!co) return;
+
+      if (!pendingCashProofPhoto) {
+        showSnackbar("証拠写真を撮るか選んでください");
+        return;
+      }
+
+      if (action === "placed") {
+        co.status = "placed";
+        co.placedPhoto = pendingCashProofPhoto;
+        co.placedNote = note || "現金を置きました";
+        co.placedAt = Date.now();
+        document.getElementById("sheet-cash-proof").classList.add("hidden");
+        pendingCashProofPhoto = null;
+        await persistHouseToCloud();
+        playCoinSound();
+        renderAll();
+        showSnackbar("「置きました」の証拠写真を送りました！");
+      } else {
+        const child = state.users[co.fromId];
+        if (!child || child.balance < co.amount) {
+          showSnackbar("残高が不足しています");
+          return;
+        }
+        child.balance -= co.amount;
+        co.status = "completed";
+        co.takenPhoto = pendingCashProofPhoto;
+        co.takenNote = note || "現金を受け取りました";
+        co.takenAt = Date.now();
+        addTransaction(child.id, "out", "payments", "現金を受け取りました（証拠写真あり）", co.takenNote, co.amount);
+        document.getElementById("sheet-cash-proof").classList.add("hidden");
+        pendingCashProofPhoto = null;
+        await persistHouseToCloud();
+        playCoinSound();
+        renderAll();
+        showSnackbar(`「取りました」完了！${fmt(co.amount)}円の精算が終わりました`);
+      }
     });
 
     document.getElementById("cashout-form").addEventListener("submit", async (e) => {
