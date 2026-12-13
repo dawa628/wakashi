@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <!-- 公開後にあなたの実際のURLへ書き換えてください -->
-    <loc>https://your-wakashi-site.vercel.app/</loc>
+    <loc>https://dawa628.github.io/wakashi/</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
