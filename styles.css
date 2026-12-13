@@ -2121,3 +2121,184 @@ textarea {
     padding: 28px 24px;
   }
 }
+
+
+/* ==================== LP Clean Visual Emblems ==================== */
+.art-concept-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: rgba(255, 255, 255, 0.92);
+  text-align: center;
+}
+
+.art-concept-emblem .ms {
+  font-size: 68px;
+  width: 120px;
+  height: 120px;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.art-concept-emblem p {
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  opacity: 0.88;
+}
+
+.sv-icon-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--lp-blue);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.08);
+}
+
+.sv-icon-circle .ms {
+  font-size: 44px;
+}
+
+/* ==================== Onboarding View (Google Login後) ==================== */
+.onb-root {
+  min-height: 100dvh;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  padding: 24px 16px 48px;
+}
+
+.onb-container {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.onb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onb-user-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--md-surface-card);
+  padding: 6px 14px 6px 6px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.onb-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.onb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.onb-user-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.onb-user-email {
+  font-size: 11.5px;
+  color: var(--md-on-surface-variant);
+}
+
+.onb-title {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.onb-sub {
+  margin: -10px 0 4px;
+  font-size: 14px;
+  color: var(--md-on-surface-variant);
+}
+
+.onb-house-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.onb-house-card h2 {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.onb-house-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  display: grid;
+  place-items: center;
+}
+
+.onb-house-icon.primary {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.onb-house-icon .ms {
+  font-size: 26px;
+}
+
+.house-code-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--md-surface-container);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.house-code-label {
+  display: block;
+  font-size: 11px;
+  color: var(--md-on-surface-variant);
+}
+
+.house-code-banner strong {
+  font-family: "Montserrat", "Roboto", monospace;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 720px) {
+  .onb-house-grid {
+    grid-template-columns: 1fr;
+  }
+}

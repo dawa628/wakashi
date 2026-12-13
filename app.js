@@ -1,7 +1,15 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "wakashi_android_m3_v4";
+  const STORAGE_KEY = "wakashi_android_m3_v5";
+
+  const STUDENT_LABELS = {
+    elementary: "小学生",
+    junior: "中学生",
+    high: "高校生",
+    univ: "大学生・専門",
+    parent: "親・大人"
+  };
 
   const TAB_TITLES = {
     "tab-home": "わかし",
@@ -49,10 +57,14 @@
         mode: "none",
         email: "",
         displayName: "",
-        photoURL: ""
+        photoURL: "",
+        age: null,
+        studentType: "junior"
       },
+      onboardingCompleted: false,
       family: {
         name: "ワダ家",
+        inviteCode: "WK-4829",
         boilPoints: 1440,
         boilTarget: 2000,
         boilReward: "週末みんなで回転寿司",
@@ -121,8 +133,15 @@
 
   let state = loadState();
   if (!state.auth) {
-    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "" };
+    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "", age: null, studentType: "junior" };
   }
+  if (typeof state.onboardingCompleted !== "boolean") {
+    state.onboardingCompleted = false;
+  }
+  if (!state.family.inviteCode) {
+    state.family.inviteCode = "WK-4829";
+  }
+  let selectedStudentType = state.auth.studentType || "junior";
   let activeTab = "tab-home";
   let activeApplyCat = "chore";
   let activeHistoryFilter = "all";
@@ -331,8 +350,40 @@
   /* ==================== Render ==================== */
   function syncViewVisibility() {
     const signedIn = Boolean(state.auth && state.auth.signedIn);
+    const doneOnb = Boolean(state.onboardingCompleted);
     document.getElementById("landing-view").classList.toggle("hidden", signedIn);
-    document.getElementById("app-view").classList.toggle("hidden", !signedIn);
+    document.getElementById("onboarding-view").classList.toggle("hidden", !signedIn || doneOnb);
+    document.getElementById("app-view").classList.toggle("hidden", !signedIn || !doneOnb);
+    if (signedIn && !doneOnb) {
+      renderOnboarding();
+    }
+  }
+
+  function renderOnboarding() {
+    const avEl = document.getElementById("onb-avatar");
+    if (state.auth.photoURL) {
+      avEl.innerHTML = `<img src="${escapeHtml(state.auth.photoURL)}" alt="プロフィール" />`;
+    } else {
+      avEl.textContent = (state.auth.displayName || "G").slice(0, 1);
+    }
+    document.getElementById("onb-user-name").textContent = state.auth.displayName || "Googleユーザー";
+    document.getElementById("onb-user-email").textContent = state.auth.email || "";
+
+    const nickInput = document.getElementById("onb-nickname");
+    if (!nickInput.value && state.auth.displayName) {
+      nickInput.value = state.auth.displayName.replace(/（.*）/, "").slice(0, 20);
+    }
+    const ageInput = document.getElementById("onb-age");
+    if (state.auth.age && !ageInput.value) {
+      ageInput.value = String(state.auth.age);
+    }
+    document.getElementById("onb-birthday-hint").textContent = state.auth.age
+      ? `Googleアカウントから年齢（${state.auth.age}歳）を読み取りました。学生区分を確認してください。`
+      : "年齢と学生区分を入力してください（Googleアカウントで誕生日が非公開の場合は手入力できます）";
+
+    document.querySelectorAll("#onb-student-chips .m3-chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.student === selectedStudentType);
+    });
   }
 
   function renderAll() {
@@ -351,13 +402,20 @@
     const isParent = user.role === "parent";
 
     document.getElementById("family-name-label").textContent = state.family.name;
+    document.getElementById("house-invite-code").textContent = state.family.inviteCode || "WK-4829";
     document.getElementById("sound-icon").textContent = state.soundEnabled ? "volume_up" : "volume_off";
 
     const signedLabel = document.getElementById("google-signed-in-label");
     if (signedLabel) {
+      const profileMeta = [
+        state.auth.age ? `${state.auth.age}歳` : "",
+        STUDENT_LABELS[state.auth.studentType] || ""
+      ]
+        .filter(Boolean)
+        .join("・");
       signedLabel.textContent = state.auth.email
-        ? `Googleログイン中：${state.auth.email}`
-        : "ゲスト体験中（アカウント切替可）";
+        ? `${state.auth.email}${profileMeta ? `（${profileMeta}）` : ""}`
+        : profileMeta || "ログイン中";
     }
 
     const avBtn = document.getElementById("btn-account-menu");
@@ -990,7 +1048,56 @@
     reader.readAsDataURL(file);
   }
 
-  /* ==================== Google Auth & LP Slider ==================== */
+  /* ==================== Google Auth & Onboarding ==================== */
+  function guessStudentTypeFromAge(age) {
+    if (!age) return "junior";
+    if (age <= 12) return "elementary";
+    if (age <= 15) return "junior";
+    if (age <= 18) return "high";
+    if (age <= 22) return "univ";
+    return "parent";
+  }
+
+  async function tryFetchGoogleAge(accessToken) {
+    if (!accessToken) return null;
+    try {
+      const res = await fetch("https://people.googleapis.com/v1/people/me?personFields=birthdays", {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const bday = (data.birthdays || []).find((b) => b.date && b.date.year);
+      if (!bday) return null;
+      const now = new Date();
+      let age = now.getFullYear() - bday.date.year;
+      const m = (bday.date.month || 1) - 1;
+      const d = bday.date.day || 1;
+      if (now.getMonth() < m || (now.getMonth() === m && now.getDate() < d)) age -= 1;
+      return age >= 4 && age <= 100 ? age : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function generateInviteCode() {
+    return `WK-${Math.floor(1000 + Math.random() * 9000)}`;
+  }
+
+  function applyOnboardingProfileToCurrentUser(nickname, age, studentType) {
+    const isParent = studentType === "parent";
+    const targetId = isParent ? "mama" : "ren";
+    state.currentUserId = targetId;
+    const u = state.users[targetId];
+    u.name = nickname;
+    u.initial = nickname.slice(0, 1);
+    u.role = isParent ? "parent" : "child";
+    u.roleLabel = `${STUDENT_LABELS[studentType] || ""}${age ? `・${age}歳` : ""}`;
+    state.auth.age = age;
+    state.auth.studentType = studentType;
+    state.auth.displayName = nickname;
+    selectedStudentType = studentType;
+  }
+
   function initFirebaseAuthIfConfigured() {
     const cfg = window.WAKASHI_FIREBASE_CONFIG;
     if (!cfg || !cfg.apiKey || !window.firebase) return;
@@ -1002,10 +1109,11 @@
       firebaseAuth.onAuthStateChanged((fbUser) => {
         if (fbUser) {
           state.auth = {
+            ...state.auth,
             signedIn: true,
             mode: "firebase",
             email: fbUser.email || "",
-            displayName: fbUser.displayName || "Googleユーザー",
+            displayName: fbUser.displayName || state.auth.displayName || "Googleユーザー",
             photoURL: fbUser.photoURL || ""
           };
           saveState();
@@ -1019,16 +1127,41 @@
 
   async function startGoogleLogin() {
     if (firebaseAuth) {
+      let result = null;
       try {
         const provider = new window.firebase.auth.GoogleAuthProvider();
-        await firebaseAuth.signInWithPopup(provider);
-        showSnackbar("Googleアカウントでログインしました");
+        provider.addScope("https://www.googleapis.com/auth/user.birthday.read");
+        result = await firebaseAuth.signInWithPopup(provider);
       } catch (err) {
-        showSnackbar("Googleログインがキャンセルまたはブロックされました");
+        // 誕生日スコープで拒否・未承認の場合は標準Googleログインで自動リトライ
+        try {
+          const fallbackProvider = new window.firebase.auth.GoogleAuthProvider();
+          result = await firebaseAuth.signInWithPopup(fallbackProvider);
+        } catch {
+          showSnackbar("Googleログインがキャンセルされました");
+          return;
+        }
+      }
+      if (result && result.user) {
+        const token = result.credential && result.credential.accessToken;
+        const age = await tryFetchGoogleAge(token);
+        const guessed = guessStudentTypeFromAge(age);
+        selectedStudentType = guessed;
+        state.auth = {
+          signedIn: true,
+          mode: "firebase",
+          email: result.user.email || "",
+          displayName: result.user.displayName || "Googleユーザー",
+          photoURL: result.user.photoURL || "",
+          age,
+          studentType: guessed
+        };
+        saveState();
+        renderAll();
+        showSnackbar("Googleアカウントでログインしました");
       }
       return;
     }
-    // Firebase 未設定時は Google アカウント選択デモモーダルを開く
     document.getElementById("modal-google-demo").classList.remove("hidden");
   }
 
@@ -1040,7 +1173,8 @@
         // ignore
       }
     }
-    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "" };
+    state.auth = { signedIn: false, mode: "none", email: "", displayName: "", photoURL: "", age: null, studentType: "junior" };
+    state.onboardingCompleted = false;
     saveState();
     document.getElementById("modal-accounts").classList.add("hidden");
     renderAll();
@@ -1069,13 +1203,66 @@
       btn.addEventListener("click", startGoogleLogin);
     });
 
-    // ゲスト体験ですぐ試す
-    document.getElementById("btn-lp-guest").addEventListener("click", () => {
-      state.auth = { signedIn: true, mode: "guest", email: "", displayName: "ゲスト", photoURL: "" };
+    // オンボーディング：学生区分チップ選択
+    document.querySelectorAll("#onb-student-chips .m3-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        selectedStudentType = chip.dataset.student;
+        document.querySelectorAll("#onb-student-chips .m3-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.student === selectedStudentType);
+        });
+      });
+    });
+
+    // オンボーディング：家を作る
+    document.getElementById("create-house-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nickname = document.getElementById("onb-nickname").value.trim() || state.auth.displayName || "ユーザー";
+      const age = Number(document.getElementById("onb-age").value) || null;
+      const houseName = document.getElementById("create-house-name").value.trim();
+      if (!age) return showSnackbar("年齢を入力してください");
+      if (!houseName) return showSnackbar("家の名前を入力してください");
+
+      state.family.name = houseName;
+      state.family.inviteCode = generateInviteCode();
+      applyOnboardingProfileToCurrentUser(nickname, age, selectedStudentType);
+      state.onboardingCompleted = true;
       saveState();
       renderAll();
       window.scrollTo({ top: 0 });
-      showSnackbar("ゲストモードで「わかし」を開始しました");
+      showSnackbar(`「${houseName}」を作成しました！招待コード：${state.family.inviteCode}`);
+    });
+
+    // オンボーディング：家に入る
+    document.getElementById("join-house-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nickname = document.getElementById("onb-nickname").value.trim() || state.auth.displayName || "ユーザー";
+      const age = Number(document.getElementById("onb-age").value) || null;
+      const code = document.getElementById("join-house-code").value.trim().toUpperCase();
+      if (!age) return showSnackbar("年齢を入力してください");
+      if (!code) return showSnackbar("招待コードを入力してください");
+
+      state.family.inviteCode = code;
+      applyOnboardingProfileToCurrentUser(nickname, age, selectedStudentType);
+      state.onboardingCompleted = true;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0 });
+      showSnackbar(`招待コード ${code} の家に入りました！`);
+    });
+
+    // オンボーディングのログアウト & アカウントメニューからの再設定・招待コードコピー
+    document.getElementById("btn-onb-logout").addEventListener("click", logoutUser);
+    document.getElementById("btn-back-to-onboarding").addEventListener("click", () => {
+      state.onboardingCompleted = false;
+      saveState();
+      document.getElementById("modal-accounts").classList.add("hidden");
+      renderAll();
+      window.scrollTo({ top: 0 });
+    });
+    document.getElementById("btn-copy-code").addEventListener("click", () => {
+      const code = state.family.inviteCode || "WK-4829";
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      showSnackbar(`招待コード ${code} をコピーしました`);
     });
 
     // デモ用Googleアカウント選択
@@ -1083,18 +1270,22 @@
       btn.addEventListener("click", () => {
         const uidKey = btn.dataset.demoGoogle;
         state.currentUserId = uidKey;
+        const guessed = uidKey === "mama" ? "parent" : "junior";
+        selectedStudentType = guessed;
         state.auth = {
           signedIn: true,
           mode: "demo",
           email: btn.dataset.email || "",
           displayName: btn.dataset.name || "",
-          photoURL: ""
+          photoURL: "",
+          age: uidKey === "mama" ? 42 : 14,
+          studentType: guessed
         };
+        state.onboardingCompleted = false;
         saveState();
         document.getElementById("modal-google-demo").classList.add("hidden");
         renderAll();
         window.scrollTo({ top: 0 });
-        showSnackbar(`${currentUser().name}（${state.auth.email}）でログインしました`);
       });
     });
 
