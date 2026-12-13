@@ -831,10 +831,7 @@
     const qa = document.getElementById("quick-actions");
     if (isParent) {
       qa.innerHTML = `
-        <button class="m3-btn-filled" data-go="tab-review">
-          <span class="ms">task_alt</span><span>リストを見る</span>
-        </button>
-        <button class="m3-btn-tonal" data-open-apply="1">
+        <button class="m3-btn-filled" data-open-apply="1">
           <span class="ms">add</span><span>お手伝いを募集</span>
         </button>
       `;
@@ -2999,16 +2996,6 @@
       const enabled = e.target.checked;
       setKakeiboBalanceSyncEnabled(enabled);
       showSnackbar(enabled ? "家計簿との自動連携をオンにしました" : "家計簿との自動連携をオフにしました");
-    });
-
-    // 家計簿：レシート撮影イベント
-    document.getElementById("kb-btn-receipt-cam").addEventListener("click", () => {
-      const inp = document.getElementById("kb-receipt-cam-input");
-      inp.value = "";
-      inp.click();
-    });
-    document.getElementById("kb-receipt-cam-input").addEventListener("change", (e) => {
-      if (e.target.files && e.target.files[0]) handleReceiptFileSelected(e.target.files[0]);
     });
     document.getElementById("rcp-preview-img").addEventListener("click", () => {
       if (pendingReceiptThumb) openPhotoModal(pendingReceiptThumb);
