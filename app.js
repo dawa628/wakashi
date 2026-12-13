@@ -1194,6 +1194,48 @@
     showSnackbar("ログアウトしました");
   }
 
+  function openDeleteAccountModal() {
+    document.getElementById("modal-accounts").classList.add("hidden");
+    document.getElementById("modal-settings").classList.add("hidden");
+    document.getElementById("modal-delete-account").classList.remove("hidden");
+  }
+
+  async function deleteOwnAccount() {
+    if (firebaseAuth && firebaseAuth.currentUser) {
+      try {
+        await firebaseAuth.currentUser.delete();
+      } catch (err) {
+        if (err && err.code === "auth/requires-recent-login") {
+          try {
+            const provider = new window.firebase.auth.GoogleAuthProvider();
+            await firebaseAuth.currentUser.reauthenticateWithPopup(provider);
+            await firebaseAuth.currentUser.delete();
+          } catch {
+            showSnackbar("削除には再ログインが必要です。キャンセルされました");
+            return;
+          }
+        } else {
+          try {
+            await firebaseAuth.signOut();
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    state = createDefaultState();
+    document.getElementById("modal-delete-account").classList.add("hidden");
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showSnackbar("自分のアカウントとデータを削除しました");
+  }
+
   function updateLpSlide(nextIdx) {
     const slides = document.querySelectorAll(".lp-slide");
     if (!slides.length) return;
@@ -1301,8 +1343,11 @@
       });
     });
 
-    // ログアウト
+    // ログアウト & 自分のアカウント削除
     document.getElementById("btn-logout").addEventListener("click", logoutUser);
+    document.getElementById("btn-open-delete-account").addEventListener("click", openDeleteAccountModal);
+    document.getElementById("btn-settings-delete-account").addEventListener("click", openDeleteAccountModal);
+    document.getElementById("btn-confirm-delete-account").addEventListener("click", deleteOwnAccount);
 
     // LP スライダー操作
     document.getElementById("lp-slide-prev").addEventListener("click", () => updateLpSlide(lpSlideIdx - 1));
