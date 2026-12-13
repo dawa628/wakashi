@@ -1524,9 +1524,14 @@
             <div class="plan-subcards-wrap">
               <div class="plan-subcards-head">
                 <span>スケジュールカード（${cards.length}件）</span>
-                <button type="button" class="m3-btn-tonal m3-btn-sm" data-add-plan-card="${p.id}">
-                  <span class="ms" style="font-size:17px;">add</span><span>カードを追加</span>
-                </button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
+                    <span class="ms" style="font-size:16px;">calculate</span><span>家計簿で開く</span>
+                  </button>
+                  <button type="button" class="m3-btn-tonal m3-btn-sm" data-add-plan-card="${p.id}">
+                    <span class="ms" style="font-size:17px;">add</span><span>カードを追加</span>
+                  </button>
+                </div>
               </div>
               ${
                 cards.length === 0
@@ -1576,6 +1581,13 @@
     });
     listEl.querySelectorAll("[data-add-plan-card]").forEach((btn) => {
       btn.addEventListener("click", () => openPlanCardSheet(btn.dataset.addPlanCard, ""));
+    });
+    listEl.querySelectorAll("[data-sync-plan-kb]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const plan = state.plans.find((p) => p.id === btn.dataset.syncPlanKb);
+        if (!plan) return;
+        syncPlanToKakeibo(plan, true);
+      });
     });
     listEl.querySelectorAll("[data-edit-pc]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1636,7 +1648,55 @@
     document.getElementById("pc-cost").value = existing && existing.cost ? String(existing.cost) : "";
     document.getElementById("pc-place").value = existing ? (existing.place || "") : "";
     document.getElementById("pc-memo").value = existing ? (existing.memo || "") : "";
+    const syncKbChk = document.getElementById("pc-sync-kb");
+    if (syncKbChk) syncKbChk.checked = true;
     document.getElementById("sheet-plan-card").classList.remove("hidden");
+  }
+
+  function syncPlanToKakeibo(plan, openTab = false) {
+    if (!plan) return;
+    loadKakeiboNotes();
+    const noteId = `kb_plan_${plan.id}`;
+    const noteTitle = `計画：${plan.title}`;
+    const lines = [];
+    const budget = Number(plan.budget) || 0;
+    if (budget > 0) {
+      lines.push(`予算 +${budget}`);
+    }
+    const cards = Array.isArray(plan.cards) ? plan.cards : [];
+    cards.forEach((c) => {
+      const cost = Number(c.cost) || 0;
+      if (cost > 0) {
+        const label = [c.title, c.place].filter(Boolean).join(" ").trim() || "予定";
+        lines.push(`${label} ${cost}`);
+      }
+    });
+    const content = lines.join("\n");
+
+    let target = kakeiboNotes.find((n) => n.id === noteId);
+    if (target) {
+      target.title = noteTitle;
+      target.content = content;
+      target.updatedAt = Date.now();
+    } else {
+      target = {
+        id: noteId,
+        title: noteTitle,
+        content,
+        updatedAt: Date.now()
+      };
+      kakeiboNotes.push(target);
+    }
+    saveKakeiboNotes();
+
+    if (openTab) {
+      selectedKakeiboNoteId = target.id;
+      renderKakeiboTab();
+      switchTab("tab-kakeibo");
+      showSnackbar(`「${plan.title}」を家計簿ノートに連携しました！`);
+    } else {
+      renderKakeiboTab();
+    }
   }
 
   function bindPhotoZoom(container) {
@@ -3327,8 +3387,12 @@
 
       document.getElementById("sheet-plan-card").classList.add("hidden");
       await persistHouseToCloud();
+      const syncKb = document.getElementById("pc-sync-kb");
+      if (syncKb && syncKb.checked) {
+        syncPlanToKakeibo(plan, false);
+      }
       renderPlanTab();
-      showSnackbar(existing ? "カードを更新しました" : "計画にカードを追加しました！");
+      showSnackbar(existing ? "カードを更新して家計簿にも反映しました" : "計画にカードを追加して家計簿にも反映しました！");
     });
 
     // 家計簿イベント（リアルタイム計算・電卓キー・ノート追加/削除）
