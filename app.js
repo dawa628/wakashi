@@ -105,6 +105,15 @@
   let onboardingStep = "1";
   let pendingPhotoDataUrl = null;
   let pendingQuestId = null;
+  let pendingConfirmDeleteAction = null;
+
+  function askConfirmDelete(title, message, onConfirm) {
+    pendingConfirmDeleteAction = onConfirm;
+    document.getElementById("confirm-delete-title").textContent = title || "削除しますか？";
+    document.getElementById("confirm-delete-message").textContent =
+      message || "この操作は取り消せません。本当に削除してもよろしいですか？";
+    document.getElementById("modal-confirm-delete").classList.remove("hidden");
+  }
   let pendingCashProofPhoto = null;
   let audioCtx = null;
   let firebaseAuth = null;
@@ -928,11 +937,15 @@
       });
 
       questEl.querySelectorAll("[data-del-quest]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          state.quests = state.quests.filter((item) => item.id !== btn.dataset.delQuest);
-          await persistHouseToCloud();
-          renderAll();
-          showSnackbar("お手伝いを削除しました");
+        btn.addEventListener("click", () => {
+          const target = state.quests.find((item) => item.id === btn.dataset.delQuest);
+          const name = target ? `「${target.title}」` : "このお手伝い";
+          askConfirmDelete("お手伝いを削除しますか？", `${name}をお手伝い一覧から削除します。`, async () => {
+            state.quests = state.quests.filter((item) => item.id !== btn.dataset.delQuest);
+            await persistHouseToCloud();
+            renderAll();
+            showSnackbar("お手伝いを削除しました");
+          });
         });
       });
     }
@@ -1394,45 +1407,57 @@
   function bindReviewDeleteEvents(box, isParent) {
     const uidMe = currentUser().id;
     box.querySelectorAll("[data-del-req]").forEach((b) =>
-      b.addEventListener("click", async () => {
+      b.addEventListener("click", () => {
         const id = b.dataset.delReq;
-        state.requests = state.requests.filter((r) => r.id !== id);
-        await persistHouseToCloud();
-        renderAll();
-        showSnackbar("申請履歴を削除しました");
+        const hit = state.requests.find((r) => r.id === id);
+        const label = hit ? `「${hit.title}」` : "この申請履歴";
+        askConfirmDelete("申請履歴を削除しますか？", `${label}を削除します。この操作は取り消せません。`, async () => {
+          state.requests = state.requests.filter((r) => r.id !== id);
+          await persistHouseToCloud();
+          renderAll();
+          showSnackbar("申請履歴を削除しました");
+        });
       })
     );
     box.querySelectorAll("[data-del-cashout]").forEach((b) =>
-      b.addEventListener("click", async () => {
+      b.addEventListener("click", () => {
         const id = b.dataset.delCashout;
-        state.cashouts = state.cashouts.filter((c) => c.id !== id);
-        await persistHouseToCloud();
-        renderAll();
-        showSnackbar("現金受け取り履歴を削除しました");
+        const hit = state.cashouts.find((c) => c.id === id);
+        const label = hit ? `${fmt(hit.amount)}円の現金受け取り履歴` : "この現金受け取り履歴";
+        askConfirmDelete("履歴を削除しますか？", `${label}を削除します。この操作は取り消せません。`, async () => {
+          state.cashouts = state.cashouts.filter((c) => c.id !== id);
+          await persistHouseToCloud();
+          renderAll();
+          showSnackbar("現金受け取り履歴を削除しました");
+        });
       })
     );
     box.querySelectorAll("[data-clear-past-reqs]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        state.requests = state.requests.filter((r) => {
-          const isDone = r.status === "approved" || r.status === "rejected";
-          if (!isDone) return true;
-          return isParent ? false : r.fromId !== uidMe;
+      b.addEventListener("click", () => {
+        askConfirmDelete("完了済みの申請履歴を削除しますか？", "承認済み・見送りの申請履歴をすべて削除します。この操作は取り消せません。", async () => {
+          state.requests = state.requests.filter((r) => {
+            const isDone = r.status === "approved" || r.status === "rejected";
+            if (!isDone) return true;
+            return isParent ? false : r.fromId !== uidMe;
+          });
+          await persistHouseToCloud();
+          renderAll();
+          showSnackbar("完了済みの申請履歴をまとめて削除しました");
         });
-        await persistHouseToCloud();
-        renderAll();
-        showSnackbar("完了済みの申請履歴をまとめて削除しました");
       })
     );
     box.querySelectorAll("[data-clear-past-cashouts]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        state.cashouts = state.cashouts.filter((c) => {
-          const isDone = c.status === "completed" || c.status === "rejected";
-          if (!isDone) return true;
-          return isParent ? false : c.fromId !== uidMe;
+      b.addEventListener("click", () => {
+        askConfirmDelete("完了済みの履歴を削除しますか？", "完了済み・見送りの現金受け取り履歴をすべて削除します。この操作は取り消せません。", async () => {
+          state.cashouts = state.cashouts.filter((c) => {
+            const isDone = c.status === "completed" || c.status === "rejected";
+            if (!isDone) return true;
+            return isParent ? false : c.fromId !== uidMe;
+          });
+          await persistHouseToCloud();
+          renderAll();
+          showSnackbar("完了済みの現金受け取り履歴を削除しました");
         });
-        await persistHouseToCloud();
-        renderAll();
-        showSnackbar("完了済みの現金受け取り履歴を削除しました");
       })
     );
   }
@@ -1572,11 +1597,15 @@
       btn.addEventListener("click", () => openPlanSheet(btn.dataset.editPlan));
     });
     listEl.querySelectorAll("[data-del-plan]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        state.plans = state.plans.filter((p) => p.id !== btn.dataset.delPlan);
-        await persistHouseToCloud();
-        renderPlanTab();
-        showSnackbar("計画を削除しました");
+      btn.addEventListener("click", () => {
+        const target = state.plans.find((p) => p.id === btn.dataset.delPlan);
+        const name = target ? `「${target.title}」` : "この計画";
+        askConfirmDelete("計画を削除しますか？", `計画${name}と中のスケジュールカードをすべて削除します。この操作は取り消せません。`, async () => {
+          state.plans = state.plans.filter((p) => p.id !== btn.dataset.delPlan);
+          await persistHouseToCloud();
+          renderPlanTab();
+          showSnackbar("計画を削除しました");
+        });
       });
     });
     listEl.querySelectorAll("[data-add-plan-card]").forEach((btn) => {
@@ -1596,14 +1625,18 @@
       });
     });
     listEl.querySelectorAll("[data-del-pc]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", () => {
         const [pid, cid] = btn.dataset.delPc.split(":");
         const plan = state.plans.find((p) => p.id === pid);
         if (!plan || !Array.isArray(plan.cards)) return;
-        plan.cards = plan.cards.filter((c) => c.id !== cid);
-        await persistHouseToCloud();
-        renderPlanTab();
-        showSnackbar("カードを削除しました");
+        const card = plan.cards.find((c) => c.id === cid);
+        const name = card ? `「${card.title}」` : "このカード";
+        askConfirmDelete("カードを削除しますか？", `スケジュールカード${name}を削除します。`, async () => {
+          plan.cards = plan.cards.filter((c) => c.id !== cid);
+          await persistHouseToCloud();
+          renderPlanTab();
+          showSnackbar("カードを削除しました");
+        });
       });
     });
     listEl.querySelectorAll("[data-move-pc]").forEach((btn) => {
@@ -3440,14 +3473,24 @@
       showSnackbar(`ノート「${title}」を作成しました`);
     });
 
+    // 共通削除確認ダイアログ OKボタン
+    document.getElementById("btn-confirm-delete-ok").addEventListener("click", async () => {
+      document.getElementById("modal-confirm-delete").classList.add("hidden");
+      const fn = pendingConfirmDeleteAction;
+      pendingConfirmDeleteAction = null;
+      if (typeof fn === "function") await fn();
+    });
+
     document.getElementById("kb-btn-delete-note").addEventListener("click", () => {
       if (kakeiboNotes.length <= 1) return;
       const active = getActiveKakeiboNote();
-      kakeiboNotes = kakeiboNotes.filter((n) => n.id !== active.id);
-      selectedKakeiboNoteId = kakeiboNotes[0].id;
-      saveKakeiboNotes();
-      renderKakeiboTab();
-      showSnackbar(`ノート「${active.title}」を削除しました`);
+      askConfirmDelete("ノートを削除しますか？", `家計簿ノート「${active.title}」を削除します。この操作は取り消せません。`, () => {
+        kakeiboNotes = kakeiboNotes.filter((n) => n.id !== active.id);
+        selectedKakeiboNoteId = kakeiboNotes[0].id;
+        saveKakeiboNotes();
+        renderKakeiboTab();
+        showSnackbar(`ノート「${active.title}」を削除しました`);
+      });
     });
 
     // 家計簿：残高自動連携トグル
