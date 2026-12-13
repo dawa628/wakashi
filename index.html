@@ -81,7 +81,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=30" />
+  <link rel="stylesheet" href="./styles.css?v=31" />
 </head>
 <body>
   <!-- =================================================================
@@ -1207,6 +1207,10 @@
         </form>
         <hr class="m3-divider" />
         <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="m3-btn-outlined full-width" id="btn-open-tutorial">
+            <span class="ms">help</span>
+            <span>使い方ガイドを見る</span>
+          </button>
           <button type="button" class="m3-btn-tonal full-width" id="btn-test-notify">
             <span class="ms">notifications_active</span>
             <span>テスト通知を送る</span>
@@ -1437,6 +1441,26 @@
     </div>
   </div>
 
+  <!-- ===================== M3 Dialog：初回ログイン使い方ガイド ===================== -->
+  <div class="modal-backdrop hidden tutorial-backdrop" id="modal-tutorial">
+    <div class="m3-dialog tutorial-dialog">
+      <div class="tutorial-top">
+        <span class="tutorial-step-badge" id="tut-step-badge">1 / 4</span>
+        <button type="button" class="m3-text-btn" id="btn-tut-skip">スキップ</button>
+      </div>
+      <div class="tutorial-icon-wrap" id="tut-icon-wrap">
+        <span class="ms" id="tut-icon">waving_hand</span>
+      </div>
+      <h2 class="tutorial-title" id="tut-title">わかしへようこそ！</h2>
+      <p class="tutorial-desc" id="tut-desc"></p>
+      <div class="tutorial-dots" id="tut-dots"></div>
+      <div class="tutorial-nav">
+        <button type="button" class="m3-btn-outlined hidden" id="btn-tut-prev">戻る</button>
+        <button type="button" class="m3-btn-filled" id="btn-tut-next" style="flex:1;">次へ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== M3 Dialog：共通削除確認 ===================== -->
   <div class="modal-backdrop hidden confirm-delete-backdrop" id="modal-confirm-delete">
     <div class="m3-dialog confirm-delete-dialog">
@@ -1472,7 +1496,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=30"></script>
-  <script src="./app.js?v=30"></script>
+  <script src="./firebase-config.js?v=31"></script>
+  <script src="./app.js?v=31"></script>
 </body>
 </html>

@@ -107,6 +107,79 @@
   let pendingQuestId = null;
   let pendingConfirmDeleteAction = null;
 
+  /* ==================== 初回ログイン使い方ガイド ==================== */
+  const TUTORIAL_SLIDES = [
+    {
+      icon: "waving_hand",
+      title: "わかしへようこそ！",
+      desc: "家族のお手伝い・お小遣い・家の計画表・家計簿を1つで管理できるホームシステムです。\n\n家の招待コードを家族に教えるだけで、全員のスマホがリアルタイムで同期されます！"
+    },
+    {
+      icon: "checklist",
+      title: "お手伝いの募集＆受け取り",
+      desc: "① 親が「お手伝いを募集」から内容と金額を登録\n② 子どもが「お手伝い一覧」から「お手伝いを受ける」\n③ 終わったら「リスト」タブで承認！\n\n現金精算も「置きました・取りました」の証拠写真で安心です。"
+    },
+    {
+      icon: "calendar_month",
+      title: "家の計画表（旅行・イベント）",
+      desc: "「計画表」タブで、日程（○○月○○日〜○○月○○日）・予算・タイトルを入れて旅行やおでかけの計画を作れます。\n\n計画の中にスケジュールカードを並べて「家計簿で開く」を押すと、予算管理もそのままできます！"
+    },
+    {
+      icon: "calculate",
+      title: "シンプル家計簿＆リアルタイム通知",
+      desc: "「家計簿」タブで「ラーメン 980」「お小遣い +3000」のようにメモするだけで自動計算！\n\n右上の 🔔 ボタンをONにすると、お手伝いの申請や承認が届いたときに通知でお知らせします。"
+    }
+  ];
+  let tutorialIndex = 0;
+
+  function tutorialSeenKey() {
+    return `wakashi_tutorial_seen_${state.auth.uid || "default"}`;
+  }
+
+  function renderTutorialSlide() {
+    const slide = TUTORIAL_SLIDES[tutorialIndex] || TUTORIAL_SLIDES[0];
+    document.getElementById("tut-step-badge").textContent = `${tutorialIndex + 1} / ${TUTORIAL_SLIDES.length}`;
+    document.getElementById("tut-icon").textContent = slide.icon;
+    document.getElementById("tut-title").textContent = slide.title;
+    document.getElementById("tut-desc").textContent = slide.desc;
+
+    document.getElementById("tut-dots").innerHTML = TUTORIAL_SLIDES.map(
+      (_, i) => `<span class="tutorial-dot ${i === tutorialIndex ? "active" : ""}"></span>`
+    ).join("");
+
+    document.getElementById("btn-tut-prev").classList.toggle("hidden", tutorialIndex === 0);
+    document.getElementById("btn-tut-next").textContent =
+      tutorialIndex === TUTORIAL_SLIDES.length - 1 ? "わかしを始める！" : "次へ";
+  }
+
+  function openTutorialModal() {
+    tutorialIndex = 0;
+    renderTutorialSlide();
+    document.getElementById("modal-tutorial").classList.remove("hidden");
+  }
+
+  function closeTutorialModal() {
+    document.getElementById("modal-tutorial").classList.add("hidden");
+    try {
+      localStorage.setItem(tutorialSeenKey(), "1");
+    } catch {
+      // ignore
+    }
+  }
+
+  function maybeShowFirstLoginTutorial() {
+    if (!state.auth.signedIn || !state.onboardingCompleted || !state.auth.uid) return;
+    try {
+      if (localStorage.getItem(tutorialSeenKey()) === "1") return;
+    } catch {
+      return;
+    }
+    const modal = document.getElementById("modal-tutorial");
+    if (modal && modal.classList.contains("hidden")) {
+      openTutorialModal();
+    }
+  }
+
   function askConfirmDelete(title, message, onConfirm) {
     const modal = document.getElementById("modal-confirm-delete");
     const titleEl = document.getElementById("confirm-delete-title");
@@ -744,6 +817,7 @@
     renderPlanTab();
     renderKakeiboTab();
     renderHistoryTab();
+    maybeShowFirstLoginTutorial();
   }
 
   function renderChrome() {
@@ -3488,6 +3562,27 @@
       document.getElementById("modal-kb-new").classList.add("hidden");
       renderKakeiboTab();
       showSnackbar(`ノート「${title}」を作成しました`);
+    });
+
+    // 初回ログイン使い方ガイド＆設定からの再表示
+    document.getElementById("btn-open-tutorial").addEventListener("click", () => {
+      document.getElementById("modal-settings").classList.add("hidden");
+      openTutorialModal();
+    });
+    document.getElementById("btn-tut-skip").addEventListener("click", closeTutorialModal);
+    document.getElementById("btn-tut-prev").addEventListener("click", () => {
+      if (tutorialIndex > 0) {
+        tutorialIndex -= 1;
+        renderTutorialSlide();
+      }
+    });
+    document.getElementById("btn-tut-next").addEventListener("click", () => {
+      if (tutorialIndex < TUTORIAL_SLIDES.length - 1) {
+        tutorialIndex += 1;
+        renderTutorialSlide();
+      } else {
+        closeTutorialModal();
+      }
     });
 
     // 共通削除確認ダイアログ OKボタン

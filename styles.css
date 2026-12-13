@@ -3376,3 +3376,91 @@ textarea {
 .m3-surface-card {
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
 }
+
+/* ==================== 初回ログイン使い方ガイド ==================== */
+.tutorial-backdrop {
+  z-index: 210 !important;
+}
+
+.tutorial-dialog {
+  max-width: 400px;
+  padding: 22px 24px 24px;
+  text-align: center;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.22);
+}
+
+.tutorial-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.tutorial-step-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.tutorial-icon-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+  background: var(--md-primary-container);
+  color: var(--md-primary);
+  display: grid;
+  place-items: center;
+  margin: 6px auto 16px;
+}
+
+.tutorial-icon-wrap .ms {
+  font-size: 36px;
+}
+
+.tutorial-title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  line-height: 1.35;
+}
+
+.tutorial-desc {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--md-on-surface-variant);
+  text-align: left;
+  background: var(--md-surface-2);
+  padding: 14px 16px;
+  border-radius: 14px;
+  white-space: pre-line;
+}
+
+.tutorial-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--md-outline-variant);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.tutorial-dot.active {
+  width: 24px;
+  background: var(--md-primary);
+}
+
+.tutorial-nav {
+  display: flex;
+  gap: 10px;
+}
