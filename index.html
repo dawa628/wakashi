@@ -77,7 +77,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=17" />
+  <link rel="stylesheet" href="./styles.css?v=18" />
 </head>
 <body>
   <!-- =================================================================
@@ -715,6 +715,16 @@
                     <strong class="stat-val kb-exp" id="kb-total-expense">-¥0</strong>
                   </div>
                 </div>
+                <div class="kb-receipt-actions">
+                  <button type="button" class="m3-btn-filled" id="kb-btn-receipt-cam">
+                    <span class="ms">photo_camera</span><span>レシートを撮る</span>
+                  </button>
+                  <button type="button" class="m3-btn-tonal" id="kb-btn-receipt-file">
+                    <span class="ms">photo_library</span><span>写真から選ぶ</span>
+                  </button>
+                  <input type="file" id="kb-receipt-cam-input" accept="image/*" capture="environment" hidden />
+                  <input type="file" id="kb-receipt-file-input" accept="image/*" hidden />
+                </div>
               </div>
 
               <!-- ノート切替バー -->
@@ -758,6 +768,12 @@
               <div class="m3-surface-card hidden" id="kb-cat-card">
                 <div class="card-label" style="margin-bottom: 14px;">カテゴリ別 支出内訳</div>
                 <div class="kb-cat-list" id="kb-cat-list"></div>
+              </div>
+
+              <!-- 撮影したレシート写真 -->
+              <div class="m3-surface-card hidden" id="kb-receipt-gallery-card">
+                <div class="card-label" style="margin-bottom: 12px;">撮影したレシート写真</div>
+                <div class="kb-receipt-gallery" id="kb-receipt-gallery"></div>
               </div>
             </div>
           </div>
@@ -1206,6 +1222,85 @@
     </div>
   </div>
 
+  <!-- ===================== Modal Bottom Sheet：レシート読み取り ===================== -->
+  <div class="sheet-backdrop hidden" id="sheet-receipt">
+    <div class="m3-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body">
+        <div class="dialog-head">
+          <h2 class="dialog-title">レシート読み取り</h2>
+          <button type="button" class="m3-icon-btn" data-close="sheet-receipt"><span class="ms">close</span></button>
+        </div>
+
+        <div class="rcp-preview-wrap">
+          <img id="rcp-preview-img" class="rcp-preview-img" alt="レシート写真" />
+          <span class="rcp-preview-hint">タップで拡大</span>
+        </div>
+
+        <div class="rcp-ocr-box" id="rcp-ocr-box">
+          <div class="rcp-ocr-head">
+            <span class="ms" style="font-size:18px; color: var(--md-primary);">document_scanner</span>
+            <span id="rcp-ocr-status">レシートの文字を読み取っています...</span>
+          </div>
+          <div class="m3-progress-track" style="margin-top:8px;">
+            <div class="m3-progress-bar" id="rcp-ocr-bar" style="width: 10%; background: var(--md-primary);"></div>
+          </div>
+          <p class="field-hint" style="margin-top:6px;">読み取り中でも下の欄をそのまま編集・追加できます（初回のみ辞書読み込みに数秒かかります）</p>
+        </div>
+
+        <form id="rcp-form" class="m3-form" style="margin-top: 14px;">
+          <div class="m3-chip-group" id="rcp-mode-chips">
+            <button type="button" class="m3-chip active" data-rcp-mode="total">
+              <span class="ms chip-check">check</span>合計を1行で追加
+            </button>
+            <button type="button" class="m3-chip" data-rcp-mode="items" id="rcp-mode-items-btn">
+              <span class="ms chip-check">check</span>明細をまとめて追加
+            </button>
+          </div>
+
+          <div id="rcp-total-panel" class="m3-form">
+            <div class="field-group">
+              <label for="rcp-store-input">お店・メモ</label>
+              <input type="text" id="rcp-store-input" class="m3-field" placeholder="例：セブン-イレブン / スーパー" maxlength="40" />
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="rcp-amount-input">合計金額（円）</label>
+                <input type="number" id="rcp-amount-input" class="m3-field" min="1" max="10000000" step="1" placeholder="540" />
+              </div>
+              <div class="field-group">
+                <label for="rcp-cat-select">カテゴリ</label>
+                <select id="rcp-cat-select" class="m3-field">
+                  <option value="">自動判定</option>
+                  <option value="食費">食費</option>
+                  <option value="日用品">日用品</option>
+                  <option value="交通費">交通費</option>
+                  <option value="娯楽・趣味">娯楽・趣味</option>
+                  <option value="教育・書籍">教育・書籍</option>
+                  <option value="雑費">雑費</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="rcp-items-panel" class="hidden">
+            <div class="rcp-items-list" id="rcp-items-list"></div>
+            <button type="button" class="m3-btn-outlined m3-btn-sm" id="rcp-btn-add-item" style="margin-top: 8px;">
+              <span class="ms" style="font-size:16px;">add</span><span>行を追加</span>
+            </button>
+          </div>
+
+          <details class="rcp-raw-wrap hidden" id="rcp-raw-wrap">
+            <summary>読み取ったテキストを確認</summary>
+            <pre id="rcp-raw-text" class="rcp-raw-text"></pre>
+          </details>
+
+          <button type="submit" class="m3-btn-filled full-width">家計簿に追加する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== M3 Dialog：写真拡大 ===================== -->
   <div class="modal-backdrop hidden" id="modal-photo">
     <div class="m3-dialog">
@@ -1224,7 +1319,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=17"></script>
-  <script src="./app.js?v=17"></script>
+  <script src="./firebase-config.js?v=18"></script>
+  <script src="./app.js?v=18"></script>
 </body>
 </html>
