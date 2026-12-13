@@ -3259,3 +3259,120 @@ textarea {
   justify-content: flex-end;
   margin-top: 8px;
 }
+
+/* ==================== 削除確認ダイアログ＆UI視認性アップ ==================== */
+.confirm-delete-backdrop {
+  z-index: 220 !important;
+}
+
+.confirm-delete-dialog {
+  max-width: 360px;
+  padding: 26px 24px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+}
+
+.confirm-delete-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--md-danger-soft);
+  color: var(--md-danger);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+}
+
+.confirm-delete-icon .ms {
+  font-size: 28px;
+}
+
+.confirm-delete-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.m3-btn-danger-solid {
+  border: none;
+  border-radius: var(--radius-pill);
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  background: var(--md-danger);
+  color: #ffffff;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.m3-btn-danger-solid:hover {
+  opacity: 0.92;
+}
+
+.m3-btn-danger-solid:active {
+  transform: scale(0.98);
+}
+
+.m3-btn-del-text {
+  border: none;
+  background: transparent;
+  color: var(--md-danger);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.m3-btn-del-text:hover {
+  background: var(--md-danger-soft);
+}
+
+.m3-btn-del-text .ms {
+  font-size: 16px;
+}
+
+.plan-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--md-primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.plan-subcard-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.section-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.req-item {
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.m3-surface-card {
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+}

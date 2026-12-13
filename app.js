@@ -108,11 +108,19 @@
   let pendingConfirmDeleteAction = null;
 
   function askConfirmDelete(title, message, onConfirm) {
+    const modal = document.getElementById("modal-confirm-delete");
+    const titleEl = document.getElementById("confirm-delete-title");
+    const msgEl = document.getElementById("confirm-delete-message");
+    if (!modal || !titleEl || !msgEl) {
+      if (window.confirm(`${title || "削除しますか？"}\n\n${message || "この操作は取り消せません。"}`)) {
+        if (typeof onConfirm === "function") onConfirm();
+      }
+      return;
+    }
     pendingConfirmDeleteAction = onConfirm;
-    document.getElementById("confirm-delete-title").textContent = title || "削除しますか？";
-    document.getElementById("confirm-delete-message").textContent =
-      message || "この操作は取り消せません。本当に削除してもよろしいですか？";
-    document.getElementById("modal-confirm-delete").classList.remove("hidden");
+    titleEl.textContent = title || "削除しますか？";
+    msgEl.textContent = message || "この操作は取り消せません。本当に削除してもよろしいですか？";
+    modal.classList.remove("hidden");
   }
   let pendingCashProofPhoto = null;
   let audioCtx = null;
@@ -795,14 +803,20 @@
     }
     const target = state.users[memberId];
     if (!target) return;
-    delete state.users[memberId];
-    state.requests = state.requests.filter((r) => r.fromId !== memberId);
-    state.cashouts = state.cashouts.filter((c) => c.fromId !== memberId);
-    state.transactions = state.transactions.filter((tx) => tx.userId !== memberId);
-    await persistHouseToCloud();
-    renderAll();
-    renderAccountSwitcher();
-    showSnackbar(`${target.name} を家から削除しました`);
+    askConfirmDelete(
+      "メンバーを削除しますか？",
+      `「${target.name}」をこの家から削除します。関連する履歴も削除され、元に戻せません。`,
+      async () => {
+        delete state.users[memberId];
+        state.requests = state.requests.filter((r) => r.fromId !== memberId);
+        state.cashouts = state.cashouts.filter((c) => c.fromId !== memberId);
+        state.transactions = state.transactions.filter((tx) => tx.userId !== memberId);
+        await persistHouseToCloud();
+        renderAll();
+        renderAccountSwitcher();
+        showSnackbar(`${target.name} を家から削除しました`);
+      }
+    );
   }
 
   function renderAccountSwitcher() {
@@ -912,7 +926,7 @@
             </div>
             ${
               isParent
-                ? `<button class="m3-text-btn" data-del-quest="${q.id}">削除</button>`
+                ? `<button type="button" class="m3-btn-del-text" data-del-quest="${q.id}"><span class="ms">delete</span>削除</button>`
                 : alreadyApplied
                 ? `<button class="m3-btn-outlined m3-btn-sm" disabled>申請中</button>`
                 : `<button class="m3-btn-tonal m3-btn-sm" data-take-quest="${q.id}">お手伝いを受ける</button>`
@@ -1119,7 +1133,7 @@
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <span class="status-tag ${r.status}">${statusLabel}</span>
-          <button type="button" class="m3-text-btn" data-del-req="${r.id}">削除</button>
+          <button type="button" class="m3-btn-del-text" data-del-req="${r.id}"><span class="ms">delete</span>削除</button>
         </div>
       </div>
     `;
@@ -1218,7 +1232,7 @@
           </div>
         `
             : c.status === "completed" || c.status === "rejected"
-            ? `<div class="req-card-footer"><button type="button" class="m3-text-btn" data-del-cashout="${c.id}">履歴を削除</button></div>`
+            ? `<div class="req-card-footer"><button type="button" class="m3-btn-del-text" data-del-cashout="${c.id}"><span class="ms">delete</span>履歴を削除</button></div>`
             : ""
         }
       </div>
@@ -1254,7 +1268,7 @@
           </div>
         `
             : c.status === "completed" || c.status === "rejected"
-            ? `<div class="req-card-footer"><button type="button" class="m3-text-btn" data-del-cashout="${c.id}">履歴を削除</button></div>`
+            ? `<div class="req-card-footer"><button type="button" class="m3-btn-del-text" data-del-cashout="${c.id}"><span class="ms">delete</span>履歴を削除</button></div>`
             : ""
         }
       </div>
@@ -1275,7 +1289,7 @@
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <span class="status-tag ${r.status}">${statusLabel}</span>
-          <button type="button" class="m3-text-btn" data-del-req="${r.id}">削除</button>
+          <button type="button" class="m3-btn-del-text" data-del-req="${r.id}"><span class="ms">delete</span>削除</button>
         </div>
         ${r.note ? `<div class="req-note">${escapeHtml(r.note)}</div>` : ""}
         ${r.photo ? `<img src="${r.photo}" class="req-photo-thumb" data-open-photo="${r.id}" alt="添付写真" />` : ""}
@@ -1566,13 +1580,16 @@
                         (c, idx) => `
                       <div class="plan-subcard">
                         <div class="plan-subcard-top">
-                          <div style="min-width:0;">
-                            <div class="plan-subcard-meta" style="margin-bottom:4px;">
-                              ${c.time ? `<span class="plan-subcard-time">${escapeHtml(c.time)}</span>` : ""}
-                              ${c.place ? `<span>📍 ${escapeHtml(c.place)}</span>` : ""}
-                              ${Number(c.cost) > 0 ? `<span class="plan-subcard-cost">¥${fmt(c.cost)}</span>` : ""}
+                          <div class="plan-subcard-row">
+                            <span class="plan-step-num">${idx + 1}</span>
+                            <div style="min-width:0; flex:1;">
+                              <div class="plan-subcard-meta" style="margin-bottom:4px;">
+                                ${c.time ? `<span class="plan-subcard-time">${escapeHtml(c.time)}</span>` : ""}
+                                ${c.place ? `<span>📍 ${escapeHtml(c.place)}</span>` : ""}
+                                ${Number(c.cost) > 0 ? `<span class="plan-subcard-cost">¥${fmt(c.cost)}</span>` : ""}
+                              </div>
+                              <div class="plan-subcard-title">${escapeHtml(c.title)}</div>
                             </div>
-                            <div class="plan-subcard-title">${escapeHtml(c.title)}</div>
                           </div>
                           <div class="plan-subcard-actions">
                             ${idx > 0 ? `<button type="button" class="m3-icon-btn" data-move-pc="${p.id}:${idx}:-1" title="上へ"><span class="ms">arrow_upward</span></button>` : ""}

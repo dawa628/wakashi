@@ -81,7 +81,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=29" />
+  <link rel="stylesheet" href="./styles.css?v=30" />
 </head>
 <body>
   <!-- =================================================================
@@ -1438,18 +1438,18 @@
   </div>
 
   <!-- ===================== M3 Dialog：共通削除確認 ===================== -->
-  <div class="modal-backdrop hidden" id="modal-confirm-delete">
-    <div class="m3-dialog">
-      <div class="dialog-head">
-        <h2 class="dialog-title" id="confirm-delete-title">削除しますか？</h2>
-        <button type="button" class="m3-icon-btn" data-close="modal-confirm-delete"><span class="ms">close</span></button>
+  <div class="modal-backdrop hidden confirm-delete-backdrop" id="modal-confirm-delete">
+    <div class="m3-dialog confirm-delete-dialog">
+      <div class="confirm-delete-icon" aria-hidden="true">
+        <span class="ms">delete_forever</span>
       </div>
-      <p class="card-sub" id="confirm-delete-message" style="line-height: 1.6; margin-bottom: 18px;">
+      <h2 class="dialog-title" id="confirm-delete-title" style="text-align:center; margin-bottom:8px;">削除しますか？</h2>
+      <p class="card-sub" id="confirm-delete-message" style="line-height: 1.65; margin-bottom: 22px; text-align:center;">
         この操作は取り消せません。本当に削除してもよろしいですか？
       </p>
-      <div class="req-btn-row" style="justify-content: flex-end;">
+      <div class="confirm-delete-actions">
         <button type="button" class="m3-btn-outlined" data-close="modal-confirm-delete">キャンセル</button>
-        <button type="button" class="m3-btn-danger" id="btn-confirm-delete-ok">削除する</button>
+        <button type="button" class="m3-btn-danger-solid" id="btn-confirm-delete-ok">削除する</button>
       </div>
     </div>
   </div>
@@ -1472,7 +1472,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=29"></script>
-  <script src="./app.js?v=29"></script>
+  <script src="./firebase-config.js?v=30"></script>
+  <script src="./app.js?v=30"></script>
 </body>
 </html>
