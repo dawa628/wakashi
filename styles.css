@@ -2880,3 +2880,103 @@ textarea {
 .kb-receipt-del .ms {
   font-size: 15px;
 }
+
+/* 家計簿：残高連携バー＆トグル */
+.kb-sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--md-surface-2);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.kb-sync-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kb-sync-bal-label {
+  font-size: 13px;
+  color: var(--md-on-surface);
+}
+
+.kb-sync-bal-label strong {
+  color: var(--md-primary);
+  font-weight: 700;
+}
+
+.kb-sync-info small {
+  font-size: 11px;
+  color: var(--md-on-surface-variant);
+  line-height: 1.4;
+}
+
+.kb-switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.kb-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.kb-switch-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--md-outline-variant);
+  transition: background-color 0.2s ease;
+}
+
+.kb-switch-slider::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.kb-switch input:checked + .kb-switch-slider {
+  background: var(--md-primary);
+}
+
+.kb-switch input:checked + .kb-switch-slider::before {
+  transform: translateX(20px);
+}
+
+.rcp-deduct-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--md-surface-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-on-surface);
+  cursor: pointer;
+}
+
+.rcp-deduct-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--md-primary);
+  cursor: pointer;
+}

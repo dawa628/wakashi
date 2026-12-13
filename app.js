@@ -235,17 +235,40 @@
       const sender = (next.members || {})[r.fromId];
       const senderName = sender ? sender.name : "家族";
       if (!old && r.fromId !== myUid && me.role === "parent") {
-        sendBrowserNotification("わかし：新しい申請", `${senderName}から「${r.title}（${fmt(r.amount)}円）」の申請が届きました`);
+        const msg = `${senderName}から「${r.title}（${fmt(r.amount)}円）」の申請が届きました`;
+        sendBrowserNotification("わかし：新しい申請を受け取りました", msg);
+        showSnackbar(`🔔 ${msg}`);
         playCoinSound();
       } else if (old && r.fromId === myUid && old.status !== r.status) {
         if (r.status === "approved") {
-          sendBrowserNotification("わかし：申請が承認されました", `「${r.title}」が承認されました（+${fmt(r.finalAmount ?? r.amount)}円）`);
+          const amt = r.finalAmount ?? r.amount;
+          const msg = `「${r.title}」が承認されました（+${fmt(amt)}円）`;
+          sendBrowserNotification("わかし：申請が承認されました", msg);
+          showSnackbar(`🎉 ${msg}`);
           playCoinSound();
         } else if (r.status === "negotiating" && r.negotiation) {
-          sendBrowserNotification("わかし：金額の交渉が届きました", `「${r.title}」に ${fmt(r.negotiation.proposedAmount)}円 の提案が届いています`);
+          const msg = `「${r.title}」に ${fmt(r.negotiation.proposedAmount)}円 の提案が届いています`;
+          sendBrowserNotification("わかし：金額の交渉が届きました", msg);
+          showSnackbar(`💬 ${msg}`);
+        } else if (r.status === "rejected") {
+          const msg = `「${r.title}」は見送りになりました`;
+          sendBrowserNotification("わかし：申請の結果", msg);
+          showSnackbar(msg);
         }
       }
     });
+
+    // 新しいリクエスト募集（親→子ども）
+    const prevQuestIds = new Set((prev.quests || []).map((q) => q.id));
+    if (me.role !== "parent") {
+      (next.quests || []).forEach((q) => {
+        if (!prevQuestIds.has(q.id)) {
+          const msg = `「${q.title}（+${fmt(q.reward)}円）」のリクエストが募集されました`;
+          sendBrowserNotification("わかし：新しいリクエスト募集", msg);
+          showSnackbar(`🔔 ${msg}`);
+        }
+      });
+    }
 
     const prevCoMap = new Map((prev.cashouts || []).map((c) => [c.id, c]));
     (next.cashouts || []).forEach((c) => {
@@ -253,17 +276,34 @@
       const sender = (next.members || {})[c.fromId];
       const senderName = sender ? sender.name : "家族";
       if (!old && c.fromId !== myUid && me.role === "parent") {
-        sendBrowserNotification("わかし：現金受け取り申請", `${senderName}から ${fmt(c.amount)}円 の現金リクエストが届きました`);
+        const msg = `${senderName}から ${fmt(c.amount)}円 の現金受け取り申請が届きました`;
+        sendBrowserNotification("わかし：現金受け取り申請を受け取りました", msg);
+        showSnackbar(`🔔 ${msg}`);
         playCoinSound();
       } else if (old && old.status !== c.status) {
         if (c.status === "placed" && c.fromId === myUid) {
-          sendBrowserNotification("わかし：現金を置きました", `${fmt(c.amount)}円を置きました！写真を確認して受け取ってね`);
+          const msg = `${fmt(c.amount)}円を置きました！写真を確認して受け取ってね`;
+          sendBrowserNotification("わかし：現金を置きました", msg);
+          showSnackbar(`📷 ${msg}`);
           playCoinSound();
         } else if (c.status === "completed" && c.fromId !== myUid && me.role === "parent") {
-          sendBrowserNotification("わかし：現金を受け取りました", `${senderName}が ${fmt(c.amount)}円 を「取りました」（証拠写真あり）`);
+          const msg = `${senderName}が ${fmt(c.amount)}円 を「取りました」（証拠写真あり）`;
+          sendBrowserNotification("わかし：現金を受け取りました", msg);
+          showSnackbar(`✅ ${msg}`);
         }
       }
     });
+
+    // 家計簿と残高の自動連携：新しく承認されたお手伝い・ボーナス収入を家計簿へ自動追記
+    if (isKakeiboBalanceSyncEnabled()) {
+      const prevTxIds = new Set((prev.transactions || []).map((t) => t.id));
+      const newIncomes = (next.transactions || []).filter(
+        (t) => !prevTxIds.has(t.id) && t.userId === myUid && t.type === "in" && t.amount > 0
+      );
+      if (newIncomes.length > 0) {
+        appendIncomesToKakeibo(newIncomes);
+      }
+    }
   }
 
   function subscribeToHouse(houseCode) {
@@ -1550,6 +1590,62 @@
     return `wakashi_kakeibo_notes_${state.auth.uid || "default"}`;
   }
 
+  function kakeiboSyncPrefKey() {
+    return `wakashi_kakeibo_sync_${state.auth.uid || "default"}`;
+  }
+
+  function kakeiboSyncedTxKey() {
+    return `wakashi_kakeibo_synced_tx_${state.auth.uid || "default"}`;
+  }
+
+  function isKakeiboBalanceSyncEnabled() {
+    try {
+      const v = localStorage.getItem(kakeiboSyncPrefKey());
+      return v === null ? true : v === "1";
+    } catch {
+      return true;
+    }
+  }
+
+  function setKakeiboBalanceSyncEnabled(enabled) {
+    try {
+      localStorage.setItem(kakeiboSyncPrefKey(), enabled ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  }
+
+  function appendIncomesToKakeibo(txList) {
+    if (!txList || txList.length === 0) return;
+    let syncedIds = [];
+    try {
+      syncedIds = JSON.parse(localStorage.getItem(kakeiboSyncedTxKey()) || "[]");
+      if (!Array.isArray(syncedIds)) syncedIds = [];
+    } catch {
+      syncedIds = [];
+    }
+    const syncedSet = new Set(syncedIds);
+    const toAppend = txList.filter((t) => t && t.id && !syncedSet.has(t.id));
+    if (toAppend.length === 0) return;
+
+    loadKakeiboNotes();
+    const active = getActiveKakeiboNote();
+    const newLines = toAppend.map((t) => {
+      syncedSet.add(t.id);
+      const label = (t.title || "お手伝い").trim();
+      return `${label} +${Math.round(t.amount)}`;
+    });
+    const prefix = active.content && !active.content.endsWith("\n") ? "\n" : "";
+    active.content = (active.content || "") + prefix + newLines.join("\n");
+    active.updatedAt = Date.now();
+    saveKakeiboNotes();
+    try {
+      localStorage.setItem(kakeiboSyncedTxKey(), JSON.stringify([...syncedSet].slice(-200)));
+    } catch {
+      // ignore
+    }
+  }
+
   function defaultKakeiboTitle() {
     const now = new Date();
     return `${now.getFullYear()}年${now.getMonth() + 1}月 家計簿`;
@@ -1605,6 +1701,12 @@
 
     document.getElementById("kb-total-income").textContent = `+¥${fmt(summary.totalIncome)}`;
     document.getElementById("kb-total-expense").textContent = `-¥${fmt(summary.totalExpense)}`;
+
+    const user = currentUser();
+    const linkedBalEl = document.getElementById("kb-linked-balance");
+    if (linkedBalEl) linkedBalEl.textContent = `¥${fmt(user ? user.balance : 0)}`;
+    const syncToggle = document.getElementById("kb-sync-toggle");
+    if (syncToggle) syncToggle.checked = isKakeiboBalanceSyncEnabled();
 
     const editor = document.getElementById("kb-editor");
     if (editor.value !== activeNote.content) {
@@ -1996,6 +2098,11 @@
     document.getElementById("rcp-raw-text").textContent = "";
     document.getElementById("rcp-ocr-status").textContent = "写真を準備しています...";
     document.getElementById("rcp-ocr-bar").style.width = "10%";
+    const u = currentUser();
+    const deductChk = document.getElementById("rcp-deduct-balance");
+    const deductLbl = document.getElementById("rcp-deduct-label");
+    if (deductChk) deductChk.checked = isKakeiboBalanceSyncEnabled();
+    if (deductLbl) deductLbl.textContent = `わかし残高からも引く（現在 ¥${fmt(u ? u.balance : 0)}）`;
     renderReceiptItemsEditor();
     document.getElementById("sheet-receipt").classList.remove("hidden");
 
@@ -2672,6 +2779,7 @@
       document.getElementById("sheet-apply").classList.add("hidden");
       await persistHouseToCloud();
       switchTab("tab-review");
+      sendBrowserNotification("わかし：お手伝いを申請しました", `「${title}（${fmt(amount)}円）」を申請しました！承認を待っています`);
       showSnackbar("申請をクラウドへ送信しました！");
     });
 
@@ -2687,6 +2795,7 @@
       document.getElementById("sheet-apply").classList.add("hidden");
       await persistHouseToCloud();
       switchTab("tab-home");
+      sendBrowserNotification("わかし：リクエストを募集しました", `「${title}（+${fmt(reward)}円）」を家族へ募集しました`);
       showSnackbar("リクエストを募集しました");
     });
 
@@ -2803,6 +2912,7 @@
       document.getElementById("sheet-cashout").classList.add("hidden");
       await persistHouseToCloud();
       switchTab("tab-review");
+      sendBrowserNotification("わかし：現金受け取りを申請しました", `${fmt(amount)}円の現金受け取りを申請しました`);
       showSnackbar(`${fmt(amount)}円の現金受け取りを申請しました`);
     });
 
@@ -2861,6 +2971,13 @@
       showSnackbar(`ノート「${active.title}」を削除しました`);
     });
 
+    // 家計簿：残高自動連携トグル
+    document.getElementById("kb-sync-toggle").addEventListener("change", (e) => {
+      const enabled = e.target.checked;
+      setKakeiboBalanceSyncEnabled(enabled);
+      showSnackbar(enabled ? "わかし残高との自動連携をオンにしました" : "わかし残高との自動連携をオフにしました");
+    });
+
     // 家計簿：レシート撮影＆写真選択イベント
     document.getElementById("kb-btn-receipt-cam").addEventListener("click", () => {
       const inp = document.getElementById("kb-receipt-cam-input");
@@ -2888,7 +3005,7 @@
       pendingReceiptItems.push({ name: "", amount: 0 });
       renderReceiptItemsEditor();
     });
-    document.getElementById("rcp-form").addEventListener("submit", (e) => {
+    document.getElementById("rcp-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const linesToAdd = [];
       let savedLabel = "レシート";
@@ -2939,9 +3056,21 @@
       }
 
       saveKakeiboNotes();
+
+      // わかし残高からも引き落とし＆通帳へ記録（チェックON時）
+      const shouldDeduct = document.getElementById("rcp-deduct-balance").checked;
+      const me = currentUser();
+      let deductedMsg = "";
+      if (shouldDeduct && me && savedAmount > 0) {
+        me.balance = Math.max(0, (me.balance || 0) - savedAmount);
+        addTransaction(me.id, "out", "receipt_long", savedLabel, "家計簿レシート支出", savedAmount);
+        await persistHouseToCloud();
+        deductedMsg = "・残高にも反映しました";
+      }
+
       document.getElementById("sheet-receipt").classList.add("hidden");
-      renderKakeiboTab();
-      showSnackbar(`レシート（¥${fmt(savedAmount)}）を家計簿に追加しました！`);
+      renderAll();
+      showSnackbar(`レシート（¥${fmt(savedAmount)}）を家計簿に追加しました${deductedMsg}！`);
     });
 
     document.querySelectorAll("#history-filters .m3-chip").forEach((b) => {
