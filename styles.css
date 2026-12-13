@@ -2994,10 +2994,120 @@ textarea {
   flex-wrap: wrap;
 }
 
-.plan-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 16px;
+.plan-grid,
+.plan-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.plan-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--md-surface-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.plan-summary-bar .plan-budget-rem {
+  color: var(--md-primary);
+}
+
+.plan-summary-bar .plan-budget-rem.over {
+  color: var(--md-error);
+}
+
+.plan-subcards-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.plan-subcards-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plan-subcards-head span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--md-on-surface-variant);
+}
+
+.plan-subcard {
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-2);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-subcard-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plan-subcard-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.plan-subcard-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  color: var(--md-on-surface-variant);
+}
+
+.plan-subcard-time {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.plan-subcard-cost {
+  font-weight: 700;
+  color: var(--md-primary);
+}
+
+.plan-subcard-memo {
+  font-size: 12.5px;
+  color: var(--md-on-surface);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.plan-subcard-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.plan-subcard-actions .m3-icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.plan-subcard-actions .ms {
+  font-size: 18px;
 }
 
 .plan-card {

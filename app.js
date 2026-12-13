@@ -1462,6 +1462,13 @@
     return { text: "終了", past: true };
   }
 
+  function formatMdDate(dateStr) {
+    if (!dateStr) return "";
+    const parts = String(dateStr).split("-").map(Number);
+    if (parts.length < 3 || !parts[1] || !parts[2]) return dateStr;
+    return `${parts[1]}月${parts[2]}日`;
+  }
+
   function renderPlanTab() {
     const listEl = document.getElementById("plan-list");
     if (!listEl) return;
@@ -1469,7 +1476,7 @@
     plans.sort((a, b) => (a.startDate || "9999-99-99").localeCompare(b.startDate || "9999-99-99"));
 
     if (plans.length === 0) {
-      listEl.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">まだ家の計画がありません。「計画を立てる」から旅行やおでかけの予定を追加してみましょう！</div>`;
+      listEl.innerHTML = `<div class="empty-box">まだ計画がありません。「計画を作る」から日程・予算・タイトルを入れて作ってみましょう！</div>`;
       return;
     }
 
@@ -1477,10 +1484,16 @@
       .map((p) => {
         const cat = PLAN_CAT_META[p.cat] || PLAN_CAT_META.travel;
         const cd = getPlanCountdown(p.startDate, p.endDate);
-        const dateText = p.endDate && p.endDate !== p.startDate ? `${p.startDate} 〜 ${p.endDate}` : (p.startDate || "日程未定");
-        const creator = (state.users[p.createdBy] && state.users[p.createdBy].name) || "家族";
-        const checklist = Array.isArray(p.checklist) ? p.checklist : [];
-        const doneCount = checklist.filter((it) => it.done).length;
+        const startMd = formatMdDate(p.startDate);
+        const endMd = formatMdDate(p.endDate);
+        const dateText =
+          startMd && endMd && p.endDate !== p.startDate
+            ? `${startMd}〜${endMd}`
+            : startMd || "日程未定";
+        const cards = Array.isArray(p.cards) ? p.cards : [];
+        const totalCost = cards.reduce((sum, c) => sum + (Number(c.cost) || 0), 0);
+        const budget = Number(p.budget) || 0;
+        const remaining = budget - totalCost;
 
         return `
           <div class="plan-card">
@@ -1493,39 +1506,57 @@
                 <div class="plan-title">${escapeHtml(p.title)}</div>
               </div>
               <div class="plan-actions">
-                <button type="button" class="m3-icon-btn" data-edit-plan="${p.id}" title="編集"><span class="ms">edit</span></button>
-                <button type="button" class="m3-icon-btn member-del-btn" data-del-plan="${p.id}" title="削除"><span class="ms">delete</span></button>
+                <button type="button" class="m3-icon-btn" data-edit-plan="${p.id}" title="計画を編集"><span class="ms">edit</span></button>
+                <button type="button" class="m3-icon-btn member-del-btn" data-del-plan="${p.id}" title="計画を削除"><span class="ms">delete</span></button>
               </div>
             </div>
 
-            <div class="plan-meta-list">
-              <span class="plan-meta-item"><span class="ms">calendar_today</span>${escapeHtml(dateText)}</span>
-              ${p.place ? `<span class="plan-meta-item"><span class="ms">location_on</span>${escapeHtml(p.place)}</span>` : ""}
-              ${p.budget > 0 ? `<span class="plan-meta-item"><span class="ms">payments</span>予算 ¥${fmt(p.budget)}</span>` : ""}
-              <span class="plan-meta-item"><span class="ms">person</span>${escapeHtml(creator)}</span>
+            <div class="plan-summary-bar">
+              <span>📅 ${escapeHtml(dateText)}</span>
+              <span>💰 予算 ${fmt(budget)}円</span>
+              ${
+                totalCost > 0
+                  ? `<span class="plan-budget-rem ${budget > 0 && remaining < 0 ? "over" : ""}">カード合計 ${fmt(totalCost)}円${budget > 0 ? `（残り ${fmt(remaining)}円）` : ""}</span>`
+                  : ""
+              }
             </div>
 
-            ${p.memo ? `<div class="plan-memo">${escapeHtml(p.memo)}</div>` : ""}
-
-            <div class="plan-checklist">
-              <div class="plan-check-head">
-                <span>持ち物・やることリスト</span>
-                <span>${doneCount} / ${checklist.length} 完了</span>
+            <div class="plan-subcards-wrap">
+              <div class="plan-subcards-head">
+                <span>スケジュールカード（${cards.length}件）</span>
+                <button type="button" class="m3-btn-tonal m3-btn-sm" data-add-plan-card="${p.id}">
+                  <span class="ms" style="font-size:17px;">add</span><span>カードを追加</span>
+                </button>
               </div>
-              ${checklist
-                .map(
-                  (it, idx) => `
-                  <label class="plan-check-row ${it.done ? "done" : ""}">
-                    <input type="checkbox" data-plan-chk="${p.id}" data-chk-idx="${idx}" ${it.done ? "checked" : ""} />
-                    <span>${escapeHtml(it.text)}</span>
-                  </label>
-                `
-                )
-                .join("")}
-              <div class="plan-add-item-row">
-                <input type="text" class="m3-field" data-plan-add-input="${p.id}" placeholder="持ち物・やることを追加..." maxlength="40" />
-                <button type="button" class="m3-btn-tonal m3-btn-sm" data-plan-add-btn="${p.id}">追加</button>
-              </div>
+              ${
+                cards.length === 0
+                  ? `<div class="list-sub" style="padding: 8px 4px;">まだカードがありません。「＋ カードを追加」から予定や行き先をどんどん追加できます！</div>`
+                  : cards
+                      .map(
+                        (c, idx) => `
+                      <div class="plan-subcard">
+                        <div class="plan-subcard-top">
+                          <div style="min-width:0;">
+                            <div class="plan-subcard-meta" style="margin-bottom:4px;">
+                              ${c.time ? `<span class="plan-subcard-time">${escapeHtml(c.time)}</span>` : ""}
+                              ${c.place ? `<span>📍 ${escapeHtml(c.place)}</span>` : ""}
+                              ${Number(c.cost) > 0 ? `<span class="plan-subcard-cost">¥${fmt(c.cost)}</span>` : ""}
+                            </div>
+                            <div class="plan-subcard-title">${escapeHtml(c.title)}</div>
+                          </div>
+                          <div class="plan-subcard-actions">
+                            ${idx > 0 ? `<button type="button" class="m3-icon-btn" data-move-pc="${p.id}:${idx}:-1" title="上へ"><span class="ms">arrow_upward</span></button>` : ""}
+                            ${idx < cards.length - 1 ? `<button type="button" class="m3-icon-btn" data-move-pc="${p.id}:${idx}:1" title="下へ"><span class="ms">arrow_downward</span></button>` : ""}
+                            <button type="button" class="m3-icon-btn" data-edit-pc="${p.id}:${c.id}" title="編集"><span class="ms">edit</span></button>
+                            <button type="button" class="m3-icon-btn member-del-btn" data-del-pc="${p.id}:${c.id}" title="削除"><span class="ms">delete</span></button>
+                          </div>
+                        </div>
+                        ${c.memo ? `<div class="plan-subcard-memo">${escapeHtml(c.memo)}</div>` : ""}
+                      </div>
+                    `
+                      )
+                      .join("")
+              }
             </div>
           </div>
         `;
@@ -1543,26 +1574,37 @@
         showSnackbar("計画を削除しました");
       });
     });
-    listEl.querySelectorAll("[data-plan-chk]").forEach((chk) => {
-      chk.addEventListener("change", async () => {
-        const plan = state.plans.find((p) => p.id === chk.dataset.planChk);
-        const idx = Number(chk.dataset.chkIdx);
-        if (!plan || !Array.isArray(plan.checklist) || !plan.checklist[idx]) return;
-        plan.checklist[idx].done = chk.checked;
-        await persistHouseToCloud();
-        renderPlanTab();
+    listEl.querySelectorAll("[data-add-plan-card]").forEach((btn) => {
+      btn.addEventListener("click", () => openPlanCardSheet(btn.dataset.addPlanCard, ""));
+    });
+    listEl.querySelectorAll("[data-edit-pc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [pid, cid] = btn.dataset.editPc.split(":");
+        openPlanCardSheet(pid, cid);
       });
     });
-    listEl.querySelectorAll("[data-plan-add-btn]").forEach((btn) => {
+    listEl.querySelectorAll("[data-del-pc]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        const pid = btn.dataset.planAddBtn;
-        const inp = listEl.querySelector(`[data-plan-add-input="${pid}"]`);
-        const text = inp ? inp.value.trim() : "";
-        if (!text) return;
+        const [pid, cid] = btn.dataset.delPc.split(":");
         const plan = state.plans.find((p) => p.id === pid);
-        if (!plan) return;
-        if (!Array.isArray(plan.checklist)) plan.checklist = [];
-        plan.checklist.push({ text, done: false });
+        if (!plan || !Array.isArray(plan.cards)) return;
+        plan.cards = plan.cards.filter((c) => c.id !== cid);
+        await persistHouseToCloud();
+        renderPlanTab();
+        showSnackbar("カードを削除しました");
+      });
+    });
+    listEl.querySelectorAll("[data-move-pc]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const [pid, idxStr, dirStr] = btn.dataset.movePc.split(":");
+        const idx = Number(idxStr);
+        const dir = Number(dirStr);
+        const plan = state.plans.find((p) => p.id === pid);
+        if (!plan || !Array.isArray(plan.cards)) return;
+        const target = idx + dir;
+        if (target < 0 || target >= plan.cards.length) return;
+        const [moved] = plan.cards.splice(idx, 1);
+        plan.cards.splice(target, 0, moved);
         await persistHouseToCloud();
         renderPlanTab();
       });
@@ -1572,19 +1614,29 @@
   function openPlanSheet(editPlanId = "") {
     const existing = editPlanId ? state.plans.find((p) => p.id === editPlanId) : null;
     document.getElementById("plan-edit-id").value = existing ? existing.id : "";
-    document.getElementById("plan-sheet-title").textContent = existing ? "計画を編集" : "新しい計画を立てる";
+    document.getElementById("plan-sheet-title").textContent = existing ? "計画を編集" : "計画を作る";
     document.getElementById("plan-cat").value = existing ? (existing.cat || "travel") : "travel";
     document.getElementById("plan-title").value = existing ? (existing.title || "") : "";
     const todayStr = new Date().toISOString().slice(0, 10);
     document.getElementById("plan-start").value = existing ? (existing.startDate || todayStr) : todayStr;
     document.getElementById("plan-end").value = existing ? (existing.endDate || "") : "";
-    document.getElementById("plan-place").value = existing ? (existing.place || "") : "";
     document.getElementById("plan-budget").value = existing && existing.budget ? String(existing.budget) : "";
-    document.getElementById("plan-memo").value = existing ? (existing.memo || "") : "";
-    document.getElementById("plan-checklist").value = existing && Array.isArray(existing.checklist)
-      ? existing.checklist.map((it) => it.text).join("\n")
-      : "";
     document.getElementById("sheet-plan").classList.remove("hidden");
+  }
+
+  function openPlanCardSheet(planId, cardId = "") {
+    const plan = state.plans.find((p) => p.id === planId);
+    if (!plan) return;
+    const existing = cardId && Array.isArray(plan.cards) ? plan.cards.find((c) => c.id === cardId) : null;
+    document.getElementById("pc-plan-id").value = planId;
+    document.getElementById("pc-card-id").value = existing ? existing.id : "";
+    document.getElementById("plan-card-sheet-title").textContent = existing ? "カードを編集" : "カードを追加";
+    document.getElementById("pc-title").value = existing ? (existing.title || "") : "";
+    document.getElementById("pc-time").value = existing ? (existing.time || "") : "";
+    document.getElementById("pc-cost").value = existing && existing.cost ? String(existing.cost) : "";
+    document.getElementById("pc-place").value = existing ? (existing.place || "") : "";
+    document.getElementById("pc-memo").value = existing ? (existing.memo || "") : "";
+    document.getElementById("sheet-plan-card").classList.remove("hidden");
   }
 
   function bindPhotoZoom(container) {
@@ -3199,7 +3251,7 @@
       showSnackbar(`${fmt(amount)}円の現金受け取りを申請しました`);
     });
 
-    // 家の計画表（新規作成・編集保存）
+    // 家の計画表（計画の新規作成・編集保存）
     document.getElementById("btn-open-new-plan").addEventListener("click", () => openPlanSheet(""));
     document.getElementById("plan-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -3208,28 +3260,16 @@
       const title = document.getElementById("plan-title").value.trim();
       const startDate = document.getElementById("plan-start").value;
       const endDate = document.getElementById("plan-end").value;
-      const place = document.getElementById("plan-place").value.trim();
       const budget = Math.max(0, Math.round(Number(document.getElementById("plan-budget").value) || 0));
-      const memo = document.getElementById("plan-memo").value.trim();
-      const rawLines = document.getElementById("plan-checklist").value
-        .split(/\r?\n/)
-        .map((s) => s.trim())
-        .filter(Boolean);
       if (!title) return;
 
       const existing = editId ? state.plans.find((p) => p.id === editId) : null;
-      const prevMap = new Map((existing && Array.isArray(existing.checklist) ? existing.checklist : []).map((it) => [it.text, it.done]));
-      const checklist = rawLines.map((text) => ({ text, done: Boolean(prevMap.get(text)) }));
-
       if (existing) {
         existing.cat = cat;
         existing.title = title;
         existing.startDate = startDate;
         existing.endDate = endDate;
-        existing.place = place;
         existing.budget = budget;
-        existing.memo = memo;
-        existing.checklist = checklist;
       } else {
         state.plans.push({
           id: uid("plan"),
@@ -3238,10 +3278,8 @@
           title,
           startDate,
           endDate,
-          place,
           budget,
-          memo,
-          checklist,
+          cards: [],
           createdBy: currentUser().id,
           createdAt: Date.now()
         });
@@ -3250,7 +3288,47 @@
       document.getElementById("sheet-plan").classList.add("hidden");
       await persistHouseToCloud();
       renderPlanTab();
-      showSnackbar(existing ? `計画「${title}」を更新しました` : `計画「${title}」を家族の計画表に追加しました！`);
+      showSnackbar(existing ? `計画「${title}」を更新しました` : `計画「${title}」を作成しました！カードを追加できます`);
+    });
+
+    // 家の計画表（計画内のスケジュールカード追加・編集保存）
+    document.getElementById("plan-card-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const planId = document.getElementById("pc-plan-id").value;
+      const cardId = document.getElementById("pc-card-id").value;
+      const title = document.getElementById("pc-title").value.trim();
+      const time = document.getElementById("pc-time").value.trim();
+      const cost = Math.max(0, Math.round(Number(document.getElementById("pc-cost").value) || 0));
+      const place = document.getElementById("pc-place").value.trim();
+      const memo = document.getElementById("pc-memo").value.trim();
+      if (!title) return;
+
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) return;
+      if (!Array.isArray(plan.cards)) plan.cards = [];
+
+      const existing = cardId ? plan.cards.find((c) => c.id === cardId) : null;
+      if (existing) {
+        existing.title = title;
+        existing.time = time;
+        existing.cost = cost;
+        existing.place = place;
+        existing.memo = memo;
+      } else {
+        plan.cards.push({
+          id: uid("pc"),
+          title,
+          time,
+          cost,
+          place,
+          memo
+        });
+      }
+
+      document.getElementById("sheet-plan-card").classList.add("hidden");
+      await persistHouseToCloud();
+      renderPlanTab();
+      showSnackbar(existing ? "カードを更新しました" : "計画にカードを追加しました！");
     });
 
     // 家計簿イベント（リアルタイム計算・電卓キー・ノート追加/削除）
