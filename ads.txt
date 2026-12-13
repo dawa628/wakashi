@@ -1,0 +1,2 @@
+# Google AdSense の審査通過・ID取得後、下の行の先頭の「# 」を外してご自身のIDに書き換えてください
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

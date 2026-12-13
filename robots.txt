@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dawa628.github.io/wakashi/sitemap.xml
+Sitemap: https://wakashi.jp/sitemap.xml
