@@ -107,27 +107,49 @@
   let pendingQuestId = null;
   let pendingConfirmDeleteAction = null;
 
-  /* ==================== 初回ログイン使い方ガイド ==================== */
+  /* ==================== 初回ログイン：スポットライト＆矢印つき使い方ツアー ==================== */
   const TUTORIAL_SLIDES = [
     {
-      icon: "waving_hand",
-      title: "わかしへようこそ！",
-      desc: "家族のお手伝い・お小遣い・家の計画表・家計簿を1つで管理できるホームシステムです。\n\n家の招待コードを家族に教えるだけで、全員のスマホがリアルタイムで同期されます！"
+      selector: ".wallet-card",
+      tab: "tab-home",
+      icon: "account_balance_wallet",
+      title: "① 残高＆クイック操作",
+      desc: "ここにあなたの残高が表示されます！\n親は「お手伝いを募集」、子どもは「現金で受け取る」がここからすぐ使えます。"
     },
     {
+      selector: "#home-quest-list",
+      tab: "tab-home",
       icon: "checklist",
-      title: "お手伝いの募集＆受け取り",
-      desc: "① 親が「お手伝いを募集」から内容と金額を登録\n② 子どもが「お手伝い一覧」から「お手伝いを受ける」\n③ 終わったら「リスト」タブで承認！\n\n現金精算も「置きました・取りました」の証拠写真で安心です。"
+      title: "② お手伝い一覧",
+      desc: "募集されたお手伝いがここに並びます。\n子どもは「お手伝いを受ける」を押して報告！1回申請すると自動でリストから消えます。"
     },
     {
+      selector: '[data-tab="tab-review"]',
+      tab: "tab-home",
+      icon: "task_alt",
+      title: "③ リスト（承認・現金受取）",
+      desc: "お手伝いの承認・金額交渉や、「置きました・取りました」の証拠写真つき現金精算はここで管理できます！"
+    },
+    {
+      selector: '[data-tab="tab-plan"]',
+      tab: "tab-home",
       icon: "calendar_month",
-      title: "家の計画表（旅行・イベント）",
-      desc: "「計画表」タブで、日程（○○月○○日〜○○月○○日）・予算・タイトルを入れて旅行やおでかけの計画を作れます。\n\n計画の中にスケジュールカードを並べて「家計簿で開く」を押すと、予算管理もそのままできます！"
+      title: "④ 家の計画表（旅行・イベント）",
+      desc: "日程（○○月○○日〜○○月○○日）・予算・タイトルで計画を作成！\n中にスケジュールカードを並べて「家計簿で開く」で予算管理もできます。"
     },
     {
+      selector: '[data-tab="tab-kakeibo"]',
+      tab: "tab-home",
       icon: "calculate",
-      title: "シンプル家計簿＆リアルタイム通知",
-      desc: "「家計簿」タブで「ラーメン 980」「お小遣い +3000」のようにメモするだけで自動計算！\n\n右上の 🔔 ボタンをONにすると、お手伝いの申請や承認が届いたときに通知でお知らせします。"
+      title: "⑤ シンプル家計簿",
+      desc: "「ラーメン 980」「お小遣い +3000」のようにメモするだけで自動計算！\n承認されたお手伝いも自動で家計簿に追記されます。"
+    },
+    {
+      selector: "#btn-notify",
+      tab: "tab-home",
+      icon: "notifications_active",
+      title: "⑥ リアルタイム通知（🔔）",
+      desc: "このベルボタンをONにしておくと、お手伝いの申請や承認が届いたときにすぐ通知でお知らせします！"
     }
   ];
   let tutorialIndex = 0;
@@ -136,8 +158,70 @@
     return `wakashi_tutorial_seen_${state.auth.uid || "default"}`;
   }
 
+  function findVisibleTourTarget(selector) {
+    if (!selector) return null;
+    const nodes = document.querySelectorAll(selector);
+    for (const el of nodes) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) return el;
+    }
+    return null;
+  }
+
+  function positionTourOverlay() {
+    const overlay = document.getElementById("modal-tutorial");
+    if (!overlay || overlay.classList.contains("hidden")) return;
+
+    const slide = TUTORIAL_SLIDES[tutorialIndex] || TUTORIAL_SLIDES[0];
+    const spot = document.getElementById("tour-spotlight");
+    const tip = document.getElementById("tour-tooltip");
+    const arrow = document.getElementById("tour-arrow");
+    const target = findVisibleTourTarget(slide.selector);
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const tipW = tip.offsetWidth || Math.min(340, vw - 28);
+    const tipH = tip.offsetHeight || 220;
+
+    if (!target) {
+      spot.classList.add("no-target");
+      arrow.classList.add("hidden");
+      tip.style.left = `${Math.max(14, (vw - tipW) / 2)}px`;
+      tip.style.top = `${Math.max(16, (vh - tipH) / 2)}px`;
+      return;
+    }
+
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    spot.classList.remove("no-target");
+    spot.style.top = `${Math.max(4, r.top - pad)}px`;
+    spot.style.left = `${Math.max(4, r.left - pad)}px`;
+    spot.style.width = `${Math.min(vw - 8, r.width + pad * 2)}px`;
+    spot.style.height = `${Math.min(vh - 8, r.height + pad * 2)}px`;
+
+    const centerX = r.left + r.width / 2;
+    let tipLeft = Math.max(14, Math.min(vw - tipW - 14, centerX - tipW / 2));
+
+    const spaceBelow = vh - r.bottom;
+    const spaceAbove = r.top;
+    let placeAbove = spaceBelow < tipH + 28 && spaceAbove > spaceBelow;
+
+    let tipTop = placeAbove ? r.top - tipH - 18 : r.bottom + 18;
+    tipTop = Math.max(14, Math.min(vh - tipH - 14, tipTop));
+
+    tip.style.left = `${tipLeft}px`;
+    tip.style.top = `${tipTop}px`;
+
+    arrow.classList.remove("hidden", "arrow-top", "arrow-bottom");
+    arrow.classList.add(placeAbove ? "arrow-bottom" : "arrow-top");
+    const arrowLeft = Math.max(22, Math.min(tipW - 38, centerX - tipLeft - 8));
+    arrow.style.left = `${arrowLeft}px`;
+  }
+
   function renderTutorialSlide() {
     const slide = TUTORIAL_SLIDES[tutorialIndex] || TUTORIAL_SLIDES[0];
+    if (slide.tab) switchTab(slide.tab);
+
     document.getElementById("tut-step-badge").textContent = `${tutorialIndex + 1} / ${TUTORIAL_SLIDES.length}`;
     document.getElementById("tut-icon").textContent = slide.icon;
     document.getElementById("tut-title").textContent = slide.title;
@@ -149,13 +233,25 @@
 
     document.getElementById("btn-tut-prev").classList.toggle("hidden", tutorialIndex === 0);
     document.getElementById("btn-tut-next").textContent =
-      tutorialIndex === TUTORIAL_SLIDES.length - 1 ? "わかしを始める！" : "次へ";
+      tutorialIndex === TUTORIAL_SLIDES.length - 1 ? "わかしを始める！" : "次へ →";
+
+    const target = findVisibleTourTarget(slide.selector);
+    if (target) {
+      const r = target.getBoundingClientRect();
+      if (r.top < 60 || r.bottom > window.innerHeight - 60) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+    requestAnimationFrame(() => {
+      positionTourOverlay();
+      setTimeout(positionTourOverlay, 260);
+    });
   }
 
   function openTutorialModal() {
     tutorialIndex = 0;
-    renderTutorialSlide();
     document.getElementById("modal-tutorial").classList.remove("hidden");
+    renderTutorialSlide();
   }
 
   function closeTutorialModal() {
@@ -179,6 +275,9 @@
       openTutorialModal();
     }
   }
+
+  window.addEventListener("resize", positionTourOverlay);
+  window.addEventListener("scroll", positionTourOverlay, true);
 
   function askConfirmDelete(title, message, onConfirm) {
     const modal = document.getElementById("modal-confirm-delete");
