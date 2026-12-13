@@ -53,6 +53,7 @@
         email: "",
         displayName: "",
         photoURL: "",
+        birthday: "",
         age: null,
         studentType: "junior"
       },
@@ -76,6 +77,7 @@
   let activeApplyCat = "chore";
   let activeHistoryFilter = "all";
   let selectedStudentType = "junior";
+  let onboardingStep = "1";
   let pendingPhotoDataUrl = null;
   let pendingCashProofPhoto = null;
   let audioCtx = null;
@@ -111,6 +113,23 @@
     const h = Math.floor(m / 60);
     if (h < 24) return `${h}時間前`;
     return `${Math.floor(h / 24)}日前`;
+  }
+
+  function calculateAgeFromBirthday(birthdayStr) {
+    if (!birthdayStr || !/^\d{4}-\d{2}-\d{2}$/.test(birthdayStr)) return null;
+    const [y, m, d] = birthdayStr.split("-").map((n) => parseInt(n, 10));
+    const now = new Date();
+    let age = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) {
+      age -= 1;
+    }
+    return age >= 0 && age <= 130 ? age : null;
+  }
+
+  function formatBirthdayJa(birthdayStr) {
+    if (!birthdayStr || !/^\d{4}-\d{2}-\d{2}$/.test(birthdayStr)) return "";
+    const [y, m, d] = birthdayStr.split("-").map((n) => parseInt(n, 10));
+    return `${y}年${m}月${d}日生まれ`;
   }
 
   function getCatIcon(cat) {
@@ -274,6 +293,23 @@
           state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
           state.currentUserId = state.auth.uid;
           state.onboardingCompleted = true;
+
+          // 誕生日を超えていたら自動で年齢を最新化してクラウドへ保存
+          const me = members[state.auth.uid];
+          if (me && me.birthday) {
+            state.auth.birthday = me.birthday;
+            const latestAge = calculateAgeFromBirthday(me.birthday);
+            if (latestAge !== null && latestAge !== me.age) {
+              me.age = latestAge;
+              me.roleLabel = `${STUDENT_LABELS[me.studentType] || ""}${latestAge ? `・${latestAge}歳` : ""}`;
+              state.auth.age = latestAge;
+              persistHouseToCloud();
+              saveUserProfileDoc(state.family.inviteCode);
+              showSnackbar(`お誕生日おめでとうございます！年齢が ${latestAge}歳 に自動更新されました`);
+            } else if (latestAge !== null) {
+              state.auth.age = latestAge;
+            }
+          }
           renderAll();
         },
         (err) => {
@@ -478,6 +514,22 @@
     }
   }
 
+  function setOnboardingStep(step) {
+    onboardingStep = step;
+    const stepMap = {
+      "1": { id: "onb-step-1", pct: 25, label: "ステップ 1 / 4" },
+      "2": { id: "onb-step-2", pct: 50, label: "ステップ 2 / 4" },
+      "3": { id: "onb-step-3", pct: 75, label: "ステップ 3 / 4" },
+      create: { id: "onb-step-create", pct: 100, label: "ステップ 4 / 4" },
+      join: { id: "onb-step-join", pct: 100, label: "ステップ 4 / 4" }
+    };
+    Object.values(stepMap).forEach((info) => {
+      document.getElementById(info.id).classList.toggle("hidden", info.id !== stepMap[step].id);
+    });
+    document.getElementById("onb-progress-bar").style.width = `${stepMap[step].pct}%`;
+    document.getElementById("onb-step-count").textContent = stepMap[step].label;
+  }
+
   function renderOnboarding() {
     const avEl = document.getElementById("onb-avatar");
     if (state.auth.photoURL) {
@@ -492,17 +544,25 @@
     if (!nickInput.value && state.auth.displayName) {
       nickInput.value = state.auth.displayName.replace(/（.*）/, "").slice(0, 20);
     }
-    const ageInput = document.getElementById("onb-age");
-    if (state.auth.age && !ageInput.value) {
-      ageInput.value = String(state.auth.age);
+    const bdayInput = document.getElementById("onb-birthday");
+    if (state.auth.birthday && !bdayInput.value) {
+      bdayInput.value = state.auth.birthday;
     }
-    document.getElementById("onb-birthday-hint").textContent = state.auth.age
-      ? `Googleアカウントから年齢（${state.auth.age}歳）を読み取りました。学生区分を確認してください。`
-      : "年齢と学生区分を入力してください（クラウドに保存されます）";
+    document.getElementById("onb-birthday-hint").textContent = state.auth.birthday
+      ? "Googleアカウントから生年月日を読み取りました。内容を確認して「次へ」を押してください。"
+      : "まず、表示名と生年月日を入力してください。";
+
+    const computedAge = calculateAgeFromBirthday(state.auth.birthday) ?? state.auth.age ?? 0;
+    document.getElementById("onb-age-preview").textContent = String(computedAge);
+    document.getElementById("onb-birthday-preview").textContent = state.auth.birthday
+      ? `${formatBirthdayJa(state.auth.birthday)}・誕生日が来ると自動で年齢が更新されます`
+      : "";
 
     document.querySelectorAll("#onb-student-chips .m3-chip").forEach((c) => {
       c.classList.toggle("active", c.dataset.student === selectedStudentType);
     });
+
+    setOnboardingStep(onboardingStep);
   }
 
   function renderAll() {
@@ -1609,7 +1669,7 @@
     return "parent";
   }
 
-  async function tryFetchGoogleAge(accessToken) {
+  async function tryFetchGoogleBirthday(accessToken) {
     if (!accessToken) return null;
     try {
       const res = await fetch("https://people.googleapis.com/v1/people/me?personFields=birthdays", {
@@ -1617,14 +1677,14 @@
       });
       if (!res.ok) return null;
       const data = await res.json();
-      const bday = (data.birthdays || []).find((b) => b.date && b.date.year);
+      const bday = (data.birthdays || []).find((b) => b.date && b.date.year && b.date.month && b.date.day);
       if (!bday) return null;
-      const now = new Date();
-      let age = now.getFullYear() - bday.date.year;
-      const m = (bday.date.month || 1) - 1;
-      const d = bday.date.day || 1;
-      if (now.getMonth() < m || (now.getMonth() === m && now.getDate() < d)) age -= 1;
-      return age >= 4 && age <= 100 ? age : null;
+      const y = String(bday.date.year).padStart(4, "0");
+      const m = String(bday.date.month).padStart(2, "0");
+      const d = String(bday.date.day).padStart(2, "0");
+      const birthday = `${y}-${m}-${d}`;
+      const age = calculateAgeFromBirthday(birthday);
+      return age !== null ? { birthday, age } : null;
     } catch {
       return null;
     }
@@ -1634,15 +1694,16 @@
     return `WK-${Math.floor(1000 + Math.random() * 9000)}`;
   }
 
-  function buildMemberObject(nickname, age, studentType) {
+  function buildMemberObject(nickname, birthday, age, studentType) {
     const isParent = studentType === "parent";
     return {
       id: state.auth.uid,
       name: nickname,
       initial: nickname.slice(0, 1),
       role: isParent ? "parent" : "child",
-      roleLabel: `${STUDENT_LABELS[studentType] || ""}${age ? `・${age}歳` : ""}`,
+      roleLabel: `${STUDENT_LABELS[studentType] || ""}${age !== null ? `・${age}歳` : ""}`,
       photoURL: state.auth.photoURL || "",
+      birthday: birthday || "",
       age,
       studentType,
       balance: 0,
@@ -1695,12 +1756,14 @@
     }
     if (result && result.user) {
       const token = result.credential && result.credential.accessToken;
-      const age = await tryFetchGoogleAge(token);
-      if (age) {
-        state.auth.age = age;
-        state.auth.studentType = guessStudentTypeFromAge(age);
+      const bdayInfo = await tryFetchGoogleBirthday(token);
+      if (bdayInfo) {
+        state.auth.birthday = bdayInfo.birthday;
+        state.auth.age = bdayInfo.age;
+        state.auth.studentType = guessStudentTypeFromAge(bdayInfo.age);
         selectedStudentType = state.auth.studentType;
       }
+      onboardingStep = "1";
       await loadSignedInUserFromCloud(result.user);
       showSnackbar("Googleアカウントでログインしました");
     }
@@ -1829,21 +1892,55 @@
       });
     });
 
+    // Step 1 → Step 2（生年月日から年齢を自動計算）
+    document.getElementById("onb-form-step1").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nickname = document.getElementById("onb-nickname").value.trim();
+      const birthday = document.getElementById("onb-birthday").value;
+      if (!nickname) return showSnackbar("表示名を入力してください");
+      const age = calculateAgeFromBirthday(birthday);
+      if (age === null) return showSnackbar("正しい生年月日を入力してください");
+
+      state.auth.displayName = nickname;
+      state.auth.birthday = birthday;
+      state.auth.age = age;
+      selectedStudentType = guessStudentTypeFromAge(age);
+      state.auth.studentType = selectedStudentType;
+      onboardingStep = "2";
+      renderOnboarding();
+    });
+
+    // Step 2 戻る / 次へ → Step 3（家を作る・家に入る選択）
+    document.getElementById("btn-onb-back-1").addEventListener("click", () => setOnboardingStep("1"));
+    document.getElementById("btn-onb-next-3").addEventListener("click", () => {
+      state.auth.studentType = selectedStudentType;
+      setOnboardingStep("3");
+    });
+
+    // Step 3 分岐（家を作る画面 / 家に入る画面）
+    document.getElementById("btn-choose-create").addEventListener("click", () => setOnboardingStep("create"));
+    document.getElementById("btn-choose-join").addEventListener("click", () => setOnboardingStep("join"));
+    document.getElementById("btn-onb-back-2").addEventListener("click", () => setOnboardingStep("2"));
+    document.getElementById("btn-back-from-create").addEventListener("click", () => setOnboardingStep("3"));
+    document.getElementById("btn-back-from-join").addEventListener("click", () => setOnboardingStep("3"));
+
     // 家を作る（クラウドに真っさらな家を作成：本人1人・0円スタート）
     document.getElementById("create-house-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const nickname = document.getElementById("onb-nickname").value.trim() || state.auth.displayName || "ユーザー";
-      const age = Number(document.getElementById("onb-age").value) || null;
+      const nickname = state.auth.displayName || document.getElementById("onb-nickname").value.trim() || "ユーザー";
+      const birthday = state.auth.birthday || document.getElementById("onb-birthday").value;
+      const age = calculateAgeFromBirthday(birthday) ?? state.auth.age;
       const houseName = document.getElementById("create-house-name").value.trim();
-      if (!age) return showSnackbar("年齢を入力してください");
+      if (age === null) return showSnackbar("生年月日を入力してください");
       if (!houseName) return showSnackbar("家の名前を入力してください");
       if (!db || !state.auth.uid) return showSnackbar("クラウド接続を確認してください");
 
       const code = generateInviteCode();
       state.auth.displayName = nickname;
+      state.auth.birthday = birthday;
       state.auth.age = age;
       state.auth.studentType = selectedStudentType;
-      const member = buildMemberObject(nickname, age, selectedStudentType);
+      const member = buildMemberObject(nickname, birthday, age, selectedStudentType);
 
       try {
         await db.collection("houses").doc(code).set({
@@ -1871,10 +1968,11 @@
     // 家に入る（招待コードでクラウドの家に合流）
     document.getElementById("join-house-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const nickname = document.getElementById("onb-nickname").value.trim() || state.auth.displayName || "ユーザー";
-      const age = Number(document.getElementById("onb-age").value) || null;
+      const nickname = state.auth.displayName || document.getElementById("onb-nickname").value.trim() || "ユーザー";
+      const birthday = state.auth.birthday || document.getElementById("onb-birthday").value;
+      const age = calculateAgeFromBirthday(birthday) ?? state.auth.age;
       const code = document.getElementById("join-house-code").value.trim().toUpperCase();
-      if (!age) return showSnackbar("年齢を入力してください");
+      if (age === null) return showSnackbar("生年月日を入力してください");
       if (!code) return showSnackbar("招待コードを入力してください");
       if (!db || !state.auth.uid) return showSnackbar("クラウド接続を確認してください");
 
@@ -1887,6 +1985,7 @@
         }
         const data = snap.data();
         state.auth.displayName = nickname;
+        state.auth.birthday = birthday;
         state.auth.age = age;
         state.auth.studentType = selectedStudentType;
 
@@ -1898,10 +1997,11 @@
               initial: nickname.slice(0, 1),
               role: selectedStudentType === "parent" ? "parent" : "child",
               roleLabel: `${STUDENT_LABELS[selectedStudentType] || ""}・${age}歳`,
+              birthday,
               age,
               studentType: selectedStudentType
             }
-          : buildMemberObject(nickname, age, selectedStudentType);
+          : buildMemberObject(nickname, birthday, age, selectedStudentType);
 
         const nextMemberUids = Array.from(new Set([...(data.memberUids || []), state.auth.uid]));
         await houseRef.update({
@@ -1921,6 +2021,7 @@
 
     document.getElementById("btn-onb-logout").addEventListener("click", logoutUser);
     document.getElementById("btn-back-to-onboarding").addEventListener("click", () => {
+      onboardingStep = "1";
       state.onboardingCompleted = false;
       document.getElementById("modal-accounts").classList.add("hidden");
       renderAll();
