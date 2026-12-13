@@ -77,7 +77,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=21" />
+  <link rel="stylesheet" href="./styles.css?v=22" />
 </head>
 <body>
   <!-- =================================================================
@@ -582,7 +582,7 @@
             <span class="ms">task_alt</span>
             <span class="nav-dot hidden" data-review-badge>0</span>
           </span>
-          <span class="nav-text">承認</span>
+          <span class="nav-text">リスト</span>
         </button>
         <button class="m3-nav-item" data-tab="tab-kakeibo">
           <span class="nav-pill"><span class="ms">calculate</span></span>
@@ -661,10 +661,10 @@
               <!-- 必要なときだけ出る1行アラート -->
               <div id="home-alert-area"></div>
 
-              <!-- 募集リクエスト（スッキリしたM3リスト） -->
+              <!-- お手伝い一覧（スッキリしたM3リスト） -->
               <div class="m3-section">
                 <div class="section-header">
-                  <h2>リクエスト</h2>
+                  <h2>お手伝い一覧</h2>
                   <button class="m3-text-btn hidden" id="btn-goto-add-quest">追加</button>
                 </div>
                 <div class="m3-list-card" id="home-quest-list"></div>
@@ -717,10 +717,10 @@
                 </div>
                 <div class="kb-sync-row">
                   <div class="kb-sync-info">
-                    <span class="kb-sync-bal-label">わかし残高：<strong id="kb-linked-balance">¥0</strong></span>
+                    <span class="kb-sync-bal-label">家計簿と連携：<strong id="kb-linked-balance">¥0</strong></span>
                     <small>お手伝い承認で家計簿に自動追記・レシート登録で残高から引き落とし</small>
                   </div>
-                  <label class="kb-switch" title="わかし残高と家計簿を自動連携">
+                  <label class="kb-switch" title="家計簿と残高を自動連携">
                     <input type="checkbox" id="kb-sync-toggle" checked />
                     <span class="kb-switch-slider"></span>
                   </label>
@@ -729,11 +729,7 @@
                   <button type="button" class="m3-btn-filled" id="kb-btn-receipt-cam">
                     <span class="ms">photo_camera</span><span>レシートを撮る</span>
                   </button>
-                  <button type="button" class="m3-btn-tonal" id="kb-btn-receipt-file">
-                    <span class="ms">photo_library</span><span>写真から選ぶ</span>
-                  </button>
                   <input type="file" id="kb-receipt-cam-input" accept="image/*" capture="environment" hidden />
-                  <input type="file" id="kb-receipt-file-input" accept="image/*" hidden />
                 </div>
               </div>
 
@@ -835,7 +831,7 @@
             <span class="ms">task_alt</span>
             <span class="nav-dot hidden" data-review-badge>0</span>
           </span>
-          <span class="nav-text">承認</span>
+          <span class="nav-text">リスト</span>
         </button>
         <button class="m3-nav-item" data-tab="tab-kakeibo">
           <span class="nav-pill"><span class="ms">calculate</span></span>
@@ -998,7 +994,7 @@
         <!-- 親用 -->
         <div id="apply-parent-view" class="hidden">
           <div class="dialog-head">
-            <h2 class="dialog-title">リクエスト募集・ボーナス</h2>
+            <h2 class="dialog-title">お手伝いを募集・ボーナス</h2>
             <button class="m3-icon-btn" data-close="sheet-apply"><span class="ms">close</span></button>
           </div>
 
@@ -1017,10 +1013,10 @@
               </div>
             </div>
             <div class="field-group">
-              <label for="quest-title">リクエスト内容</label>
+              <label for="quest-title">お手伝い内容</label>
               <input type="text" id="quest-title" class="m3-field" placeholder="洗濯物をたたむ" required maxlength="36" />
             </div>
-            <button type="submit" class="m3-btn-filled full-width">リクエストを募集</button>
+            <button type="submit" class="m3-btn-filled full-width">お手伝いを募集</button>
           </form>
 
           <hr class="m3-divider" />
@@ -1307,7 +1303,7 @@
 
           <label class="rcp-deduct-row" for="rcp-deduct-balance">
             <input type="checkbox" id="rcp-deduct-balance" checked />
-            <span id="rcp-deduct-label">わかし残高からも引く（現在 ¥0）</span>
+            <span id="rcp-deduct-label">家計簿と連携して残高から引く（現在 ¥0）</span>
           </label>
 
           <button type="submit" class="m3-btn-filled full-width">家計簿に追加する</button>
@@ -1334,7 +1330,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=21"></script>
-  <script src="./app.js?v=21"></script>
+  <script src="./firebase-config.js?v=22"></script>
+  <script src="./app.js?v=22"></script>
 </body>
 </html>

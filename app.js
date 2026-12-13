@@ -7,7 +7,7 @@
 
   const TAB_TITLES = {
     "tab-home": "わかし",
-    "tab-review": "承認・交渉",
+    "tab-review": "リスト",
     "tab-kakeibo": "家計簿",
     "tab-history": "通帳"
   };
@@ -259,13 +259,13 @@
       }
     });
 
-    // 新しいリクエスト募集（親→子ども）
+    // 新しいお手伝い募集（親→子ども）
     const prevQuestIds = new Set((prev.quests || []).map((q) => q.id));
     if (me.role !== "parent") {
       (next.quests || []).forEach((q) => {
         if (!prevQuestIds.has(q.id)) {
-          const msg = `「${q.title}（+${fmt(q.reward)}円）」のリクエストが募集されました`;
-          sendBrowserNotification("わかし：新しいリクエスト募集", msg);
+          const msg = `「${q.title}（+${fmt(q.reward)}円）」のお手伝いが募集されました`;
+          sendBrowserNotification("わかし：新しいお手伝い募集", msg);
           showSnackbar(`🔔 ${msg}`);
         }
       });
@@ -750,7 +750,7 @@
     const myBadge = countBadgesForUser(user.id);
     document.getElementById("avatar-alert-dot").classList.toggle("hidden", myBadge === 0);
 
-    document.getElementById("mobile-fab-label").textContent = isParent ? "リクエスト募集" : "お手伝いを受ける";
+    document.getElementById("mobile-fab-label").textContent = isParent ? "お手伝いを募集" : "お手伝いを受ける";
     document.getElementById("mobile-fab-icon").textContent = isParent ? "campaign" : "add";
     document.getElementById("rail-fab-icon").textContent = isParent ? "campaign" : "add";
 
@@ -832,10 +832,10 @@
     if (isParent) {
       qa.innerHTML = `
         <button class="m3-btn-filled" data-go="tab-review">
-          <span class="ms">task_alt</span><span>承認する</span>
+          <span class="ms">task_alt</span><span>リストを見る</span>
         </button>
         <button class="m3-btn-tonal" data-open-apply="1">
-          <span class="ms">add</span><span>リクエスト募集</span>
+          <span class="ms">add</span><span>お手伝いを募集</span>
         </button>
       `;
     } else {
@@ -875,7 +875,7 @@
     document.getElementById("btn-goto-add-quest").classList.toggle("hidden", !isParent);
     const questEl = document.getElementById("home-quest-list");
     if (state.quests.length === 0) {
-      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在募集中のリクエストはありません</div></div>`;
+      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在募集中のお手伝いはありません</div></div>`;
     } else {
       questEl.innerHTML = state.quests
         .map(
@@ -914,7 +914,7 @@
           pendingQuestId = q.id;
           document.getElementById("apply-title").value = q.title;
           setApplyAmount(q.reward);
-          document.getElementById("apply-note").value = "リクエスト完了";
+          document.getElementById("apply-note").value = "お手伝い完了";
         });
       });
 
@@ -923,7 +923,7 @@
           state.quests = state.quests.filter((item) => item.id !== btn.dataset.delQuest);
           await persistHouseToCloud();
           renderAll();
-          showSnackbar("リクエストを削除しました");
+          showSnackbar("お手伝いを削除しました");
         });
       });
     }
@@ -2118,7 +2118,7 @@
     const deductChk = document.getElementById("rcp-deduct-balance");
     const deductLbl = document.getElementById("rcp-deduct-label");
     if (deductChk) deductChk.checked = isKakeiboBalanceSyncEnabled();
-    if (deductLbl) deductLbl.textContent = `わかし残高からも引く（現在 ¥${fmt(u ? u.balance : 0)}）`;
+    if (deductLbl) deductLbl.textContent = `家計簿と連携して残高から引く（現在 ¥${fmt(u ? u.balance : 0)}）`;
     renderReceiptItemsEditor();
     document.getElementById("sheet-receipt").classList.remove("hidden");
 
@@ -2818,8 +2818,8 @@
       document.getElementById("sheet-apply").classList.add("hidden");
       await persistHouseToCloud();
       switchTab("tab-home");
-      sendBrowserNotification("わかし：リクエストを募集しました", `「${title}（+${fmt(reward)}円）」を家族へ募集しました`);
-      showSnackbar("リクエストを募集しました");
+      sendBrowserNotification("わかし：お手伝いを募集しました", `「${title}（+${fmt(reward)}円）」を家族へ募集しました`);
+      showSnackbar("お手伝いを募集しました");
     });
 
     document.getElementById("bonus-form").addEventListener("submit", async (e) => {
@@ -2998,24 +2998,16 @@
     document.getElementById("kb-sync-toggle").addEventListener("change", (e) => {
       const enabled = e.target.checked;
       setKakeiboBalanceSyncEnabled(enabled);
-      showSnackbar(enabled ? "わかし残高との自動連携をオンにしました" : "わかし残高との自動連携をオフにしました");
+      showSnackbar(enabled ? "家計簿との自動連携をオンにしました" : "家計簿との自動連携をオフにしました");
     });
 
-    // 家計簿：レシート撮影＆写真選択イベント
+    // 家計簿：レシート撮影イベント
     document.getElementById("kb-btn-receipt-cam").addEventListener("click", () => {
       const inp = document.getElementById("kb-receipt-cam-input");
       inp.value = "";
       inp.click();
     });
-    document.getElementById("kb-btn-receipt-file").addEventListener("click", () => {
-      const inp = document.getElementById("kb-receipt-file-input");
-      inp.value = "";
-      inp.click();
-    });
     document.getElementById("kb-receipt-cam-input").addEventListener("change", (e) => {
-      if (e.target.files && e.target.files[0]) handleReceiptFileSelected(e.target.files[0]);
-    });
-    document.getElementById("kb-receipt-file-input").addEventListener("change", (e) => {
       if (e.target.files && e.target.files[0]) handleReceiptFileSelected(e.target.files[0]);
     });
     document.getElementById("rcp-preview-img").addEventListener("click", () => {
