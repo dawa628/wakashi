@@ -77,7 +77,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body>
   <!-- =================================================================
@@ -272,16 +272,16 @@
 
           <article class="lp-feature-card">
             <div class="lp-feature-body">
-              <div class="lp-feature-icon"><span class="ms">receipt_long</span></div>
-              <h3>03. デジタル通帳＆出世魚ランク</h3>
+              <div class="lp-feature-icon"><span class="ms">calculate</span></div>
+              <h3>03. シンプル家計簿＆デジタル通帳</h3>
               <p>
                 お手伝いや勉強の履歴が通帳のように自動で記録されます。
-                累計獲得額に応じて「ワカシ → イナダ → ワラサ → 伝説のブリ」へ進化します。
+                メモ帳のように1行ずつ自動計算できるシンプル家計簿もそのまま使えます。
               </p>
             </div>
             <div class="lp-feature-side-visual v3">
-              <span>出世ランク</span>
-              <small>毎日の頑張りが見える</small>
+              <span>家計簿</span>
+              <small>メモするだけで自動計算</small>
             </div>
           </article>
         </div>
@@ -545,6 +545,9 @@
         </div>
 
         <div class="topbar-actions">
+          <button class="m3-icon-btn" id="btn-notify" title="通知 ON/OFF" aria-label="通知設定">
+            <span class="ms" id="notify-icon">notifications_off</span>
+          </button>
           <button class="m3-icon-btn" id="btn-sound" title="効果音">
             <span class="ms" id="sound-icon">volume_up</span>
           </button>
@@ -572,7 +575,7 @@
               <div class="wallet-hero" id="wallet-card">
                 <div class="wallet-hero-top">
                   <span class="wallet-caption" id="wallet-balance-label">残高</span>
-                  <span class="rank-pill" id="card-rank-badge">見習いワカシ</span>
+                  <span class="rank-pill" id="card-role-badge">メンバー</span>
                 </div>
 
                 <div class="wallet-amount-line">
@@ -582,7 +585,6 @@
 
                 <div class="wallet-meta-row">
                   <span id="card-savings-pill">累計獲得 0円</span>
-                  <span id="rank-next-remaining">次のランクまで 1,000円</span>
                 </div>
 
                 <div class="wallet-actions" id="quick-actions"></div>
@@ -693,16 +695,15 @@
           </div>
         </section>
 
-        <!-- ===================== TAB 4: 通帳・ランク ===================== -->
+        <!-- ===================== TAB 4: 通帳 ===================== -->
         <section class="tab-panel" id="tab-history">
           <div class="adaptive-grid">
             <div class="col-side">
               <div class="m3-section">
                 <div class="section-header">
-                  <h2>出世ランク</h2>
+                  <h2>家族メンバー</h2>
                 </div>
                 <div class="m3-list-card" id="family-rank-list"></div>
-                <div class="rank-caption">ワカシ(0円〜) → イナダ(1,000円〜) → ワラサ(2,500円〜) → ブリ(5,000円〜)</div>
               </div>
             </div>
 
@@ -1065,6 +1066,10 @@
         </form>
         <hr class="m3-divider" />
         <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="m3-btn-tonal full-width" id="btn-test-notify">
+            <span class="ms">notifications_active</span>
+            <span>テスト通知を送る</span>
+          </button>
           <button class="m3-btn-outlined full-width" id="btn-reset-demo">データを初期状態に戻す</button>
           <button class="m3-btn-danger full-width" id="btn-settings-delete-account">自分のアカウントを削除</button>
         </div>
@@ -1124,7 +1129,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=13"></script>
-  <script src="./app.js?v=13"></script>
+  <script src="./firebase-config.js?v=14"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>

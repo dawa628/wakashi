@@ -3,12 +3,13 @@
 
   const THEME_STORAGE_KEY = "wakashi_theme_v9";
   const SOUND_STORAGE_KEY = "wakashi_sound_v9";
+  const NOTIFY_STORAGE_KEY = "wakashi_notify_v14";
 
   const TAB_TITLES = {
     "tab-home": "わかし",
     "tab-review": "承認・交渉",
     "tab-kakeibo": "家計簿",
-    "tab-history": "通帳・ランク"
+    "tab-history": "通帳"
   };
 
   const STUDENT_LABELS = {
@@ -18,13 +19,6 @@
     univ: "大学生・専門",
     parent: "親・大人"
   };
-
-  const RANKS = [
-    { min: 0, name: "見習いワカシ", next: "出世イナダ", nextMin: 1000 },
-    { min: 1000, name: "出世イナダ", next: "頼れるワラサ", nextMin: 2500 },
-    { min: 2500, name: "頼れるワラサ", next: "伝説のブリ", nextMin: 5000 },
-    { min: 5000, name: "伝説のブリ", next: null, nextMin: null }
-  ];
 
   const TEMPLATES = {
     chore: [
@@ -51,6 +45,7 @@
     return {
       currentUserId: "",
       soundEnabled: localStorage.getItem(SOUND_STORAGE_KEY) !== "false",
+      notifyEnabled: localStorage.getItem(NOTIFY_STORAGE_KEY) === "true",
       theme: localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light",
       auth: {
         signedIn: false,
@@ -87,6 +82,7 @@
   let firebaseAuth = null;
   let db = null;
   let unsubscribeHouse = null;
+  let prevHouseSnapshot = null;
   let lpSlideIdx = 0;
   let lpAutoPlay = true;
   let lpTimer = null;
@@ -115,12 +111,6 @@
     const h = Math.floor(m / 60);
     if (h < 24) return `${h}時間前`;
     return `${Math.floor(h / 24)}日前`;
-  }
-
-  function getRank(totalEarned) {
-    let cur = RANKS[0];
-    for (const r of RANKS) if (totalEarned >= r.min) cur = r;
-    return cur;
   }
 
   function getCatIcon(cat) {
@@ -175,6 +165,63 @@
       unsubscribeHouse();
       unsubscribeHouse = null;
     }
+    prevHouseSnapshot = null;
+  }
+
+  function sendBrowserNotification(title, body) {
+    if (!state.notifyEnabled) return;
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    try {
+      new Notification(title, {
+        body,
+        icon: "./icon.svg",
+        badge: "./icon.svg"
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  function notifyHouseDiff(prev, next, myUid) {
+    if (!prev || !myUid) return;
+    const me = (next.members || {})[myUid];
+    if (!me) return;
+
+    const prevReqMap = new Map((prev.requests || []).map((r) => [r.id, r]));
+    (next.requests || []).forEach((r) => {
+      const old = prevReqMap.get(r.id);
+      const sender = (next.members || {})[r.fromId];
+      const senderName = sender ? sender.name : "家族";
+      if (!old && r.fromId !== myUid && me.role === "parent") {
+        sendBrowserNotification("わかし：新しい申請", `${senderName}から「${r.title}（${fmt(r.amount)}円）」の申請が届きました`);
+        playCoinSound();
+      } else if (old && r.fromId === myUid && old.status !== r.status) {
+        if (r.status === "approved") {
+          sendBrowserNotification("わかし：申請が承認されました", `「${r.title}」が承認されました（+${fmt(r.finalAmount ?? r.amount)}円）`);
+          playCoinSound();
+        } else if (r.status === "negotiating" && r.negotiation) {
+          sendBrowserNotification("わかし：金額の交渉が届きました", `「${r.title}」に ${fmt(r.negotiation.proposedAmount)}円 の提案が届いています`);
+        }
+      }
+    });
+
+    const prevCoMap = new Map((prev.cashouts || []).map((c) => [c.id, c]));
+    (next.cashouts || []).forEach((c) => {
+      const old = prevCoMap.get(c.id);
+      const sender = (next.members || {})[c.fromId];
+      const senderName = sender ? sender.name : "家族";
+      if (!old && c.fromId !== myUid && me.role === "parent") {
+        sendBrowserNotification("わかし：現金受け取り申請", `${senderName}から ${fmt(c.amount)}円 の現金リクエストが届きました`);
+        playCoinSound();
+      } else if (old && old.status !== c.status) {
+        if (c.status === "placed" && c.fromId === myUid) {
+          sendBrowserNotification("わかし：現金を置きました", `${fmt(c.amount)}円を置きました！写真を確認して受け取ってね`);
+          playCoinSound();
+        } else if (c.status === "completed" && c.fromId !== myUid && me.role === "parent") {
+          sendBrowserNotification("わかし：現金を受け取りました", `${senderName}が ${fmt(c.amount)}円 を「取りました」（証拠写真あり）`);
+        }
+      }
+    });
   }
 
   function subscribeToHouse(houseCode) {
@@ -193,17 +240,27 @@
             state.requests = [];
             state.cashouts = [];
             state.transactions = [];
+            prevHouseSnapshot = null;
             renderAll();
             return;
           }
           const data = doc.data();
           const members = data.members || {};
           if (!members[state.auth.uid]) {
-            // 自分が家から削除された場合
             state.onboardingCompleted = false;
+            prevHouseSnapshot = null;
             renderAll();
             return;
           }
+
+          if (prevHouseSnapshot) {
+            notifyHouseDiff(prevHouseSnapshot, data, state.auth.uid);
+          }
+          prevHouseSnapshot = {
+            requests: Array.isArray(data.requests) ? data.requests : [],
+            cashouts: Array.isArray(data.cashouts) ? data.cashouts : []
+          };
+
           state.family = {
             name: data.name || "マイホーム",
             inviteCode: data.code || houseCode,
@@ -467,6 +524,9 @@
     document.getElementById("family-name-label").textContent = state.family.name || "マイホーム";
     document.getElementById("house-invite-code").textContent = state.family.inviteCode || "----";
     document.getElementById("sound-icon").textContent = state.soundEnabled ? "volume_up" : "volume_off";
+    const notifyGranted = typeof Notification !== "undefined" && Notification.permission === "granted";
+    document.getElementById("notify-icon").textContent =
+      state.notifyEnabled && notifyGranted ? "notifications_active" : "notifications_off";
 
     const signedLabel = document.getElementById("google-signed-in-label");
     if (signedLabel) {
@@ -559,21 +619,15 @@
   function renderHome() {
     const user = currentUser();
     const isParent = user.role === "parent";
-    const rank = getRank(user.totalEarned);
 
     document.getElementById("wallet-balance-label").textContent = isParent
       ? `${user.name}・管理アカウント`
       : `${user.name}の残高`;
-    document.getElementById("card-rank-badge").textContent = isParent ? "親・管理者" : rank.name;
+    document.getElementById("card-role-badge").textContent = isParent ? "親・管理者" : user.roleLabel || "メンバー";
     document.getElementById("card-balance").textContent = fmt(user.balance);
     document.getElementById("card-savings-pill").textContent = isParent
-      ? `家族メンバー ${Object.keys(state.users).length}人`
-      : `累計獲得 ${fmt(user.totalEarned)}円`;
-    document.getElementById("rank-next-remaining").textContent = isParent
-      ? `未対応 ${countBadgesForUser(user.id)}件`
-      : rank.next
-      ? `次「${rank.next}」まで ${fmt(rank.nextMin - user.totalEarned)}円`
-      : "最高ランク達成";
+      ? `家族メンバー ${Object.keys(state.users).length}人・未対応 ${countBadgesForUser(user.id)}件`
+      : `これまでの合計 ${fmt(user.totalEarned)}円`;
 
     const qa = document.getElementById("quick-actions");
     if (isParent) {
@@ -1478,17 +1532,16 @@
 
     const rankEl = document.getElementById("family-rank-list");
     rankEl.innerHTML = ranked
-      .map((u, idx) => {
-        const r = getRank(u.totalEarned);
+      .map((u) => {
         const isMe = u.id === state.currentUserId;
         return `
           <div class="list-row">
-            <div class="list-leading ${idx === 0 ? "accent" : ""}">${idx + 1}</div>
+            <div class="list-leading ${isMe ? "accent" : ""}">${escapeHtml(u.initial)}</div>
             <div class="list-body">
               <div class="list-title">${escapeHtml(u.name)}${isMe ? "（あなた）" : ""}</div>
-              <div class="list-sub">${r.name}</div>
+              <div class="list-sub">${escapeHtml(u.roleLabel || (u.role === "parent" ? "親" : "子ども"))}</div>
             </div>
-            <div class="list-trailing">${fmt(u.totalEarned)}円</div>
+            <div class="list-trailing">${fmt(u.balance)}円</div>
             ${
               !isMe && canRemoveOthers
                 ? `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
@@ -1905,6 +1958,54 @@
     document.getElementById("rail-btn-theme").addEventListener("click", toggleTheme);
     document.getElementById("btn-settings").addEventListener("click", openSettingsSheet);
     document.getElementById("rail-btn-settings").addEventListener("click", openSettingsSheet);
+
+    document.getElementById("btn-notify").addEventListener("click", async () => {
+      if (typeof Notification === "undefined") {
+        showSnackbar("このブラウザは通知に対応していません");
+        return;
+      }
+      if (Notification.permission === "denied") {
+        showSnackbar("ブラウザの設定で通知がブロックされています");
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          showSnackbar("通知が許可されませんでした");
+          return;
+        }
+        state.notifyEnabled = true;
+      } else {
+        state.notifyEnabled = !state.notifyEnabled;
+      }
+      localStorage.setItem(NOTIFY_STORAGE_KEY, String(state.notifyEnabled));
+      renderChrome();
+      if (state.notifyEnabled) {
+        sendBrowserNotification("わかし", "リアルタイム通知がONになりました！");
+        showSnackbar("通知を ON にしました");
+      } else {
+        showSnackbar("通知を OFF にしました");
+      }
+    });
+
+    document.getElementById("btn-test-notify").addEventListener("click", async () => {
+      if (typeof Notification === "undefined") {
+        showSnackbar("このブラウザは通知に対応していません");
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          showSnackbar("通知を許可してください");
+          return;
+        }
+      }
+      state.notifyEnabled = true;
+      localStorage.setItem(NOTIFY_STORAGE_KEY, "true");
+      renderChrome();
+      sendBrowserNotification("わかし（テスト通知）", "お手伝い申請や「置きました」が届くとこのように通知されます！");
+      showSnackbar("テスト通知を送信しました");
+    });
 
     document.getElementById("btn-sound").addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
