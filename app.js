@@ -7,7 +7,6 @@
   const TAB_TITLES = {
     "tab-home": "わかし",
     "tab-review": "承認・交渉",
-    "tab-bank": "銀行・換金",
     "tab-history": "通帳・ランク"
   };
 
@@ -381,6 +380,11 @@
     document.getElementById("sheet-apply").classList.remove("hidden");
   }
 
+  function openCashoutSheet() {
+    document.getElementById("cashout-current-balance").textContent = `${fmt(currentUser().balance)}円`;
+    document.getElementById("sheet-cashout").classList.remove("hidden");
+  }
+
   function openAccountDialog() {
     renderAccountSwitcher();
     document.getElementById("modal-accounts").classList.remove("hidden");
@@ -447,7 +451,6 @@
     renderHome();
     renderApplySheet();
     renderReviewTab();
-    renderBankTab();
     renderHistoryTab();
   }
 
@@ -559,7 +562,7 @@
     document.getElementById("card-balance").textContent = fmt(user.balance);
     document.getElementById("card-savings-pill").textContent = isParent
       ? `家族メンバー ${Object.keys(state.users).length}人`
-      : `貯金箱 ${fmt(user.savings)}円`;
+      : `累計獲得 ${fmt(user.totalEarned)}円`;
     document.getElementById("rank-next-remaining").textContent = isParent
       ? `未対応 ${countBadgesForUser(user.id)}件`
       : rank.next
@@ -581,13 +584,14 @@
         <button class="m3-btn-filled" data-open-apply="1">
           <span class="ms">add</span><span>申請する</span>
         </button>
-        <button class="m3-btn-tonal" data-go="tab-bank">
-          <span class="ms">payments</span><span>換金・貯金</span>
+        <button class="m3-btn-tonal" data-open-cashout="1">
+          <span class="ms">payments</span><span>現金で受け取る</span>
         </button>
       `;
     }
     qa.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.go)));
     qa.querySelectorAll("[data-open-apply]").forEach((b) => b.addEventListener("click", openApplySheet));
+    qa.querySelectorAll("[data-open-cashout]").forEach((b) => b.addEventListener("click", openCashoutSheet));
 
     const alertArea = document.getElementById("home-alert-area");
     const myBadge = countBadgesForUser(user.id);
@@ -747,10 +751,10 @@
             }
           </div>
           <div class="col-side">
-            <div class="section-header"><h2>換金リクエスト（${pendingCashouts.length}件）</h2></div>
+            <div class="section-header"><h2>現金受け取り申請（${pendingCashouts.length}件）</h2></div>
             ${
               pendingCashouts.length === 0
-                ? `<div class="empty-box">未精算のリクエストはありません</div>`
+                ? `<div class="empty-box">未精算の現金リクエストはありません</div>`
                 : pendingCashouts.map(renderParentCashoutCard).join("")
             }
           </div>
@@ -772,10 +776,10 @@
             }
           </div>
           <div class="col-side">
-            <div class="section-header"><h2>換金リクエスト（${myCashouts.length}件）</h2></div>
+            <div class="section-header"><h2>現金受け取り申請（${myCashouts.length}件）</h2></div>
             ${
               myCashouts.length === 0
-                ? `<div class="empty-box">換金リクエストはありません</div>`
+                ? `<div class="empty-box">現金受け取り申請はありません</div>`
                 : myCashouts
                     .map((c) => {
                       const label = c.status === "pending" ? "精算待ち" : c.status === "completed" ? "完了" : "見送り";
@@ -783,7 +787,7 @@
                         <div class="req-item">
                           <div class="req-top">
                             <div>
-                              <div class="req-title">${escapeHtml(c.method)}</div>
+                              <div class="req-title">現金で受け取り</div>
                               <div class="req-meta">${timeAgo(c.createdAt)}${c.memo ? `・${escapeHtml(c.memo)}` : ""}</div>
                             </div>
                             <div class="req-amount">${fmt(c.amount)}円</div>
@@ -1029,24 +1033,6 @@
     document.getElementById("neg-amount").value = String(mode === "parent" ? Math.max(10, req.amount - 20) : req.amount);
     document.getElementById("neg-comment").value = "";
     document.getElementById("modal-negotiate").classList.remove("hidden");
-  }
-
-  function renderBankTab() {
-    const user = currentUser();
-    const isParent = user.role === "parent";
-
-    document.getElementById("vault-balance").textContent = `${fmt(user.savings)}円`;
-    document.getElementById("vault-wallet-balance").textContent = `${fmt(user.balance)}円`;
-
-    document.getElementById("cashout-card").classList.toggle("hidden", isParent);
-    document.getElementById("parent-bank-note").classList.toggle("hidden", !isParent);
-
-    const select = document.getElementById("transfer-to");
-    const others = Object.values(state.users).filter((u) => u.id !== user.id);
-    select.innerHTML =
-      others.length === 0
-        ? `<option value="">他の家族メンバーがいません</option>`
-        : others.map((u) => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join("");
   }
 
   function renderHistoryTab() {
@@ -1596,74 +1582,19 @@
       renderAll();
     });
 
-    document.getElementById("btn-vault-deposit").addEventListener("click", async () => {
-      const u = currentUser();
-      const amt = Math.max(10, Math.round(Number(document.getElementById("vault-amount").value)));
-      if (u.balance < amt) return showSnackbar("お財布の残高が不足しています");
-      u.balance -= amt;
-      u.savings += amt;
-      addTransaction(u.id, "out", "savings", "貯金箱へ預け入れ", "お財布から移動", amt);
-      await persistHouseToCloud();
-      playCoinSound();
-      renderAll();
-      showSnackbar(`${fmt(amt)}円を貯金箱に預けました`);
-    });
-
-    document.getElementById("btn-vault-withdraw").addEventListener("click", async () => {
-      const u = currentUser();
-      const amt = Math.max(10, Math.round(Number(document.getElementById("vault-amount").value)));
-      if (u.savings < amt) return showSnackbar("貯金箱の残高が不足しています");
-      u.savings -= amt;
-      u.balance += amt;
-      addTransaction(u.id, "in", "savings", "貯金箱から引き出し", "お財布へ移動", amt);
-      await persistHouseToCloud();
-      renderAll();
-      showSnackbar(`${fmt(amt)}円をお財布に戻しました`);
-    });
-
-    document.querySelectorAll("#cashout-methods .m3-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#cashout-methods .m3-chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        const radio = chip.querySelector("input[type='radio']");
-        if (radio) radio.checked = true;
-      });
-    });
-
     document.getElementById("cashout-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const u = currentUser();
-      const amount = Math.max(50, Math.round(Number(document.getElementById("cashout-amount").value)));
+      const amount = Math.max(10, Math.round(Number(document.getElementById("cashout-amount").value)));
       const memo = document.getElementById("cashout-memo").value.trim();
-      const checked = document.querySelector("input[name='cashoutMethod']:checked");
-      const method = checked ? checked.value : "PayPay";
-      if (u.balance < amount) return showSnackbar("お財布の残高が不足しています");
+      if (u.balance < amount) return showSnackbar("残高が不足しています");
 
-      state.cashouts.unshift({ id: uid("co"), fromId: u.id, method, amount, memo, status: "pending", createdAt: Date.now() });
+      state.cashouts.unshift({ id: uid("co"), fromId: u.id, method: "現金", amount, memo, status: "pending", createdAt: Date.now() });
       document.getElementById("cashout-memo").value = "";
+      document.getElementById("sheet-cashout").classList.add("hidden");
       await persistHouseToCloud();
-      renderAll();
-      showSnackbar(`${fmt(amount)}円（${method}）の換金をリクエストしました`);
-    });
-
-    document.getElementById("transfer-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const sender = currentUser();
-      const target = state.users[document.getElementById("transfer-to").value];
-      const amount = Math.max(10, Math.round(Number(document.getElementById("transfer-amount").value)));
-      const memo = document.getElementById("transfer-memo").value.trim();
-      if (!target) return showSnackbar("送る相手の家族がいません");
-      if (sender.balance < amount) return showSnackbar("残高が不足しています");
-
-      sender.balance -= amount;
-      target.balance += amount;
-      addTransaction(sender.id, "out", "swap_horiz", `${target.name}へ送金`, memo, amount);
-      addTransaction(target.id, "in", "swap_horiz", `${sender.name}から受取`, memo, amount);
-      document.getElementById("transfer-memo").value = "";
-      await persistHouseToCloud();
-      playCoinSound();
-      renderAll();
-      showSnackbar(`${target.name}に ${fmt(amount)}円 送金しました`);
+      switchTab("tab-review");
+      showSnackbar(`${fmt(amount)}円の現金受け取りを申請しました`);
     });
 
     document.querySelectorAll("#history-filters .m3-chip").forEach((b) => {

@@ -2323,3 +2323,7 @@ textarea {
 .member-del-btn:hover {
   background: var(--md-danger-soft);
 }
+
+.m3-bottom-bar.nav-3col {
+  grid-template-columns: repeat(3, 1fr);
+}
