@@ -7,6 +7,7 @@
   const TAB_TITLES = {
     "tab-home": "わかし",
     "tab-review": "承認・交渉",
+    "tab-kakeibo": "家計簿",
     "tab-history": "通帳・ランク"
   };
 
@@ -455,6 +456,7 @@
     renderHome();
     renderApplySheet();
     renderReviewTab();
+    renderKakeiboTab();
     renderHistoryTab();
   }
 
@@ -1121,6 +1123,353 @@
     document.getElementById("modal-negotiate").classList.remove("hidden");
   }
 
+  /* ==================== 家計簿エンジン（和田ホームシステム KakeiboEngine 完全移植） ==================== */
+  const KakeiboEngine = (() => {
+    function normalize(s) {
+      let out = "";
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        const code = ch.charCodeAt(0);
+        if (code >= 0xff10 && code <= 0xff19) {
+          out += String.fromCharCode(0x30 + (code - 0xff10));
+        } else if (ch === "＋") {
+          out += "+";
+        } else if (ch === "－" || ch === "−" || ch === "ー") {
+          out += "-";
+        } else if (ch === "×" || ch === "＊") {
+          out += "*";
+        } else if (ch === "÷" || ch === "／") {
+          out += "/";
+        } else if (ch === "（") {
+          out += "(";
+        } else if (ch === "）") {
+          out += ")";
+        } else if (ch === "．") {
+          out += ".";
+        } else if (ch === "％") {
+          out += "%";
+        } else if (ch === "＄") {
+          out += "$";
+        } else if (ch === "　") {
+          out += " ";
+        } else if (ch === "¥" || ch === "￥" || ch === "円" || ch === ",") {
+          continue;
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function splitMemoAndExpression(line) {
+      const clean = line.replace(/=+$/, "").trim();
+      const exprRegex = /([+\-(]?\s*(?:\$\d+|\d+(?:\.\d+)?)(?:\s*[+\-*/%]\s*(?:\(?\s*(?:\$\d+|\d+(?:\.\d+)?)\s*\)?%?))*\s*\)?%?)$/;
+      const match = exprRegex.exec(clean);
+      if (!match) return { memo: clean, expr: "" };
+      const expr = match[1].trim();
+      const memo = clean.slice(0, match.index).trim();
+      return { memo, expr };
+    }
+
+    function replaceLineRefs(expr, resultsByLine) {
+      return expr.replace(/\$(\d+)/g, (_, numStr) => {
+        const refLine = parseInt(numStr, 10);
+        const val = resultsByLine[refLine];
+        return typeof val === "number" ? String(val) : "0";
+      });
+    }
+
+    function classifyCategory(memo) {
+      const m = memo.toLowerCase();
+      const hasAny = (words) => words.some((w) => m.includes(w.toLowerCase()));
+      if (hasAny(["食", "昼", "朝", "夕", "飯", "ごはん", "パン", "ラーメン", "牛丼", "コンビニ", "スーパー", "お菓子", "おやつ", "ジュース", "飲み物", "カフェ", "マック", "弁当", "寿司", "マミー"])) return "食費";
+      if (hasAny(["電車", "バス", "交通", "Suica", "PASMO", "切符", "自転車"])) return "交通";
+      if (hasAny(["本", "ノート", "ペン", "文房具", "参考書", "学校", "部活", "教材", "塾"])) return "学用品";
+      if (hasAny(["ゲーム", "課金", "映画", "マンガ", "漫画", "遊び", "カラオケ", "ガチャ", "Google Play", "プリペイド"])) return "娯楽";
+      if (hasAny(["日用品", "薬", "シャンプー", "歯ブラシ", "服", "靴", "雑貨"])) return "日用品";
+      return "その他";
+    }
+
+    function evaluateMath(input) {
+      const s = input.replace(/\s+/g, "");
+      if (!s) return null;
+      let pos = 0;
+
+      function peek() {
+        return pos < s.length ? s[pos] : null;
+      }
+
+      function parseFactor() {
+        const ch = peek();
+        if (ch === null) throw new Error("unexpected end");
+        if (ch === "+") {
+          pos++;
+          return parseFactor();
+        }
+        if (ch === "-") {
+          pos++;
+          return -parseFactor();
+        }
+        if (ch === "(") {
+          pos++;
+          const v = parseExpression();
+          if (peek() === ")") pos++;
+          return v;
+        }
+        const start = pos;
+        while (pos < s.length && ((s[pos] >= "0" && s[pos] <= "9") || s[pos] === ".")) {
+          pos++;
+        }
+        if (start === pos) throw new Error("expected number");
+        return parseFloat(s.slice(start, pos));
+      }
+
+      function parseTermWithPercent() {
+        let left = parseFactor();
+        let isPct = false;
+        if (peek() === "%") {
+          pos++;
+          isPct = true;
+        }
+        while (pos < s.length) {
+          const op = peek();
+          if (op === "*" || op === "/") {
+            pos++;
+            let right = parseFactor();
+            if (peek() === "%") {
+              pos++;
+              right /= 100.0;
+            }
+            left = op === "*" ? left * right : right === 0 ? NaN : left / right;
+            isPct = false;
+          } else {
+            break;
+          }
+        }
+        return { value: left, isPercent: isPct };
+      }
+
+      function parseExpression() {
+        let left = parseTermWithPercent().value;
+        while (pos < s.length) {
+          const op = peek();
+          if (op === "+" || op === "-") {
+            pos++;
+            const right = parseTermWithPercent();
+            const delta = right.isPercent ? left * (right.value / 100.0) : right.value;
+            left = op === "+" ? left + delta : left - delta;
+          } else {
+            break;
+          }
+        }
+        return left;
+      }
+
+      try {
+        const val = parseExpression();
+        return pos === s.length && Number.isFinite(val) ? val : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function evaluateDocument(content) {
+      const rawLines = String(content || "").split("\n");
+      const resultsByLine = {};
+      const lines = [];
+      let expenseSum = 0;
+      let incomeSum = 0;
+      const categoryMap = {};
+
+      rawLines.forEach((raw, idx) => {
+        const lineNumber = idx + 1;
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("//")) {
+          lines.push({ lineNumber, rawText: raw, memoLabel: trimmed, expression: "", value: null, isIncome: false, category: "" });
+          return;
+        }
+        const norm = normalize(trimmed);
+        const { memo, expr } = splitMemoAndExpression(norm);
+        const exprWithRefs = replaceLineRefs(expr, resultsByLine);
+        const value = exprWithRefs ? evaluateMath(exprWithRefs) : null;
+
+        if (value !== null) {
+          resultsByLine[lineNumber] = value;
+          const explicitPlus = expr.trim().startsWith("+");
+          const isIncomeKeyword = ["収入", "お小遣い", "おこづかい", "報酬", "給料", "入金", "ボーナス"].some((k) => memo.includes(k));
+          const isIncome = explicitPlus || isIncomeKeyword;
+          const absVal = Math.abs(value);
+          const category = isIncome ? "収入" : classifyCategory(memo);
+
+          if (isIncome) {
+            incomeSum += absVal;
+          } else {
+            expenseSum += absVal;
+            categoryMap[category] = (categoryMap[category] || 0) + absVal;
+          }
+          lines.push({ lineNumber, rawText: raw, memoLabel: memo, expression: expr, value, isIncome, category });
+        } else {
+          lines.push({ lineNumber, rawText: raw, memoLabel: trimmed, expression: "", value: null, isIncome: false, category: "" });
+        }
+      });
+
+      const totalExpense = Math.round(expenseSum);
+      const totalIncome = Math.round(incomeSum);
+      const categoryTotals = Object.entries(categoryMap)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cat, amt]) => ({ category: cat, amount: Math.round(amt) }));
+
+      return {
+        lines,
+        totalExpense,
+        totalIncome,
+        netBalance: totalIncome - totalExpense,
+        categoryTotals
+      };
+    }
+
+    return { evaluateDocument };
+  })();
+
+  let kakeiboNotes = [];
+  let selectedKakeiboNoteId = "";
+
+  function kakeiboStorageKey() {
+    return `wakashi_kakeibo_notes_${state.auth.uid || "default"}`;
+  }
+
+  function defaultKakeiboTitle() {
+    const now = new Date();
+    return `${now.getFullYear()}年${now.getMonth() + 1}月 家計簿`;
+  }
+
+  function loadKakeiboNotes() {
+    try {
+      const raw = localStorage.getItem(kakeiboStorageKey());
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          kakeiboNotes = parsed;
+          if (!kakeiboNotes.some((n) => n.id === selectedKakeiboNoteId)) {
+            selectedKakeiboNoteId = kakeiboNotes[0].id;
+          }
+          return;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    const first = { id: uid("kb"), title: defaultKakeiboTitle(), content: "", updatedAt: Date.now() };
+    kakeiboNotes = [first];
+    selectedKakeiboNoteId = first.id;
+    saveKakeiboNotes();
+  }
+
+  function saveKakeiboNotes() {
+    try {
+      localStorage.setItem(kakeiboStorageKey(), JSON.stringify(kakeiboNotes));
+    } catch {
+      // ignore
+    }
+  }
+
+  function getActiveKakeiboNote() {
+    if (kakeiboNotes.length === 0) loadKakeiboNotes();
+    return kakeiboNotes.find((n) => n.id === selectedKakeiboNoteId) || kakeiboNotes[0];
+  }
+
+  function renderKakeiboTab() {
+    loadKakeiboNotes();
+    const activeNote = getActiveKakeiboNote();
+    const summary = KakeiboEngine.evaluateDocument(activeNote.content);
+
+    document.getElementById("kb-active-title").textContent = activeNote.title;
+    document.getElementById("kb-btn-delete-note").classList.toggle("hidden", kakeiboNotes.length <= 1);
+
+    const netEl = document.getElementById("kb-net-balance");
+    netEl.textContent = `${summary.netBalance >= 0 ? "+" : "-"}¥${fmt(Math.abs(summary.netBalance))}`;
+    netEl.classList.toggle("kb-pos", summary.netBalance >= 0);
+    netEl.classList.toggle("kb-neg", summary.netBalance < 0);
+
+    document.getElementById("kb-total-income").textContent = `+¥${fmt(summary.totalIncome)}`;
+    document.getElementById("kb-total-expense").textContent = `-¥${fmt(summary.totalExpense)}`;
+
+    const editor = document.getElementById("kb-editor");
+    if (editor.value !== activeNote.content) {
+      editor.value = activeNote.content;
+    }
+
+    // ノート切替チップ
+    const chipsEl = document.getElementById("kb-note-chips");
+    chipsEl.innerHTML = kakeiboNotes
+      .map(
+        (n) => `
+        <button type="button" class="m3-chip ${n.id === activeNote.id ? "active" : ""}" data-kb-note="${n.id}">
+          <span class="ms chip-check">check</span>${escapeHtml(n.title)}
+        </button>
+      `
+      )
+      .join("");
+    chipsEl.querySelectorAll("[data-kb-note]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedKakeiboNoteId = btn.dataset.kbNote;
+        renderKakeiboTab();
+      });
+    });
+
+    // リアルタイム行計算結果
+    const validLines = summary.lines.filter((l) => l.value !== null);
+    document.getElementById("kb-results-title").textContent = `リアルタイム計算結果（${validLines.length}行）`;
+    const resList = document.getElementById("kb-results-list");
+    if (validLines.length === 0) {
+      resList.innerHTML = `<div class="list-sub" style="padding: 12px 0;">メモと金額を入力すると、1行ごとに自動で計算結果が表示されます。</div>`;
+    } else {
+      resList.innerHTML = validLines
+        .map((line) => {
+          const v = Math.round(line.value);
+          const prefix = line.isIncome ? "+" : "-";
+          return `
+            <div class="kb-res-row">
+              <div class="kb-res-left">
+                <span class="kb-line-ref">$${line.lineNumber}</span>
+                <div style="min-width:0;">
+                  <div class="kb-res-memo">${escapeHtml(line.memoLabel || line.expression)}</div>
+                  <div class="kb-res-meta">${escapeHtml(line.category)} ・ ${escapeHtml(line.expression)}</div>
+                </div>
+              </div>
+              <div class="kb-res-val ${line.isIncome ? "kb-pos" : ""}">${prefix}¥${fmt(Math.abs(v))}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // カテゴリ別支出内訳
+    const catCard = document.getElementById("kb-cat-card");
+    const catList = document.getElementById("kb-cat-list");
+    if (summary.categoryTotals.length > 0 && summary.totalExpense > 0) {
+      catCard.classList.remove("hidden");
+      catList.innerHTML = summary.categoryTotals
+        .map(({ category, amount }) => {
+          const pct = Math.min(100, Math.round((amount / summary.totalExpense) * 100));
+          return `
+            <div class="kb-cat-item">
+              <div class="kb-cat-head">
+                <span>${escapeHtml(category)}</span>
+                <strong>¥${fmt(amount)}（${pct}%）</strong>
+              </div>
+              <div class="m3-progress-track">
+                <div class="m3-progress-bar" style="width:${pct}%; background: var(--md-primary);"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    } else {
+      catCard.classList.add("hidden");
+    }
+  }
+
   function renderHistoryTab() {
     const user = currentUser();
     const ranked = Object.values(state.users).sort((a, b) => b.totalEarned - a.totalEarned);
@@ -1385,6 +1734,11 @@
       }
     }
 
+    try {
+      localStorage.removeItem(kakeiboStorageKey());
+    } catch {
+      // ignore
+    }
     state = createEmptyState();
     document.getElementById("modal-delete-account").classList.add("hidden");
     renderAll();
@@ -1746,6 +2100,61 @@
       await persistHouseToCloud();
       switchTab("tab-review");
       showSnackbar(`${fmt(amount)}円の現金受け取りを申請しました`);
+    });
+
+    // 家計簿イベント（リアルタイム計算・電卓キー・ノート追加/削除）
+    document.getElementById("kb-editor").addEventListener("input", (e) => {
+      const active = getActiveKakeiboNote();
+      active.content = e.target.value;
+      active.updatedAt = Date.now();
+      saveKakeiboNotes();
+      renderKakeiboTab();
+    });
+
+    document.querySelectorAll("#kb-calc-keys .kb-key").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const editor = document.getElementById("kb-editor");
+        const token = btn.dataset.token || "";
+        const start = editor.selectionStart ?? editor.value.length;
+        const end = editor.selectionEnd ?? editor.value.length;
+        const nextVal = editor.value.slice(0, start) + token + editor.value.slice(end);
+        editor.value = nextVal;
+        const active = getActiveKakeiboNote();
+        active.content = nextVal;
+        active.updatedAt = Date.now();
+        saveKakeiboNotes();
+        renderKakeiboTab();
+        editor.focus();
+        editor.setSelectionRange(start + token.length, start + token.length);
+      });
+    });
+
+    document.getElementById("kb-btn-new-note").addEventListener("click", () => {
+      document.getElementById("kb-new-title").value = defaultKakeiboTitle();
+      document.getElementById("modal-kb-new").classList.remove("hidden");
+    });
+
+    document.getElementById("kb-new-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("kb-new-title").value.trim();
+      if (!title) return;
+      const created = { id: uid("kb"), title, content: "", updatedAt: Date.now() };
+      kakeiboNotes.push(created);
+      selectedKakeiboNoteId = created.id;
+      saveKakeiboNotes();
+      document.getElementById("modal-kb-new").classList.add("hidden");
+      renderKakeiboTab();
+      showSnackbar(`ノート「${title}」を作成しました`);
+    });
+
+    document.getElementById("kb-btn-delete-note").addEventListener("click", () => {
+      if (kakeiboNotes.length <= 1) return;
+      const active = getActiveKakeiboNote();
+      kakeiboNotes = kakeiboNotes.filter((n) => n.id !== active.id);
+      selectedKakeiboNoteId = kakeiboNotes[0].id;
+      saveKakeiboNotes();
+      renderKakeiboTab();
+      showSnackbar(`ノート「${active.title}」を削除しました`);
     });
 
     document.querySelectorAll("#history-filters .m3-chip").forEach((b) => {

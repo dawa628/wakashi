@@ -2369,3 +2369,168 @@ textarea {
   font-size: 11.5px;
   color: var(--md-on-surface-variant);
 }
+
+
+/* ==================== 家計簿（和田ホームシステム CalcNote 移植） ==================== */
+.kakeibo-sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.kb-net-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kb-net-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-on-surface-variant);
+}
+
+.kb-net-val {
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.kb-pos {
+  color: var(--md-success);
+}
+
+.kb-neg {
+  color: var(--md-danger);
+}
+
+.kb-exp {
+  color: var(--md-accent-warm);
+}
+
+.kb-note-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kb-editor {
+  font-family: "Roboto", "Noto Sans JP", monospace;
+  line-height: 1.7;
+  resize: vertical;
+  min-height: 168px;
+}
+
+.kb-calc-keys {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-top: 12px;
+}
+
+.kb-key {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface);
+  color: var(--md-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.kb-key:hover {
+  background: var(--md-primary-container);
+  border-color: transparent;
+}
+
+.kb-key:active {
+  transform: scale(0.95);
+}
+
+.kb-result-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kb-res-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.kb-res-row:last-child {
+  border-bottom: none;
+}
+
+.kb-res-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kb-line-ref {
+  font-family: "Roboto Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--md-primary);
+  background: var(--md-primary-container);
+  padding: 2px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.kb-res-memo {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kb-res-meta {
+  font-size: 11.5px;
+  color: var(--md-on-surface-variant);
+}
+
+.kb-res-val {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kb-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kb-cat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kb-cat-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.kb-cat-head strong {
+  font-variant-numeric: tabular-nums;
+}

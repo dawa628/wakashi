@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <!-- =================================================================
@@ -444,6 +444,10 @@
           </span>
           <span class="nav-text">承認</span>
         </button>
+        <button class="m3-nav-item" data-tab="tab-kakeibo">
+          <span class="nav-pill"><span class="ms">calculate</span></span>
+          <span class="nav-text">家計簿</span>
+        </button>
         <button class="m3-nav-item" data-tab="tab-history">
           <span class="nav-pill"><span class="ms">receipt_long</span></span>
           <span class="nav-text">通帳</span>
@@ -543,7 +547,81 @@
           <div id="review-content"></div>
         </section>
 
-        <!-- ===================== TAB 3: 通帳・ランク ===================== -->
+        <!-- ===================== TAB 3: 家計簿（和田ホームシステム移植） ===================== -->
+        <section class="tab-panel" id="tab-kakeibo">
+          <div class="adaptive-grid">
+            <div class="col-main">
+              <!-- 収支サマリーカード -->
+              <div class="m3-surface-card">
+                <div class="kakeibo-sum-head">
+                  <span class="card-sub" id="kb-active-title">2026年12月 家計簿</span>
+                  <button type="button" class="m3-icon-btn member-del-btn hidden" id="kb-btn-delete-note" title="このノートを削除">
+                    <span class="ms">delete</span>
+                  </button>
+                </div>
+                <div class="kb-net-row">
+                  <span class="kb-net-label">差引残高</span>
+                  <strong class="kb-net-val" id="kb-net-balance">+¥0</strong>
+                </div>
+                <div class="stat-pair" style="margin-top: 14px; margin-bottom: 0;">
+                  <div class="stat-box">
+                    <span class="stat-label">収入合計</span>
+                    <strong class="stat-val kb-pos" id="kb-total-income">+¥0</strong>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">支出合計</span>
+                    <strong class="stat-val kb-exp" id="kb-total-expense">-¥0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ノート切替バー -->
+              <div class="kb-note-bar">
+                <div class="m3-chip-group" id="kb-note-chips"></div>
+                <button type="button" class="m3-btn-outlined m3-btn-sm" id="kb-btn-new-note">
+                  <span class="ms" style="font-size:16px;">add</span><span>新規ノート</span>
+                </button>
+              </div>
+
+              <!-- CalcNote風 計算メモエディタ＋ワンタップ電卓キーバー -->
+              <div class="m3-surface-card">
+                <div class="card-label">計算メモ家計簿（1行ごとに自動計算）</div>
+                <p class="card-sub" style="margin: 4px 0 12px;">
+                  例：「ラーメン 980」「お菓子 150*2」「セール 2000-20%」「お小遣い +3000」「合計 $1+$2」
+                </p>
+                <textarea id="kb-editor" class="m3-field kb-editor" rows="8" placeholder="メモと金額・数式を1行ずつ入力..."></textarea>
+                <div class="kb-calc-keys" id="kb-calc-keys">
+                  <button type="button" class="kb-key" data-token="+">+</button>
+                  <button type="button" class="kb-key" data-token="-">-</button>
+                  <button type="button" class="kb-key" data-token="*">×</button>
+                  <button type="button" class="kb-key" data-token="/">÷</button>
+                  <button type="button" class="kb-key" data-token="(">(</button>
+                  <button type="button" class="kb-key" data-token=")">)</button>
+                  <button type="button" class="kb-key" data-token="%">%</button>
+                  <button type="button" class="kb-key" data-token="*1.1">税込</button>
+                  <button type="button" class="kb-key" data-token="&#10;収入 +">収入+</button>
+                  <button type="button" class="kb-key" data-token="&#10;">改行</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-side">
+              <!-- リアルタイム計算結果 -->
+              <div class="m3-surface-card" id="kb-results-card">
+                <div class="card-label" id="kb-results-title">リアルタイム計算結果（0行）</div>
+                <div class="kb-result-list" id="kb-results-list"></div>
+              </div>
+
+              <!-- カテゴリ別 支出内訳 -->
+              <div class="m3-surface-card hidden" id="kb-cat-card">
+                <div class="card-label" style="margin-bottom: 14px;">カテゴリ別 支出内訳</div>
+                <div class="kb-cat-list" id="kb-cat-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TAB 4: 通帳・ランク ===================== -->
         <section class="tab-panel" id="tab-history">
           <div class="adaptive-grid">
             <div class="col-side">
@@ -579,8 +657,8 @@
         <span class="fab-label" id="mobile-fab-label">申請</span>
       </button>
 
-      <!-- ========== スマホ用 Navigation Bar（3タブ） ========== -->
-      <nav class="m3-bottom-bar nav-3col" aria-label="メインナビゲーション">
+      <!-- ========== スマホ用 Navigation Bar（4タブ） ========== -->
+      <nav class="m3-bottom-bar" aria-label="メインナビゲーション">
         <button class="m3-nav-item active" data-tab="tab-home">
           <span class="nav-pill"><span class="ms">home</span></span>
           <span class="nav-text">ホーム</span>
@@ -591,6 +669,10 @@
             <span class="nav-dot hidden" data-review-badge>0</span>
           </span>
           <span class="nav-text">承認</span>
+        </button>
+        <button class="m3-nav-item" data-tab="tab-kakeibo">
+          <span class="nav-pill"><span class="ms">calculate</span></span>
+          <span class="nav-text">家計簿</span>
         </button>
         <button class="m3-nav-item" data-tab="tab-history">
           <span class="nav-pill"><span class="ms">receipt_long</span></span>
@@ -935,6 +1017,23 @@
     </div>
   </div>
 
+  <!-- ===================== M3 Dialog：家計簿 新規ノート作成 ===================== -->
+  <div class="modal-backdrop hidden" id="modal-kb-new">
+    <div class="m3-dialog">
+      <div class="dialog-head">
+        <h2 class="dialog-title">新規家計簿ノート</h2>
+        <button class="m3-icon-btn" data-close="modal-kb-new"><span class="ms">close</span></button>
+      </div>
+      <form id="kb-new-form" class="m3-form">
+        <div class="field-group">
+          <label for="kb-new-title">ノート名</label>
+          <input type="text" id="kb-new-title" class="m3-field" placeholder="例：2027年1月 家計簿" maxlength="30" required />
+        </div>
+        <button type="submit" class="m3-btn-filled full-width">作成</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ===================== M3 Dialog：写真拡大 ===================== -->
   <div class="modal-backdrop hidden" id="modal-photo">
     <div class="m3-dialog">
@@ -953,7 +1052,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=11"></script>
-  <script src="./app.js?v=11"></script>
+  <script src="./firebase-config.js?v=12"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>
