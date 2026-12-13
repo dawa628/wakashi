@@ -750,7 +750,7 @@
     const myBadge = countBadgesForUser(user.id);
     document.getElementById("avatar-alert-dot").classList.toggle("hidden", myBadge === 0);
 
-    document.getElementById("mobile-fab-label").textContent = isParent ? "リクエスト募集" : "お手伝いを申請する";
+    document.getElementById("mobile-fab-label").textContent = isParent ? "リクエスト募集" : "お手伝いを受ける";
     document.getElementById("mobile-fab-icon").textContent = isParent ? "campaign" : "add";
     document.getElementById("rail-fab-icon").textContent = isParent ? "campaign" : "add";
 
@@ -841,7 +841,7 @@
     } else {
       qa.innerHTML = `
         <button class="m3-btn-filled" data-open-apply="1">
-          <span class="ms">add</span><span>お手伝いを申請する</span>
+          <span class="ms">add</span><span>お手伝いを受ける</span>
         </button>
         <button class="m3-btn-tonal" data-open-cashout="1">
           <span class="ms">payments</span><span>現金で受け取る</span>
@@ -897,7 +897,7 @@
                 ? `<button class="m3-text-btn" data-del-quest="${q.id}">削除</button>`
                 : alreadyApplied
                 ? `<button class="m3-btn-outlined m3-btn-sm" disabled>申請中</button>`
-                : `<button class="m3-btn-tonal m3-btn-sm" data-take-quest="${q.id}">申請</button>`
+                : `<button class="m3-btn-tonal m3-btn-sm" data-take-quest="${q.id}">お手伝いを受ける</button>`
             }
           </div>
         `;
@@ -976,7 +976,7 @@
     const isReverse = activeApplyCat === "reverse";
     document.getElementById("apply-amount-label").textContent = isReverse ? "使う金額" : "希望金額";
     document.getElementById("reverse-note").classList.toggle("hidden", !isReverse);
-    document.getElementById("btn-submit-apply").textContent = isReverse ? "お願いを送信" : "お手伝いを申請する";
+    document.getElementById("btn-submit-apply").textContent = isReverse ? "お願いを送信" : "お手伝いを受ける";
 
     const chipsEl = document.getElementById("template-chips");
     chipsEl.innerHTML = TEMPLATES[activeApplyCat]
