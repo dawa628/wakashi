@@ -1296,10 +1296,11 @@
         if (value !== null) {
           resultsByLine[lineNumber] = value;
           const explicitPlus = expr.trim().startsWith("+");
-          const isIncomeKeyword = ["収入", "お小遣い", "おこづかい", "報酬", "給料", "入金", "ボーナス"].some((k) => memo.includes(k));
+          const isChoreIncome = memo.includes("お手伝い") || memo.includes("おてつだい");
+          const isIncomeKeyword = isChoreIncome || ["収入", "お小遣い", "おこづかい", "報酬", "給料", "入金", "ボーナス"].some((k) => memo.includes(k));
           const isIncome = explicitPlus || isIncomeKeyword;
           const absVal = Math.abs(value);
-          const category = isIncome ? "収入" : classifyCategory(memo);
+          const category = isChoreIncome ? "お手伝い収入" : isIncome ? "収入" : classifyCategory(memo);
 
           if (isIncome) {
             incomeSum += absVal;

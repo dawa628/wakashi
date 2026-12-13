@@ -2534,3 +2534,56 @@ textarea {
 .kb-cat-head strong {
   font-variant-numeric: tabular-nums;
 }
+
+
+/* LP FAQセクション */
+.lp-faq-section {
+  padding-top: 24px;
+}
+
+.lp-faq-list {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lp-faq-item {
+  background: var(--lp-cream);
+  border-radius: 14px;
+  padding: 18px 22px;
+}
+
+.lp-faq-item summary {
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lp-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-faq-item summary::after {
+  content: "+";
+  font-family: "Montserrat", sans-serif;
+  font-size: 20px;
+  color: var(--lp-blue);
+  flex-shrink: 0;
+}
+
+.lp-faq-item[open] summary::after {
+  content: "−";
+}
+
+.lp-faq-item p {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--lp-muted);
+}
