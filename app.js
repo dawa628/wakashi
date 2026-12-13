@@ -750,7 +750,9 @@
     const myBadge = countBadgesForUser(user.id);
     document.getElementById("avatar-alert-dot").classList.toggle("hidden", myBadge === 0);
 
-    document.getElementById("mobile-fab-label").textContent = isParent ? "お手伝いを募集" : "お手伝いを受ける";
+    const mobileFab = document.getElementById("mobile-fab-btn");
+    if (mobileFab) mobileFab.classList.toggle("hidden", !isParent);
+    document.getElementById("mobile-fab-label").textContent = "お手伝いを募集";
     document.getElementById("mobile-fab-icon").textContent = isParent ? "campaign" : "add";
     document.getElementById("rail-fab-icon").textContent = isParent ? "campaign" : "add";
 
@@ -837,9 +839,6 @@
       `;
     } else {
       qa.innerHTML = `
-        <button class="m3-btn-filled" data-open-apply="1">
-          <span class="ms">add</span><span>お手伝いを受ける</span>
-        </button>
         <button class="m3-btn-tonal" data-open-cashout="1">
           <span class="ms">payments</span><span>現金で受け取る</span>
         </button>
