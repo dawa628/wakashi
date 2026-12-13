@@ -64,12 +64,7 @@
       onboardingCompleted: false,
       family: {
         name: "ワダ家",
-        inviteCode: "WK-4829",
-        boilPoints: 1440,
-        boilTarget: 2000,
-        boilReward: "週末みんなで回転寿司",
-        interestRate: 5,
-        boilCelebrated: false
+        inviteCode: "WK-4829"
       },
       users: {
         ren: { id: "ren", name: "レン", initial: "レ", role: "child", roleLabel: "子ども", balance: 1450, savings: 500, totalEarned: 1450 },
@@ -124,7 +119,7 @@
       ],
       transactions: [
         { id: "tx1", userId: "ren", type: "in", icon: "menu_book", title: "英単語テスト満点", sub: "ママ承認・ボーナス+30円", amount: 180, createdAt: now - 1000 * 60 * 180 },
-        { id: "tx2", userId: "ren", type: "out", icon: "savings", title: "貯金箱へ預け入れ", sub: "月利5%", amount: 200, createdAt: now - 1000 * 60 * 320 },
+        { id: "tx2", userId: "ren", type: "out", icon: "savings", title: "貯金箱へ預け入れ", sub: "お財布から移動", amount: 200, createdAt: now - 1000 * 60 * 320 },
         { id: "tx3", userId: "mio", type: "in", icon: "cleaning_services", title: "洗濯物たたみ", sub: "ママ承認", amount: 120, createdAt: now - 1000 * 60 * 400 },
         { id: "tx4", userId: "ren", type: "in", icon: "cleaning_services", title: "お風呂わかし＋掃除", sub: "ママ承認", amount: 120, createdAt: now - 1000 * 60 * 900 }
       ]
@@ -283,19 +278,6 @@
   }
 
   /* ==================== Domain Helpers ==================== */
-  function addBoilPoints(pts) {
-    if (pts <= 0) return;
-    state.family.boilPoints += pts;
-    if (state.family.boilPoints >= state.family.boilTarget && !state.family.boilCelebrated) {
-      state.family.boilCelebrated = true;
-      setTimeout(() => {
-        document.getElementById("celebrate-reward-name").textContent = state.family.boilReward;
-        document.getElementById("modal-boil").classList.remove("hidden");
-        playCoinSound();
-      }, 250);
-    }
-  }
-
   function addTransaction(userId, type, icon, title, sub, amount) {
     state.transactions.unshift({
       id: uid("tx"),
@@ -332,9 +314,6 @@
 
   function openSettingsSheet() {
     document.getElementById("set-family-name").value = state.family.name;
-    document.getElementById("set-boil-target").value = String(state.family.boilTarget);
-    document.getElementById("set-boil-reward").value = state.family.boilReward;
-    document.getElementById("set-interest-rate").value = String(state.family.interestRate);
     document.getElementById("modal-settings").classList.remove("hidden");
   }
 
@@ -518,7 +497,7 @@
     document.getElementById("card-rank-badge").textContent = isParent ? "管理者" : rank.name;
     document.getElementById("card-balance").textContent = fmt(user.balance);
     document.getElementById("card-savings-pill").textContent = isParent
-      ? `家族累計 ${fmt(state.family.boilPoints)}円`
+      ? `家族メンバー ${Object.keys(state.users).length}人`
       : `貯金箱 ${fmt(user.savings)}円`;
     document.getElementById("rank-next-remaining").textContent = isParent
       ? `未対応 ${countBadgesForUser("mama")}件`
@@ -570,16 +549,6 @@
     } else {
       alertArea.innerHTML = "";
     }
-
-    // 沸騰メーター
-    const pct = Math.min(100, Math.round((state.family.boilPoints / state.family.boilTarget) * 100));
-    document.getElementById("boil-temp-badge").textContent = `${pct}℃`;
-    document.getElementById("boil-liquid").style.width = `${Math.max(4, pct)}%`;
-    document.getElementById("boil-current-pts").textContent = fmt(state.family.boilPoints);
-    document.getElementById("boil-target-pts").textContent = fmt(state.family.boilTarget);
-    const remain = Math.max(0, state.family.boilTarget - state.family.boilPoints);
-    document.getElementById("boil-remain-text").textContent = remain === 0 ? "沸騰達成" : `あと ${fmt(remain)}円`;
-    document.getElementById("boil-reward-text").textContent = `100℃ご褒美：${state.family.boilReward}`;
 
     // クエストリスト
     document.getElementById("btn-goto-add-quest").classList.toggle("hidden", !isParent);
@@ -899,7 +868,6 @@
         bonus > 0 ? `ママ承認・ボーナス+${bonus}円` : "ママ承認",
         total
       );
-      addBoilPoints(total);
       playCoinSound();
       showSnackbar(`${child.name}に +${fmt(total)}円 付与しました`);
     }
@@ -966,7 +934,6 @@
         req.status = "approved";
         req.finalAmount = agreed;
         addTransaction(child.id, "in", getCatIcon(req.cat), req.title, "交渉成立", agreed);
-        addBoilPoints(agreed);
         saveState();
         playCoinSound();
         renderAll();
@@ -1009,11 +976,7 @@
   function renderBankTab() {
     const user = currentUser();
     const isParent = user.role === "parent";
-    const rate = state.family.interestRate;
-    const nextInt = user.savings > 0 ? Math.max(1, Math.ceil((user.savings * rate) / 100)) : 0;
 
-    document.getElementById("bank-rate-label").textContent = `${rate}%`;
-    document.getElementById("bank-next-interest").textContent = `+${fmt(nextInt)}円`;
     document.getElementById("vault-balance").textContent = `${fmt(user.savings)}円`;
     document.getElementById("vault-wallet-balance").textContent = `${fmt(user.balance)}円`;
 
@@ -1455,7 +1418,6 @@
       child.balance += amount;
       child.totalEarned += amount;
       addTransaction(child.id, "in", "card_giftcard", "サプライズボーナス", memo, amount);
-      addBoilPoints(amount);
       document.getElementById("bonus-form").reset();
       document.getElementById("bonus-amount").value = "100";
       document.getElementById("sheet-apply").classList.add("hidden");
@@ -1494,7 +1456,7 @@
       if (u.balance < amt) return showSnackbar("お財布の残高が不足しています");
       u.balance -= amt;
       u.savings += amt;
-      addTransaction(u.id, "out", "savings", "貯金箱へ預け入れ", `月利${state.family.interestRate}%`, amt);
+      addTransaction(u.id, "out", "savings", "貯金箱へ預け入れ", "お財布から移動", amt);
       saveState();
       playCoinSound();
       renderAll();
@@ -1511,19 +1473,6 @@
       saveState();
       renderAll();
       showSnackbar(`${fmt(amt)}円をお財布に戻しました`);
-    });
-
-    document.getElementById("btn-sim-interest").addEventListener("click", () => {
-      const u = currentUser();
-      if (u.savings <= 0) return showSnackbar("まずは貯金箱に預けてみてください");
-      const interest = Math.max(1, Math.ceil((u.savings * state.family.interestRate) / 100));
-      u.savings += interest;
-      u.totalEarned += interest;
-      addTransaction(u.id, "in", "trending_up", "貯金箱の利息", `月利${state.family.interestRate}%`, interest);
-      saveState();
-      playCoinSound();
-      renderAll();
-      showSnackbar(`1ヶ月経過：利息 +${fmt(interest)}円 がつきました`);
     });
 
     document.querySelectorAll("#cashout-methods .m3-chip").forEach((chip) => {
@@ -1578,21 +1527,9 @@
       });
     });
 
-    document.getElementById("btn-reset-boil").addEventListener("click", () => {
-      state.family.boilPoints = 0;
-      state.family.boilCelebrated = false;
-      document.getElementById("modal-boil").classList.add("hidden");
-      saveState();
-      renderAll();
-      showSnackbar("次の沸騰チャレンジを開始しました");
-    });
-
     document.getElementById("settings-form").addEventListener("submit", (e) => {
       e.preventDefault();
       state.family.name = document.getElementById("set-family-name").value.trim() || "ワダ家";
-      state.family.boilTarget = Math.max(300, Number(document.getElementById("set-boil-target").value) || 2000);
-      state.family.boilReward = document.getElementById("set-boil-reward").value.trim() || "家族でお祝い";
-      state.family.interestRate = Math.max(1, Math.min(30, Number(document.getElementById("set-interest-rate").value) || 5));
       document.getElementById("modal-settings").classList.add("hidden");
       saveState();
       renderAll();
@@ -1604,7 +1541,7 @@
       saveState();
       document.getElementById("modal-settings").classList.add("hidden");
       switchTab("tab-home");
-      showSnackbar("デモデータを初期化しました");
+      showSnackbar("データを初期状態に戻しました");
     });
 
     document.querySelectorAll("[data-close]").forEach((b) => {
@@ -1613,7 +1550,7 @@
 
     document.querySelectorAll(".sheet-backdrop, .modal-backdrop").forEach((backdrop) => {
       backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop && backdrop.id !== "modal-boil") backdrop.classList.add("hidden");
+        if (e.target === backdrop) backdrop.classList.add("hidden");
       });
     });
   }

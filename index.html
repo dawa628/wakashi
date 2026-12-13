@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#F7F8FA" />
   <title>わかし｜お手伝い申請・家族の家システム（ホームシステム）無料Webアプリ</title>
-  <meta name="description" content="「わかし」は子どもからお手伝い・勉強を自分でお手伝い申請＆金額交渉できる、無料の家族向け家システム（ホームシステム）・デジタルマネーWebアプリ。貯金箱の金利体験、PayPay・現金換金リクエスト、家族の沸騰メーター搭載。" />
+  <meta name="description" content="「わかし」は子どもからお手伝い・勉強を自分でお手伝い申請＆金額交渉できる、無料の家族向け家システム（ホームシステム）・デジタルマネーWebアプリ。シンプルな貯金箱、PayPay・現金換金リクエスト、家族間送金に対応。" />
   <meta name="keywords" content="わかし,お手伝い,お手伝い申請,家システム,ホームシステム,家族アプリ,お小遣いアプリ,デジタルマネー,勉強,無料" />
   <meta name="robots" content="index, follow" />
   <!-- OGP（X・LINE等でURL共有したときのカード表示） -->
@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <!-- =================================================================
@@ -119,16 +119,16 @@
           <div class="lp-slide" data-slide="1">
             <div class="lp-art art-scene-2">
               <div class="art-concept-emblem">
-                <span class="ms">local_fire_department</span>
-                <p>FAMILY BOIL METER</p>
+                <span class="ms">handshake</span>
+                <p>FAMILY NEGOTIATION</p>
               </div>
             </div>
             <div class="lp-slide-overlay-left">
-              <div class="lp-mini-thumb"><span class="ms">local_fire_department</span></div>
+              <div class="lp-mini-thumb"><span class="ms">handshake</span></div>
               <div class="lp-caption-stack">
-                <span class="lp-blue-band">みんなの頑張りが温度になる。</span>
-                <span class="lp-blue-band">100℃沸騰で、家族のご褒美イベント。</span>
-                <span class="lp-slide-place">02 / BOIL METER</span>
+                <span class="lp-blue-band">承認も、ボーナスも、ちょっとした交渉も。</span>
+                <span class="lp-blue-band">親子のやり取りが楽しくなるお手伝い申請。</span>
+                <span class="lp-slide-place">02 / NEGOTIATION</span>
               </div>
             </div>
           </div>
@@ -144,7 +144,7 @@
             <div class="lp-slide-overlay-left">
               <div class="lp-mini-thumb"><span class="ms">savings</span></div>
               <div class="lp-caption-stack">
-                <span class="lp-blue-band">貯めると増える、お金の仕組みを体感。</span>
+                <span class="lp-blue-band">お財布と貯金箱でわかりやすく管理。</span>
                 <span class="lp-blue-band">PayPayや現金への換金申請もかんたん。</span>
                 <span class="lp-slide-place">03 / FAMILY BANK</span>
               </div>
@@ -221,27 +221,27 @@
               <h3>02. 円建てデジタル財布＆貯金箱</h3>
               <p>
                 貯めた残高は「PayPay・現金・ギフト券」で親に換金リクエスト。
-                貯金箱に預けると月利で利息が増え、自然と金融教育にもつながります。
+                使う分と貯める分を貯金箱でわかりやすく分けて管理できます。
               </p>
             </div>
             <div class="lp-feature-side-visual v2">
-              <span>月利 5%</span>
+              <span>円管理</span>
               <small>換金・送金もかんたん</small>
             </div>
           </article>
 
           <article class="lp-feature-card">
             <div class="lp-feature-body">
-              <div class="lp-feature-icon"><span class="ms">local_fire_department</span></div>
-              <h3>03. 沸騰メーター＆出世魚ランク</h3>
+              <div class="lp-feature-icon"><span class="ms">receipt_long</span></div>
+              <h3>03. デジタル通帳＆出世魚ランク</h3>
               <p>
-                家族みんなの合計が100℃に達すると家族ご褒美イベントが発動。
+                お手伝いや勉強の履歴が通帳のように自動で記録されます。
                 累計獲得額に応じて「ワカシ → イナダ → ワラサ → 伝説のブリ」へ進化します。
               </p>
             </div>
             <div class="lp-feature-side-visual v3">
-              <span>100℃</span>
-              <small>家族全員で達成</small>
+              <span>出世ランク</span>
+              <small>毎日の頑張りが見える</small>
             </div>
           </article>
         </div>
@@ -530,24 +530,6 @@
             </div>
 
             <div class="col-side">
-              <!-- スリムな沸騰メーター -->
-              <div class="m3-surface-card">
-                <div class="boil-header">
-                  <div>
-                    <div class="card-label">家族の沸騰メーター</div>
-                    <div class="card-sub" id="boil-reward-text">100℃ご褒美：週末みんなで回転寿司</div>
-                  </div>
-                  <div class="boil-degree" id="boil-temp-badge">72℃</div>
-                </div>
-                <div class="m3-progress-track">
-                  <div class="m3-progress-bar" id="boil-liquid" style="width: 72%"></div>
-                </div>
-                <div class="boil-foot">
-                  <span><strong id="boil-current-pts">1,440</strong> / <span id="boil-target-pts">2,000</span>円</span>
-                  <span id="boil-remain-text">あと 560円</span>
-                </div>
-              </div>
-
               <!-- 最近の履歴（3件だけ） -->
               <div class="m3-section">
                 <div class="section-header">
@@ -574,7 +556,7 @@
                 <div class="boil-header">
                   <div>
                     <div class="card-label">わかし貯金箱</div>
-                    <div class="card-sub">月利 <strong id="bank-rate-label">5%</strong>（来月 <span id="bank-next-interest">+25円</span>）</div>
+                    <div class="card-sub">使う分と貯める分を分けて管理できます</div>
                   </div>
                   <span class="ms card-icon-muted">savings</span>
                 </div>
@@ -595,11 +577,6 @@
                   <button type="button" class="m3-btn-filled" id="btn-vault-deposit">預ける</button>
                   <button type="button" class="m3-btn-outlined" id="btn-vault-withdraw">戻す</button>
                 </div>
-
-                <button type="button" class="m3-btn-tonal full-width" id="btn-sim-interest" style="margin-top: 12px;">
-                  <span class="ms">fast_forward</span>
-                  <span>1ヶ月進めて利息を受け取る</span>
-                </button>
               </div>
 
               <!-- 家族間送金 -->
@@ -975,40 +952,14 @@
         </div>
         <form id="settings-form" class="m3-form">
           <div class="field-group">
-            <label for="set-family-name">家族の名前</label>
+            <label for="set-family-name">家の名前</label>
             <input type="text" id="set-family-name" class="m3-field" maxlength="20" required />
-          </div>
-          <div class="field-group">
-            <label for="set-boil-target">沸騰100℃の目標金額（円）</label>
-            <input type="number" id="set-boil-target" class="m3-field" min="300" step="100" required />
-          </div>
-          <div class="field-group">
-            <label for="set-boil-reward">100℃達成のご褒美</label>
-            <input type="text" id="set-boil-reward" class="m3-field" maxlength="40" required />
-          </div>
-          <div class="field-group">
-            <label for="set-interest-rate">貯金箱の月利（%）</label>
-            <input type="number" id="set-interest-rate" class="m3-field" min="1" max="30" step="1" required />
           </div>
           <button type="submit" class="m3-btn-filled full-width">保存</button>
         </form>
         <hr class="m3-divider" />
-        <button class="m3-btn-danger full-width" id="btn-reset-demo">デモデータを初期化</button>
+        <button class="m3-btn-danger full-width" id="btn-reset-demo">データを初期状態に戻す</button>
       </div>
-    </div>
-  </div>
-
-  <!-- ===================== M3 Dialog：沸騰100℃お祝い ===================== -->
-  <div class="modal-backdrop hidden" id="modal-boil">
-    <div class="m3-dialog center-dialog">
-      <div class="dialog-hero-icon"><span class="ms">local_fire_department</span></div>
-      <h2 class="dialog-title">100℃ 沸騰達成</h2>
-      <p class="card-sub" style="margin: 8px 0 16px;">家族みんなの合計が目標に達しました</p>
-      <div class="reward-banner">
-        <span class="reward-kicker">REWARD</span>
-        <strong id="celebrate-reward-name">週末みんなで回転寿司</strong>
-      </div>
-      <button class="m3-btn-filled full-width" id="btn-reset-boil">次の目標へ</button>
     </div>
   </div>
 
@@ -1029,7 +980,7 @@
   <!-- Firebase Auth Compat SDK（本番Googleログイン用） -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="./firebase-config.js?v=6"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./firebase-config.js?v=7"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
