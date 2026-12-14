@@ -1369,13 +1369,42 @@ textarea {
   margin: 32px 0;
 }
 
+.lp-free-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--lp-blue);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 14px rgba(4, 116, 218, 0.22);
+}
+
 .lp-hero-copy h1 {
   margin: 0;
-  font-size: clamp(28px, 3.2vw, 44px);
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
+  font-size: clamp(24px, 2.55vw, 37px);
+  font-weight: 700;
+  line-height: 1.48;
+  letter-spacing: 0.03em;
   color: var(--lp-ink);
+}
+
+.lp-hero-lead {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--lp-ink);
+  opacity: 0.86;
+}
+
+.lp-free-note {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lp-blue);
 }
 
 .lp-en-sub {
@@ -3844,4 +3873,70 @@ textarea {
 
 .plan-budget-meter {
   margin-top: 2px;
+}
+
+.tx-proof-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.tx-proof-pill:hover {
+  opacity: 0.88;
+}
+
+.tx-proof-pill .ms {
+  font-size: 14px;
+}
+
+.modal-photo-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.modal-proof-card {
+  background: var(--md-surface-container);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-proof-card img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.modal-proof-head {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--md-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.modal-proof-note {
+  font-size: 12px;
+  color: var(--md-on-surface-variant);
+  line-height: 1.45;
+}
+
+.deposit-badge-pill {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
 }
