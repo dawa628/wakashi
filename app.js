@@ -1754,6 +1754,14 @@
         const totalCost = cards.reduce((sum, c) => sum + (Number(c.cost) || 0), 0);
         const budget = Number(p.budget) || 0;
         const remaining = budget - totalCost;
+        const myUid = state.auth.uid || state.currentUserId;
+        const planKbHidden =
+          (p.kbShareMode === "private" && p.kbOwnerUid && p.kbOwnerUid !== myUid) ||
+          (p.kbShareMode === "custom" &&
+            p.kbOwnerUid &&
+            p.kbOwnerUid !== myUid &&
+            Array.isArray(p.kbExcludedUids) &&
+            p.kbExcludedUids.includes(myUid));
 
         return `
           <div class="plan-card">
@@ -1785,9 +1793,13 @@
               <div class="plan-subcards-head">
                 <span>スケジュールカード（${cards.length}件）</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
-                    <span class="ms" style="font-size:16px;">calculate</span><span>家計簿で開く</span>
-                  </button>
+                  ${
+                    planKbHidden
+                      ? `<span class="kb-share-pill">🔒 家計簿は非公開</span>`
+                      : `<button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
+                          <span class="ms" style="font-size:16px;">calculate</span><span>家計簿で開く</span>
+                        </button>`
+                  }
                   <button type="button" class="m3-btn-tonal m3-btn-sm" data-add-plan-card="${p.id}">
                     <span class="ms" style="font-size:17px;">add</span><span>カードを追加</span>
                   </button>
@@ -1944,16 +1956,40 @@
     });
     const content = lines.join("\n");
 
-    // 計画表から作る家計簿ノートはデフォルトで家族全員にクラウド共有
+    // 計画表から作る家計簿ノート（すでに「自分だけ」設定なら絶対に再共有しない）
+    const myUid = state.auth.uid || currentUser().id;
+    const isPlanKbPrivate = plan.kbShareMode === "private";
+    const isPlanKbBlockedForMe =
+      (plan.kbShareMode === "private" && plan.kbOwnerUid && plan.kbOwnerUid !== myUid) ||
+      (plan.kbShareMode === "custom" &&
+        plan.kbOwnerUid &&
+        plan.kbOwnerUid !== myUid &&
+        Array.isArray(plan.kbExcludedUids) &&
+        plan.kbExcludedUids.includes(myUid));
+
+    if (isPlanKbBlockedForMe) {
+      if (openTab) showSnackbar("この計画の家計簿は非公開に設定されています");
+      return;
+    }
+
     if (!Array.isArray(state.sharedKakeiboNotes)) state.sharedKakeiboNotes = [];
     let sharedTarget = state.sharedKakeiboNotes.find((n) => n.id === noteId);
     let localTarget = kakeiboNotes.find((n) => n.id === noteId);
 
-    if (localTarget && !sharedTarget) {
-      // ユーザーが明示的に「自分だけ」にしていた場合はローカルのみ更新
-      localTarget.title = noteTitle;
-      localTarget.content = content;
-      localTarget.updatedAt = Date.now();
+    if (isPlanKbPrivate || (localTarget && !sharedTarget)) {
+      // 「自分だけ」設定：ローカルのみ作成・更新（クラウドへ共有しない）
+      if (localTarget) {
+        localTarget.title = noteTitle;
+        localTarget.content = content;
+        localTarget.updatedAt = Date.now();
+      } else {
+        kakeiboNotes.push({
+          id: noteId,
+          title: noteTitle,
+          content,
+          updatedAt: Date.now()
+        });
+      }
       saveKakeiboNotes();
     } else if (sharedTarget) {
       sharedTarget.title = noteTitle;
@@ -1966,9 +2002,9 @@
         kind: "kb_note",
         title: noteTitle,
         content,
-        ownerUid: state.auth.uid || currentUser().id,
-        shareMode: "family",
-        excludedUids: [],
+        ownerUid: myUid,
+        shareMode: plan.kbShareMode || "family",
+        excludedUids: Array.isArray(plan.kbExcludedUids) ? plan.kbExcludedUids : [],
         updatedAt: Date.now()
       };
       state.sharedKakeiboNotes.push(sharedTarget);
@@ -1979,7 +2015,11 @@
       selectedKakeiboNoteId = noteId;
       renderKakeiboTab();
       switchTab("tab-kakeibo");
-      showSnackbar(`「${plan.title}」を家族共有の家計簿ノートに連携しました！`);
+      showSnackbar(
+        isPlanKbPrivate
+          ? `「${plan.title}」を自分だけの家計簿ノートで開きました`
+          : `「${plan.title}」を家族共有の家計簿ノートに連携しました！`
+      );
     } else {
       renderKakeiboTab();
     }
@@ -3831,6 +3871,16 @@
       if (!Array.isArray(state.sharedKakeiboNotes)) state.sharedKakeiboNotes = [];
 
       if (editingShareMode === "private") {
+        // 計画ノートの場合は計画側にも「自分だけ（非公開）」を記録して再共有を防ぐ
+        if (String(active.id).startsWith("kb_plan_")) {
+          const pid = String(active.id).slice("kb_plan_".length);
+          const linkedPlan = state.plans.find((p) => p.id === pid);
+          if (linkedPlan) {
+            linkedPlan.kbShareMode = "private";
+            linkedPlan.kbOwnerUid = active.ownerUid || myUid;
+            linkedPlan.kbExcludedUids = [];
+          }
+        }
         // クラウド共有から外してローカルへ戻す
         state.sharedKakeiboNotes = state.sharedKakeiboNotes.filter((n) => n.id !== active.id);
         const localCopy = {
@@ -3845,6 +3895,7 @@
         saveKakeiboNotes();
         await persistHouseToCloud();
         document.getElementById("modal-kb-share").classList.add("hidden");
+        renderPlanTab();
         renderKakeiboTab();
         showSnackbar("このノートを「自分だけ（非公開）」にしました");
       } else {
@@ -3853,6 +3904,15 @@
           document.querySelectorAll("#kb-share-members-list [data-share-uid]").forEach((chk) => {
             if (!chk.checked) excludedUids.push(chk.dataset.shareUid);
           });
+        }
+        if (String(active.id).startsWith("kb_plan_")) {
+          const pid = String(active.id).slice("kb_plan_".length);
+          const linkedPlan = state.plans.find((p) => p.id === pid);
+          if (linkedPlan) {
+            linkedPlan.kbShareMode = editingShareMode;
+            linkedPlan.kbOwnerUid = active.ownerUid || myUid;
+            linkedPlan.kbExcludedUids = excludedUids;
+          }
         }
         const sharedObj = {
           id: active.id,
@@ -3872,6 +3932,7 @@
         saveKakeiboNotes();
         await persistHouseToCloud();
         document.getElementById("modal-kb-share").classList.add("hidden");
+        renderPlanTab();
         renderKakeiboTab();
         showSnackbar(
           editingShareMode === "family"
