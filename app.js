@@ -2331,9 +2331,6 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
           kakeiboNotes = parsed;
-          if (!kakeiboNotes.some((n) => n.id === selectedKakeiboNoteId)) {
-            selectedKakeiboNoteId = kakeiboNotes[0].id;
-          }
           return;
         }
       }
@@ -2342,7 +2339,7 @@
     }
     const first = { id: uid("kb"), title: defaultKakeiboTitle(), content: "", updatedAt: Date.now() };
     kakeiboNotes = [first];
-    selectedKakeiboNoteId = first.id;
+    if (!selectedKakeiboNoteId) selectedKakeiboNoteId = first.id;
     saveKakeiboNotes();
   }
 
