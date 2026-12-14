@@ -1793,13 +1793,9 @@
               <div class="plan-subcards-head">
                 <span>スケジュールカード（${cards.length}件）</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  ${
-                    planKbHidden
-                      ? `<span class="kb-share-pill">🔒 家計簿は非公開</span>`
-                      : `<button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
-                          <span class="ms" style="font-size:16px;">calculate</span><span>家計簿で開く</span>
-                        </button>`
-                  }
+                  <button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
+                    <span class="ms" style="font-size:16px;">${planKbHidden ? "lock" : "calculate"}</span><span>家計簿で開く</span>
+                  </button>
                   <button type="button" class="m3-btn-tonal m3-btn-sm" data-add-plan-card="${p.id}">
                     <span class="ms" style="font-size:17px;">add</span><span>カードを追加</span>
                   </button>
@@ -1968,7 +1964,13 @@
         plan.kbExcludedUids.includes(myUid));
 
     if (isPlanKbBlockedForMe) {
-      if (openTab) showSnackbar("この計画の家計簿は非公開に設定されています");
+      if (openTab) {
+        const msgEl = document.getElementById("no-access-message");
+        if (msgEl) {
+          msgEl.textContent = `計画「${plan.title}」の家計簿は非公開（または閲覧制限）に設定されているため、アクセス権がありません。`;
+        }
+        document.getElementById("modal-no-access").classList.remove("hidden");
+      }
       return;
     }
 
@@ -2970,6 +2972,15 @@
 
   function renderHistoryTab() {
     const user = currentUser();
+    const appBal = Number(user.balance) || 0;
+    const realCash = Number(user.realCash) || 0;
+    const appEl = document.getElementById("hist-app-balance");
+    const realEl = document.getElementById("hist-real-cash");
+    const totEl = document.getElementById("hist-total-money");
+    if (appEl) appEl.textContent = `¥${fmt(appBal)}`;
+    if (realEl) realEl.textContent = `¥${fmt(realCash)}`;
+    if (totEl) totEl.textContent = `¥${fmt(appBal + realCash)}`;
+
     const ranked = Object.values(state.users).sort((a, b) => b.totalEarned - a.totalEarned);
     const canRemoveOthers = user.role === "parent" || state.family.ownerUid === user.id;
 
@@ -3700,6 +3711,7 @@
           return;
         }
         child.balance -= co.amount;
+        child.realCash = (Number(child.realCash) || 0) + co.amount;
         co.status = "completed";
         co.takenPhoto = pendingCashProofPhoto;
         co.takenNote = note || "現金を受け取りました";
@@ -4090,6 +4102,110 @@
       document.getElementById("sheet-receipt").classList.add("hidden");
       renderAll();
       showSnackbar(`レシート（¥${fmt(savedAmount)}）を家計簿に追加しました${deductedMsg}！`);
+    });
+
+    // 通帳：お金を追加・記録（わかし残高／リアルのお金）
+    let addMoneyWallet = "app";
+    let addMoneyDir = "in";
+
+    function openAddMoneySheet(defaultWallet = "app") {
+      addMoneyWallet = defaultWallet;
+      addMoneyDir = "in";
+      document.getElementById("add-money-sheet-title").textContent =
+        defaultWallet === "real" ? "リアルのお金を追加・記録" : "通帳にお金を追加・記録";
+      document.querySelectorAll("#add-money-wallet-chips .m3-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.moneyWallet === addMoneyWallet);
+      });
+      document.querySelectorAll("#add-money-dir-chips .m3-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.moneyDir === addMoneyDir);
+      });
+      document.getElementById("add-money-amount").value = "";
+      document.getElementById("add-money-memo").value = "";
+      document.getElementById("sheet-add-money").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-add-app-money").addEventListener("click", () => openAddMoneySheet("app"));
+    document.getElementById("btn-add-real-money").addEventListener("click", () => openAddMoneySheet("real"));
+
+    document.querySelectorAll("#add-money-wallet-chips .m3-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        addMoneyWallet = chip.dataset.moneyWallet;
+        document.querySelectorAll("#add-money-wallet-chips .m3-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.moneyWallet === addMoneyWallet);
+        });
+      });
+    });
+
+    document.querySelectorAll("#add-money-dir-chips .m3-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        addMoneyDir = chip.dataset.moneyDir;
+        document.querySelectorAll("#add-money-dir-chips .m3-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.moneyDir === addMoneyDir);
+        });
+      });
+    });
+
+    document.querySelectorAll("#add-money-presets [data-money-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById("add-money-amount");
+        const cur = Number(inp.value) || 0;
+        inp.value = String(cur + Number(btn.dataset.moneyPreset));
+      });
+    });
+
+    document.getElementById("add-money-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const me = currentUser();
+      const amount = Math.round(Number(document.getElementById("add-money-amount").value) || 0);
+      const memo = document.getElementById("add-money-memo").value.trim();
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showSnackbar("1円以上の金額を入力してください");
+        return;
+      }
+
+      if (addMoneyWallet === "real") {
+        const curReal = Number(me.realCash) || 0;
+        if (addMoneyDir === "out" && curReal < amount) {
+          showSnackbar("リアルのお金が不足しています");
+          return;
+        }
+        me.realCash = addMoneyDir === "in" ? curReal + amount : curReal - amount;
+        addTransaction(
+          me.id,
+          addMoneyDir,
+          "account_balance_wallet",
+          memo || (addMoneyDir === "in" ? "リアルのお金を追加" : "リアルのお金を使用"),
+          "👛 リアルのお金（現金）",
+          amount
+        );
+      } else {
+        const curBal = Number(me.balance) || 0;
+        if (addMoneyDir === "out" && curBal < amount) {
+          showSnackbar("わかし残高が不足しています");
+          return;
+        }
+        me.balance = addMoneyDir === "in" ? curBal + amount : curBal - amount;
+        if (addMoneyDir === "in") {
+          me.totalEarned = (Number(me.totalEarned) || 0) + amount;
+        }
+        addTransaction(
+          me.id,
+          addMoneyDir,
+          "savings",
+          memo || (addMoneyDir === "in" ? "通帳にお金を追加" : "通帳から出金"),
+          "💰 わかし残高（通帳）",
+          amount
+        );
+      }
+
+      document.getElementById("sheet-add-money").classList.add("hidden");
+      await persistHouseToCloud();
+      playCoinSound();
+      renderAll();
+      const walletLabel = addMoneyWallet === "real" ? "リアルのお金" : "通帳（わかし残高）";
+      showSnackbar(
+        `${walletLabel}に ${addMoneyDir === "in" ? "+" : "-"}${fmt(amount)}円 を記録しました！`
+      );
     });
 
     document.querySelectorAll("#history-filters .m3-chip").forEach((b) => {

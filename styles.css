@@ -3648,3 +3648,40 @@ textarea {
   accent-color: var(--md-primary);
   cursor: pointer;
 }
+
+/* ==================== 通帳：お財布サマリー（通帳＋リアルのお金） ==================== */
+.history-wallet-card {
+  margin-bottom: 18px;
+}
+
+.history-wallet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.history-total-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.history-total-pill strong {
+  font-size: 16px;
+  margin-left: 4px;
+}
+
+.history-wallet-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.history-wallet-actions > button {
+  flex: 1 1 160px;
+}
