@@ -3521,3 +3521,130 @@ textarea {
   display: flex;
   gap: 10px;
 }
+
+/* ==================== お手伝い詳細＆進行中・家計簿共有設定 ==================== */
+.quest-detail-line {
+  font-size: 12.5px;
+  color: var(--md-on-surface-variant);
+  margin-top: 2px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.quest-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.quest-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.kb-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kb-share-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--md-surface-2);
+  color: var(--md-on-surface-variant);
+}
+
+.kb-share-pill.shared {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.kb-share-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kb-share-mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--md-outline-variant);
+  background: var(--md-surface-card);
+  color: var(--md-on-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.kb-share-mode-btn.active {
+  border-color: var(--md-primary);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.kb-share-mode-btn .ms {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.kb-share-mode-btn strong {
+  display: block;
+  font-size: 14px;
+}
+
+.kb-share-mode-btn small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.kb-share-members-wrap {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--md-surface-2);
+}
+
+.kb-share-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kb-share-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.kb-share-member-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--md-primary);
+  cursor: pointer;
+}

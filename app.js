@@ -89,6 +89,7 @@
       users: {},
       quests: [],
       plans: [],
+      sharedKakeiboNotes: [],
       requests: [],
       cashouts: [],
       transactions: []
@@ -384,7 +385,10 @@
         members: state.users,
         quests: [
           ...state.quests,
-          ...(Array.isArray(state.plans) ? state.plans.map((p) => ({ ...p, kind: "plan" })) : [])
+          ...(Array.isArray(state.plans) ? state.plans.map((p) => ({ ...p, kind: "plan" })) : []),
+          ...(Array.isArray(state.sharedKakeiboNotes)
+            ? state.sharedKakeiboNotes.map((n) => ({ ...n, kind: "kb_note" }))
+            : [])
         ],
         requests: state.requests,
         cashouts: state.cashouts,
@@ -531,8 +535,9 @@
           }
 
           const rawQuests = Array.isArray(data.quests) ? data.quests : [];
-          const choreQuests = rawQuests.filter((q) => q && q.kind !== "plan");
+          const choreQuests = rawQuests.filter((q) => q && q.kind !== "plan" && q.kind !== "kb_note");
           const familyPlans = rawQuests.filter((q) => q && q.kind === "plan");
+          const sharedKbNotes = rawQuests.filter((q) => q && q.kind === "kb_note");
 
           if (prevHouseSnapshot) {
             notifyHouseDiff(prevHouseSnapshot, { ...data, quests: choreQuests }, state.auth.uid);
@@ -553,6 +558,7 @@
           state.users = members;
           state.quests = choreQuests;
           state.plans = familyPlans;
+          state.sharedKakeiboNotes = sharedKbNotes;
           state.requests = Array.isArray(data.requests) ? data.requests : [];
           state.cashouts = Array.isArray(data.cashouts) ? data.cashouts : [];
           state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
@@ -955,7 +961,7 @@
 
     const mobileFab = document.getElementById("mobile-fab-btn");
     if (mobileFab) mobileFab.classList.toggle("hidden", !isParent);
-    document.getElementById("mobile-fab-label").textContent = "お手伝いを募集";
+    document.getElementById("mobile-fab-label").textContent = "お手伝いを申請する";
     document.getElementById("mobile-fab-icon").textContent = isParent ? "campaign" : "add";
     document.getElementById("rail-fab-icon").textContent = isParent ? "campaign" : "add";
 
@@ -1043,7 +1049,7 @@
     if (isParent) {
       qa.innerHTML = `
         <button class="m3-btn-filled" data-open-apply="1">
-          <span class="ms">add</span><span>お手伝いを募集</span>
+          <span class="ms">add</span><span>お手伝いを申請する</span>
         </button>
       `;
     } else {
@@ -1080,7 +1086,7 @@
     document.getElementById("btn-goto-add-quest").classList.toggle("hidden", !isParent);
     const questEl = document.getElementById("home-quest-list");
     if (state.quests.length === 0) {
-      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在募集中のお手伝いはありません</div></div>`;
+      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在申請中のお手伝いはありません</div></div>`;
     } else {
       questEl.innerHTML = state.quests
         .map(
@@ -1090,25 +1096,67 @@
                 (r.status === "pending" || r.status === "negotiating") &&
                 (r.questId === q.id || (r.title === q.title && r.amount === q.reward))
             );
+            const acceptedUser = q.acceptedBy ? state.users[q.acceptedBy] : null;
+            const acceptedByMe = q.acceptedBy && q.acceptedBy === user.id;
+            const acceptedByOther = q.acceptedBy && q.acceptedBy !== user.id;
             return `
           <div class="list-row">
             <div class="list-leading"><span class="ms">${getCatIcon(q.cat)}</span></div>
             <div class="list-body">
               <div class="list-title">${escapeHtml(q.title)}</div>
+              ${q.detail ? `<div class="quest-detail-line">${escapeHtml(q.detail)}</div>` : ""}
               <div class="list-sub">+${fmt(q.reward)}円</div>
+              ${
+                q.acceptedBy
+                  ? `<span class="quest-progress-pill">${acceptedByMe ? "🏃 あなたが進行中" : `🏃 ${escapeHtml(acceptedUser ? acceptedUser.name : "家族")}が進行中`}</span>`
+                  : ""
+              }
             </div>
-            ${
-              isParent
-                ? `<button type="button" class="m3-btn-del-text" data-del-quest="${q.id}"><span class="ms">delete</span>削除</button>`
-                : alreadyApplied
-                ? `<button class="m3-btn-outlined m3-btn-sm" disabled>申請中</button>`
-                : `<button class="m3-btn-tonal m3-btn-sm" data-take-quest="${q.id}">お手伝いを受ける</button>`
-            }
+            <div class="quest-row-actions">
+              ${
+                isParent
+                  ? `<button type="button" class="m3-btn-del-text" data-del-quest="${q.id}"><span class="ms">delete</span>削除</button>`
+                  : alreadyApplied
+                  ? `<button class="m3-btn-outlined m3-btn-sm" disabled>確認待ち</button>`
+                  : acceptedByMe
+                  ? `
+                    <button type="button" class="m3-btn-filled m3-btn-sm" data-take-quest="${q.id}">完了を報告</button>
+                    <button type="button" class="m3-text-btn" data-cancel-quest="${q.id}">やめる</button>
+                  `
+                  : acceptedByOther
+                  ? `<button class="m3-btn-outlined m3-btn-sm" disabled>担当中</button>`
+                  : `<button type="button" class="m3-btn-tonal m3-btn-sm" data-accept-quest="${q.id}">お手伝いを受ける</button>`
+              }
+            </div>
           </div>
         `;
           }
         )
         .join("");
+
+      questEl.querySelectorAll("[data-accept-quest]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const q = state.quests.find((item) => item.id === btn.dataset.acceptQuest);
+          if (!q) return;
+          q.acceptedBy = user.id;
+          q.acceptedAt = Date.now();
+          await persistHouseToCloud();
+          renderHome();
+          showSnackbar(`「${q.title}」を受けました！終わったら「完了を報告」を押してね`);
+        });
+      });
+
+      questEl.querySelectorAll("[data-cancel-quest]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const q = state.quests.find((item) => item.id === btn.dataset.cancelQuest);
+          if (!q) return;
+          delete q.acceptedBy;
+          delete q.acceptedAt;
+          await persistHouseToCloud();
+          renderHome();
+          showSnackbar(`「${q.title}」の担当を取り消しました`);
+        });
+      });
 
       questEl.querySelectorAll("[data-take-quest]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1119,7 +1167,7 @@
           pendingQuestId = q.id;
           document.getElementById("apply-title").value = q.title;
           setApplyAmount(q.reward);
-          document.getElementById("apply-note").value = "お手伝い完了";
+          document.getElementById("apply-note").value = q.detail ? `${q.detail}\n完了しました！` : "お手伝い完了";
         });
       });
 
@@ -1876,7 +1924,7 @@
     document.getElementById("sheet-plan-card").classList.remove("hidden");
   }
 
-  function syncPlanToKakeibo(plan, openTab = false) {
+  async function syncPlanToKakeibo(plan, openTab = false) {
     if (!plan) return;
     loadKakeiboNotes();
     const noteId = `kb_plan_${plan.id}`;
@@ -1896,27 +1944,42 @@
     });
     const content = lines.join("\n");
 
-    let target = kakeiboNotes.find((n) => n.id === noteId);
-    if (target) {
-      target.title = noteTitle;
-      target.content = content;
-      target.updatedAt = Date.now();
+    // 計画表から作る家計簿ノートはデフォルトで家族全員にクラウド共有
+    if (!Array.isArray(state.sharedKakeiboNotes)) state.sharedKakeiboNotes = [];
+    let sharedTarget = state.sharedKakeiboNotes.find((n) => n.id === noteId);
+    let localTarget = kakeiboNotes.find((n) => n.id === noteId);
+
+    if (localTarget && !sharedTarget) {
+      // ユーザーが明示的に「自分だけ」にしていた場合はローカルのみ更新
+      localTarget.title = noteTitle;
+      localTarget.content = content;
+      localTarget.updatedAt = Date.now();
+      saveKakeiboNotes();
+    } else if (sharedTarget) {
+      sharedTarget.title = noteTitle;
+      sharedTarget.content = content;
+      sharedTarget.updatedAt = Date.now();
+      await persistHouseToCloud();
     } else {
-      target = {
+      sharedTarget = {
         id: noteId,
+        kind: "kb_note",
         title: noteTitle,
         content,
+        ownerUid: state.auth.uid || currentUser().id,
+        shareMode: "family",
+        excludedUids: [],
         updatedAt: Date.now()
       };
-      kakeiboNotes.push(target);
+      state.sharedKakeiboNotes.push(sharedTarget);
+      await persistHouseToCloud();
     }
-    saveKakeiboNotes();
 
     if (openTab) {
-      selectedKakeiboNoteId = target.id;
+      selectedKakeiboNoteId = noteId;
       renderKakeiboTab();
       switchTab("tab-kakeibo");
-      showSnackbar(`「${plan.title}」を家計簿ノートに連携しました！`);
+      showSnackbar(`「${plan.title}」を家族共有の家計簿ノートに連携しました！`);
     } else {
       renderKakeiboTab();
     }
@@ -2291,18 +2354,111 @@
     }
   }
 
+  let sharedKbSaveTimer = null;
+  let editingShareMode = "private";
+
+  function scheduleSharedKakeiboSave() {
+    clearTimeout(sharedKbSaveTimer);
+    sharedKbSaveTimer = setTimeout(() => {
+      persistHouseToCloud();
+    }, 600);
+  }
+
+  function isSharedNoteVisibleToMe(note) {
+    const myUid = state.auth.uid || state.currentUserId;
+    if (!note) return false;
+    if (note.ownerUid === myUid) return true;
+    if (note.shareMode === "family") return true;
+    if (note.shareMode === "custom") {
+      const excluded = Array.isArray(note.excludedUids) ? note.excludedUids : [];
+      return !excluded.includes(myUid);
+    }
+    return false;
+  }
+
+  function getVisibleKakeiboNotes() {
+    loadKakeiboNotes();
+    const shared = (Array.isArray(state.sharedKakeiboNotes) ? state.sharedKakeiboNotes : []).filter(
+      isSharedNoteVisibleToMe
+    );
+    const sharedIds = new Set(shared.map((n) => n.id));
+    const localOnly = kakeiboNotes.filter((n) => !sharedIds.has(n.id));
+    return [...localOnly, ...shared];
+  }
+
+  function getNoteShareBadge(note) {
+    if (!note || !note.shareMode || note.shareMode === "private") {
+      return { text: "🔒 自分だけ", shared: false, short: "" };
+    }
+    if (note.shareMode === "family") {
+      return { text: "👨‍👩‍👧‍👦 家族に共有中", shared: true, short: "👥" };
+    }
+    return { text: "🎯 限定共有中", shared: true, short: "🎯" };
+  }
+
   function getActiveKakeiboNote() {
-    if (kakeiboNotes.length === 0) loadKakeiboNotes();
-    return kakeiboNotes.find((n) => n.id === selectedKakeiboNoteId) || kakeiboNotes[0];
+    const all = getVisibleKakeiboNotes();
+    if (all.length === 0) {
+      loadKakeiboNotes();
+      return kakeiboNotes[0];
+    }
+    const found = all.find((n) => n.id === selectedKakeiboNoteId);
+    if (found) return found;
+    selectedKakeiboNoteId = all[0].id;
+    return all[0];
+  }
+
+  function isNoteCloudShared(note) {
+    return Boolean(note && Array.isArray(state.sharedKakeiboNotes) && state.sharedKakeiboNotes.some((s) => s.id === note.id));
+  }
+
+  function openKbShareModal() {
+    const active = getActiveKakeiboNote();
+    if (!active) return;
+    const isShared = isNoteCloudShared(active);
+    editingShareMode = isShared ? (active.shareMode || "family") : "private";
+    const excluded = new Set(Array.isArray(active.excludedUids) ? active.excludedUids : []);
+    const myUid = state.auth.uid || state.currentUserId;
+
+    document.getElementById("kb-share-note-name").textContent = `ノート「${active.title}」の共有範囲を選んでください`;
+    document.querySelectorAll("#kb-share-mode-chips .kb-share-mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.shareMode === editingShareMode);
+    });
+
+    const others = Object.values(state.users).filter((u) => u.id !== myUid);
+    const listEl = document.getElementById("kb-share-members-list");
+    if (others.length === 0) {
+      listEl.innerHTML = `<div class="list-sub">まだ他の家族メンバーが参加していません</div>`;
+    } else {
+      listEl.innerHTML = others
+        .map(
+          (u) => `
+          <label class="kb-share-member-row">
+            <span>${escapeHtml(u.name)}（${escapeHtml(u.role === "parent" ? "親" : (u.roleLabel || "メンバー"))}）</span>
+            <input type="checkbox" data-share-uid="${u.id}" ${!excluded.has(u.id) ? "checked" : ""} />
+          </label>
+        `
+        )
+        .join("");
+    }
+    document.getElementById("kb-share-members-wrap").classList.toggle("hidden", editingShareMode !== "custom");
+    document.getElementById("modal-kb-share").classList.remove("hidden");
   }
 
   function renderKakeiboTab() {
-    loadKakeiboNotes();
+    const visibleNotes = getVisibleKakeiboNotes();
     const activeNote = getActiveKakeiboNote();
-    const summary = KakeiboEngine.evaluateDocument(activeNote.content);
+    const summary = KakeiboEngine.evaluateDocument(activeNote.content || "");
 
     document.getElementById("kb-active-title").textContent = activeNote.title;
-    document.getElementById("kb-btn-delete-note").classList.toggle("hidden", kakeiboNotes.length <= 1);
+    document.getElementById("kb-btn-delete-note").classList.toggle("hidden", visibleNotes.length <= 1);
+
+    const badge = getNoteShareBadge(activeNote);
+    const pillEl = document.getElementById("kb-share-pill");
+    if (pillEl) {
+      pillEl.textContent = badge.text;
+      pillEl.classList.toggle("shared", badge.shared);
+    }
 
     const netEl = document.getElementById("kb-net-balance");
     netEl.textContent = `${summary.netBalance >= 0 ? "+" : "-"}¥${fmt(Math.abs(summary.netBalance))}`;
@@ -2319,20 +2475,21 @@
     if (syncToggle) syncToggle.checked = isKakeiboBalanceSyncEnabled();
 
     const editor = document.getElementById("kb-editor");
-    if (editor.value !== activeNote.content) {
-      editor.value = activeNote.content;
+    if (editor.value !== (activeNote.content || "")) {
+      editor.value = activeNote.content || "";
     }
 
     // ノート切替チップ
     const chipsEl = document.getElementById("kb-note-chips");
-    chipsEl.innerHTML = kakeiboNotes
-      .map(
-        (n) => `
+    chipsEl.innerHTML = visibleNotes
+      .map((n) => {
+        const b = getNoteShareBadge(n);
+        return `
         <button type="button" class="m3-chip ${n.id === activeNote.id ? "active" : ""}" data-kb-note="${n.id}">
-          <span class="ms chip-check">check</span>${escapeHtml(n.title)}
+          <span class="ms chip-check">check</span>${b.short ? `${b.short} ` : ""}${escapeHtml(n.title)}
         </button>
-      `
-      )
+      `;
+      })
       .join("");
     chipsEl.querySelectorAll("[data-kb-note]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3167,6 +3324,7 @@
           members: { [state.auth.uid]: member },
           quests: [],
       plans: [],
+      sharedKakeiboNotes: [],
           requests: [],
           cashouts: [],
           transactions: [],
@@ -3405,16 +3563,17 @@
       e.preventDefault();
       const cat = document.getElementById("quest-cat").value;
       const title = document.getElementById("quest-title").value.trim();
+      const detail = (document.getElementById("quest-detail").value || "").trim();
       const reward = Math.max(10, Math.round(Number(document.getElementById("quest-reward").value)));
       if (!title) return;
-      state.quests.unshift({ id: uid("q"), cat, title, reward });
+      state.quests.unshift({ id: uid("q"), cat, title, detail, reward });
       document.getElementById("quest-form").reset();
       document.getElementById("quest-reward").value = "100";
       document.getElementById("sheet-apply").classList.add("hidden");
       await persistHouseToCloud();
       switchTab("tab-home");
-      sendBrowserNotification("わかし：お手伝いを募集しました", `「${title}（+${fmt(reward)}円）」を家族へ募集しました`);
-      showSnackbar("お手伝いを募集しました");
+      sendBrowserNotification("わかし：お手伝いを申請しました", `「${title}（+${fmt(reward)}円）」を家族へ申請しました`);
+      showSnackbar("お手伝いを申請しました");
     });
 
     document.getElementById("bonus-form").addEventListener("submit", async (e) => {
@@ -3570,8 +3729,12 @@
 
       document.getElementById("sheet-plan").classList.add("hidden");
       await persistHouseToCloud();
+      const targetPlan = existing || state.plans[state.plans.length - 1];
+      if (targetPlan) {
+        await syncPlanToKakeibo(targetPlan, false);
+      }
       renderPlanTab();
-      showSnackbar(existing ? `計画「${title}」を更新しました` : `計画「${title}」を作成しました！カードを追加できます`);
+      showSnackbar(existing ? `計画「${title}」を更新しました` : `計画「${title}」を作成し、家族共有の家計簿ノートも用意しました！`);
     });
 
     // 家の計画表（計画内のスケジュールカード追加・編集保存）
@@ -3612,18 +3775,22 @@
       await persistHouseToCloud();
       const syncKb = document.getElementById("pc-sync-kb");
       if (syncKb && syncKb.checked) {
-        syncPlanToKakeibo(plan, false);
+        await syncPlanToKakeibo(plan, false);
       }
       renderPlanTab();
       showSnackbar(existing ? "カードを更新して家計簿にも反映しました" : "計画にカードを追加して家計簿にも反映しました！");
     });
 
-    // 家計簿イベント（リアルタイム計算・電卓キー・ノート追加/削除）
+    // 家計簿イベント（リアルタイム計算・電卓キー・ノート追加/削除・家族共有）
     document.getElementById("kb-editor").addEventListener("input", (e) => {
       const active = getActiveKakeiboNote();
       active.content = e.target.value;
       active.updatedAt = Date.now();
-      saveKakeiboNotes();
+      if (isNoteCloudShared(active)) {
+        scheduleSharedKakeiboSave();
+      } else {
+        saveKakeiboNotes();
+      }
       renderKakeiboTab();
     });
 
@@ -3638,11 +3805,83 @@
         const active = getActiveKakeiboNote();
         active.content = nextVal;
         active.updatedAt = Date.now();
-        saveKakeiboNotes();
+        if (isNoteCloudShared(active)) {
+          scheduleSharedKakeiboSave();
+        } else {
+          saveKakeiboNotes();
+        }
         renderKakeiboTab();
         editor.focus();
         editor.setSelectionRange(start + token.length, start + token.length);
       });
+    });
+
+    // 家計簿：共有設定モーダル
+    document.getElementById("kb-btn-share-note").addEventListener("click", openKbShareModal);
+    document.querySelectorAll("#kb-share-mode-chips .kb-share-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingShareMode = btn.dataset.shareMode;
+        document.querySelectorAll("#kb-share-mode-chips .kb-share-mode-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.shareMode === editingShareMode);
+        });
+        document.getElementById("kb-share-members-wrap").classList.toggle("hidden", editingShareMode !== "custom");
+      });
+    });
+    document.getElementById("btn-save-kb-share").addEventListener("click", async () => {
+      const active = getActiveKakeiboNote();
+      if (!active) return;
+      const myUid = state.auth.uid || state.currentUserId;
+      if (!Array.isArray(state.sharedKakeiboNotes)) state.sharedKakeiboNotes = [];
+
+      if (editingShareMode === "private") {
+        // クラウド共有から外してローカルへ戻す
+        state.sharedKakeiboNotes = state.sharedKakeiboNotes.filter((n) => n.id !== active.id);
+        const localCopy = {
+          id: active.id,
+          title: active.title,
+          content: active.content || "",
+          updatedAt: Date.now()
+        };
+        const idx = kakeiboNotes.findIndex((n) => n.id === active.id);
+        if (idx >= 0) kakeiboNotes[idx] = localCopy;
+        else kakeiboNotes.push(localCopy);
+        saveKakeiboNotes();
+        await persistHouseToCloud();
+        document.getElementById("modal-kb-share").classList.add("hidden");
+        renderKakeiboTab();
+        showSnackbar("このノートを「自分だけ（非公開）」にしました");
+      } else {
+        const excludedUids = [];
+        if (editingShareMode === "custom") {
+          document.querySelectorAll("#kb-share-members-list [data-share-uid]").forEach((chk) => {
+            if (!chk.checked) excludedUids.push(chk.dataset.shareUid);
+          });
+        }
+        const sharedObj = {
+          id: active.id,
+          kind: "kb_note",
+          title: active.title,
+          content: active.content || "",
+          ownerUid: active.ownerUid || myUid,
+          shareMode: editingShareMode,
+          excludedUids,
+          updatedAt: Date.now()
+        };
+        const sIdx = state.sharedKakeiboNotes.findIndex((n) => n.id === active.id);
+        if (sIdx >= 0) state.sharedKakeiboNotes[sIdx] = sharedObj;
+        else state.sharedKakeiboNotes.push(sharedObj);
+        // ローカル側の重複を外す
+        kakeiboNotes = kakeiboNotes.filter((n) => n.id !== active.id);
+        saveKakeiboNotes();
+        await persistHouseToCloud();
+        document.getElementById("modal-kb-share").classList.add("hidden");
+        renderKakeiboTab();
+        showSnackbar(
+          editingShareMode === "family"
+            ? "このノートを家族みんなに共有しました！"
+            : "共有するメンバーを設定しました！"
+        );
+      }
     });
 
     document.getElementById("kb-btn-new-note").addEventListener("click", () => {
@@ -3693,12 +3932,19 @@
     });
 
     document.getElementById("kb-btn-delete-note").addEventListener("click", () => {
-      if (kakeiboNotes.length <= 1) return;
+      const visible = getVisibleKakeiboNotes();
+      if (visible.length <= 1) return;
       const active = getActiveKakeiboNote();
-      askConfirmDelete("ノートを削除しますか？", `家計簿ノート「${active.title}」を削除します。この操作は取り消せません。`, () => {
-        kakeiboNotes = kakeiboNotes.filter((n) => n.id !== active.id);
-        selectedKakeiboNoteId = kakeiboNotes[0].id;
-        saveKakeiboNotes();
+      askConfirmDelete("ノートを削除しますか？", `家計簿ノート「${active.title}」を削除します。この操作は取り消せません。`, async () => {
+        if (isNoteCloudShared(active)) {
+          state.sharedKakeiboNotes = state.sharedKakeiboNotes.filter((n) => n.id !== active.id);
+          await persistHouseToCloud();
+        } else {
+          kakeiboNotes = kakeiboNotes.filter((n) => n.id !== active.id);
+          saveKakeiboNotes();
+        }
+        const remaining = getVisibleKakeiboNotes();
+        selectedKakeiboNoteId = remaining[0] ? remaining[0].id : "";
         renderKakeiboTab();
         showSnackbar(`ノート「${active.title}」を削除しました`);
       });
