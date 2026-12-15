@@ -1714,11 +1714,70 @@
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
 
+  function buildPlanCardGoogleCalendarUrl(plan, card) {
+    const baseTitle = card && card.title ? card.title : "予定";
+    const planTitle = plan && plan.title ? plan.title : "";
+    const title = planTitle ? `${baseTitle}（${planTitle}）` : baseTitle;
+    const startRaw = (plan && plan.startDate) || new Date().toISOString().slice(0, 10);
+
+    const toCompact = (dStr) => String(dStr).replace(/-/g, "");
+    const addOneDayCompact = (dStr) => {
+      const [y, m, d] = String(dStr).split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + 1);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return `${yy}${mm}${dd}`;
+    };
+
+    const startCompact = toCompact(startRaw);
+    const endCompact = addOneDayCompact(startRaw);
+
+    const detailLines = [];
+    if (planTitle) detailLines.push(`計画: ${planTitle}`);
+    if (card && card.time) detailLines.push(`時間: ${card.time}`);
+    if (card && card.place) detailLines.push(`場所: ${card.place}`);
+    if (card && Number(card.cost) > 0) detailLines.push(`費用: ¥${fmt(card.cost)}`);
+    if (card && card.memo) {
+      detailLines.push("");
+      detailLines.push(card.memo);
+    }
+    detailLines.push("");
+    detailLines.push("わかし（https://wakashi.jp/）の家の計画表から追加");
+
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: title,
+      dates: `${startCompact}/${endCompact}`,
+      details: detailLines.join("\n")
+    });
+    if (card && card.place) params.set("location", card.place);
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  let selectedPlanId = "";
+
   function renderPlanTab() {
+    const listView = document.getElementById("plan-list-view");
+    const detailView = document.getElementById("plan-detail-view");
     const listEl = document.getElementById("plan-list");
-    if (!listEl) return;
+    if (!listEl || !listView || !detailView) return;
+
     const plans = Array.isArray(state.plans) ? [...state.plans] : [];
     plans.sort((a, b) => (a.startDate || "9999-99-99").localeCompare(b.startDate || "9999-99-99"));
+
+    const activePlan = selectedPlanId ? plans.find((p) => p.id === selectedPlanId) : null;
+    if (selectedPlanId && !activePlan) selectedPlanId = "";
+
+    if (activePlan) {
+      listView.classList.add("hidden");
+      detailView.classList.remove("hidden");
+      renderPlanDetailView(detailView, activePlan);
+      return;
+    }
+
+    detailView.classList.add("hidden");
+    listView.classList.remove("hidden");
 
     if (plans.length === 0) {
       listEl.innerHTML = `<div class="empty-box">まだ計画がありません。「計画を作る」から日程・予算・タイトルを入れて作ってみましょう！</div>`;
@@ -1739,17 +1798,9 @@
         const totalCost = cards.reduce((sum, c) => sum + (Number(c.cost) || 0), 0);
         const budget = Number(p.budget) || 0;
         const remaining = budget - totalCost;
-        const myUid = state.auth.uid || state.currentUserId;
-        const planKbHidden =
-          (p.kbShareMode === "private" && p.kbOwnerUid && p.kbOwnerUid !== myUid) ||
-          (p.kbShareMode === "custom" &&
-            p.kbOwnerUid &&
-            p.kbOwnerUid !== myUid &&
-            Array.isArray(p.kbExcludedUids) &&
-            p.kbExcludedUids.includes(myUid));
 
         return `
-          <div class="plan-card">
+          <div class="plan-card plan-card-clickable" data-open-plan="${p.id}">
             <div class="plan-card-top">
               <div style="min-width:0;">
                 <div class="plan-badges">
@@ -1785,59 +1836,157 @@
                 : ""
             }
 
-            <div class="plan-subcards-wrap">
-              <div class="plan-subcards-head">
-                <span>スケジュールカード（${cards.length}件）</span>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="m3-btn-outlined m3-btn-sm" data-plan-gcal="${p.id}">
-                    <span class="ms" style="font-size:16px;">event</span><span>Googleカレンダーに追加</span>
-                  </button>
-                  <button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
-                    <span class="ms" style="font-size:16px;">${planKbHidden ? "lock" : "calculate"}</span><span>家計簿で開く</span>
-                  </button>
-                  <button type="button" class="m3-btn-tonal m3-btn-sm" data-add-plan-card="${p.id}">
-                    <span class="ms" style="font-size:17px;">add</span><span>カードを追加</span>
-                  </button>
-                </div>
-              </div>
-              ${
-                cards.length === 0
-                  ? `<div class="list-sub" style="padding: 8px 4px;">まだカードがありません。「＋ カードを追加」から予定や行き先をどんどん追加できます！</div>`
-                  : cards
-                      .map(
-                        (c, idx) => `
-                      <div class="plan-subcard">
-                        <div class="plan-subcard-top">
-                          <div class="plan-subcard-row">
-                            <span class="plan-step-num">${idx + 1}</span>
-                            <div style="min-width:0; flex:1;">
-                              <div class="plan-subcard-meta" style="margin-bottom:4px;">
-                                ${c.time ? `<span class="plan-subcard-time">${escapeHtml(c.time)}</span>` : ""}
-                                ${c.place ? `<span>📍 ${escapeHtml(c.place)}</span>` : ""}
-                                ${Number(c.cost) > 0 ? `<span class="plan-subcard-cost">¥${fmt(c.cost)}</span>` : ""}
-                              </div>
-                              <div class="plan-subcard-title">${escapeHtml(c.title)}</div>
-                            </div>
-                          </div>
-                          <div class="plan-subcard-actions">
-                            ${idx > 0 ? `<button type="button" class="m3-icon-btn" data-move-pc="${p.id}:${idx}:-1" title="上へ"><span class="ms">arrow_upward</span></button>` : ""}
-                            ${idx < cards.length - 1 ? `<button type="button" class="m3-icon-btn" data-move-pc="${p.id}:${idx}:1" title="下へ"><span class="ms">arrow_downward</span></button>` : ""}
-                            <button type="button" class="m3-icon-btn" data-edit-pc="${p.id}:${c.id}" title="編集"><span class="ms">edit</span></button>
-                            <button type="button" class="m3-icon-btn member-del-btn" data-del-pc="${p.id}:${c.id}" title="削除"><span class="ms">delete</span></button>
-                          </div>
-                        </div>
-                        ${c.memo ? `<div class="plan-subcard-memo">${escapeHtml(c.memo)}</div>` : ""}
-                      </div>
-                    `
-                      )
-                      .join("")
-              }
+            <div class="plan-card-footer-hint">
+              <span>スケジュールカード（${cards.length}件）</span>
+              <span class="plan-open-link">開く <span class="ms" style="font-size:16px;">chevron_right</span></span>
             </div>
           </div>
         `;
       })
       .join("");
 
+    listEl.querySelectorAll("[data-open-plan]").forEach((cardEl) => {
+      cardEl.addEventListener("click", (e) => {
+        if (e.target.closest("[data-edit-plan], [data-del-plan]")) return;
+        selectedPlanId = cardEl.dataset.openPlan;
+        renderPlanTab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    bindPlanActions(listEl);
+  }
+
+  function renderPlanDetailView(container, p) {
+    const cat = PLAN_CAT_META[p.cat] || PLAN_CAT_META.travel;
+    const cd = getPlanCountdown(p.startDate, p.endDate);
+    const startMd = formatMdDate(p.startDate);
+    const endMd = formatMdDate(p.endDate);
+    const dateText =
+      startMd && endMd && p.endDate !== p.startDate
+        ? `${startMd}〜${endMd}`
+        : startMd || "日程未定";
+    const cards = Array.isArray(p.cards) ? p.cards : [];
+    const totalCost = cards.reduce((sum, c) => sum + (Number(c.cost) || 0), 0);
+    const budget = Number(p.budget) || 0;
+    const remaining = budget - totalCost;
+    const myUid = state.auth.uid || state.currentUserId;
+    const planKbHidden =
+      (p.kbShareMode === "private" && p.kbOwnerUid && p.kbOwnerUid !== myUid) ||
+      (p.kbShareMode === "custom" &&
+        p.kbOwnerUid &&
+        p.kbOwnerUid !== myUid &&
+        Array.isArray(p.kbExcludedUids) &&
+        p.kbExcludedUids.includes(myUid));
+
+    container.innerHTML = `
+      <div class="plan-detail-topbar">
+        <button type="button" class="m3-btn-tonal m3-btn-sm" id="btn-back-to-plans">
+          <span class="ms" style="font-size:18px;">arrow_back</span><span>計画一覧に戻る</span>
+        </button>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-card-top">
+          <div style="min-width:0;">
+            <div class="plan-badges">
+              <span class="plan-cat-pill">${cat.emoji} ${cat.label}</span>
+              <span class="plan-countdown ${cd.past ? "past" : ""}">${cd.text}</span>
+            </div>
+            <div class="plan-title">${escapeHtml(p.title)}</div>
+          </div>
+          <div class="plan-actions">
+            <button type="button" class="m3-icon-btn" data-edit-plan="${p.id}" title="計画を編集"><span class="ms">edit</span></button>
+            <button type="button" class="m3-icon-btn member-del-btn" data-del-plan="${p.id}" title="計画を削除"><span class="ms">delete</span></button>
+          </div>
+        </div>
+
+        <div class="plan-summary-bar">
+          <span>📅 ${escapeHtml(dateText)}</span>
+          <span>💰 予算 ${fmt(budget)}円</span>
+          ${
+            totalCost > 0
+              ? `<span class="plan-budget-rem ${budget > 0 && remaining < 0 ? "over" : ""}">予定合計 ${fmt(totalCost)}円${budget > 0 ? `（残り ${fmt(remaining)}円）` : ""}</span>`
+              : ""
+          }
+        </div>
+        ${
+          budget > 0
+            ? `
+          <div class="plan-budget-meter">
+            <div class="m3-progress-track">
+              <div class="m3-progress-bar" style="width:${Math.min(100, Math.round((totalCost / budget) * 100))}%; background:${remaining < 0 ? "var(--md-danger)" : "var(--md-primary)"};"></div>
+            </div>
+          </div>
+        `
+            : ""
+        }
+
+        <div class="plan-subcards-wrap">
+          <div class="plan-subcards-head">
+            <span>スケジュールカード（${cards.length}件）</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="m3-btn-outlined m3-btn-sm" data-plan-gcal="${p.id}">
+                <span class="ms" style="font-size:16px;">event</span><span>Googleカレンダーに追加</span>
+              </button>
+              <button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
+                <span class="ms" style="font-size:16px;">${planKbHidden ? "lock" : "calculate"}</span><span>家計簿で開く</span>
+              </button>
+              <button type="button" class="m3-btn-filled m3-btn-sm" data-add-plan-card="${p.id}">
+                <span class="ms" style="font-size:17px;">add</span><span>カードを追加</span>
+              </button>
+            </div>
+          </div>
+          ${
+            cards.length === 0
+              ? `<div class="list-sub" style="padding: 12px 4px;">まだカードがありません。「＋ カードを追加」から予定や行き先をどんどん追加できます！</div>`
+              : cards
+                  .map(
+                    (c, idx) => `
+                  <div class="plan-subcard">
+                    <div class="plan-subcard-top">
+                      <div class="plan-subcard-row">
+                        <span class="plan-step-num">${idx + 1}</span>
+                        <div style="min-width:0; flex:1;">
+                          <div class="plan-subcard-meta" style="margin-bottom:4px;">
+                            ${c.time ? `<span class="plan-subcard-time">${escapeHtml(c.time)}</span>` : ""}
+                            ${c.place ? `<span>📍 ${escapeHtml(c.place)}</span>` : ""}
+                            ${Number(c.cost) > 0 ? `<span class="plan-subcard-cost">¥${fmt(c.cost)}</span>` : ""}
+                          </div>
+                          <div class="plan-subcard-title">${escapeHtml(c.title)}</div>
+                        </div>
+                      </div>
+                      <div class="plan-subcard-actions">
+                        <button type="button" class="m3-btn-outlined m3-btn-sm" data-card-gcal="${p.id}:${c.id}" title="このカードをGoogleカレンダーに追加">
+                          <span class="ms" style="font-size:15px;">event</span><span>カレンダー</span>
+                        </button>
+                        ${idx > 0 ? `<button type="button" class="m3-icon-btn" data-move-pc="${p.id}:${idx}:-1" title="上へ"><span class="ms">arrow_upward</span></button>` : ""}
+                        ${idx < cards.length - 1 ? `<button type="button" class="m3-icon-btn" data-move-pc="${p.id}:${idx}:1" title="下へ"><span class="ms">arrow_downward</span></button>` : ""}
+                        <button type="button" class="m3-icon-btn" data-edit-pc="${p.id}:${c.id}" title="編集"><span class="ms">edit</span></button>
+                        <button type="button" class="m3-icon-btn member-del-btn" data-del-pc="${p.id}:${c.id}" title="削除"><span class="ms">delete</span></button>
+                      </div>
+                    </div>
+                    ${c.memo ? `<div class="plan-subcard-memo">${escapeHtml(c.memo)}</div>` : ""}
+                  </div>
+                `
+                  )
+                  .join("")
+          }
+        </div>
+      </div>
+    `;
+
+    const backBtn = container.querySelector("#btn-back-to-plans");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        selectedPlanId = "";
+        renderPlanTab();
+      });
+    }
+    bindPlanActions(container);
+  }
+
+  function bindPlanActions(listEl) {
     listEl.querySelectorAll("[data-edit-plan]").forEach((btn) => {
       btn.addEventListener("click", () => openPlanSheet(btn.dataset.editPlan));
     });
@@ -1848,6 +1997,7 @@
         const name = target ? `「${target.title}」` : "この計画";
         askConfirmDelete("計画を削除しますか？", `計画${name}と中のスケジュールカード・連動する計画家計簿ノートをすべて削除します。`, async () => {
           state.plans = state.plans.filter((p) => p.id !== pid);
+          if (selectedPlanId === pid) selectedPlanId = "";
           const kbId = `kb_plan_${pid}`;
           if (Array.isArray(state.sharedKakeiboNotes)) {
             state.sharedKakeiboNotes = state.sharedKakeiboNotes.filter((n) => n.id !== kbId);
@@ -1870,6 +2020,18 @@
         const url = buildPlanGoogleCalendarUrl(plan);
         window.open(url, "_blank", "noopener,noreferrer");
         showSnackbar(`「${plan.title}」のGoogleカレンダー追加画面を開きました`);
+      });
+    });
+    listEl.querySelectorAll("[data-card-gcal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [pid, cid] = btn.dataset.cardGcal.split(":");
+        const plan = state.plans.find((p) => p.id === pid);
+        if (!plan || !Array.isArray(plan.cards)) return;
+        const card = plan.cards.find((c) => c.id === cid);
+        if (!card) return;
+        const url = buildPlanCardGoogleCalendarUrl(plan, card);
+        window.open(url, "_blank", "noopener,noreferrer");
+        showSnackbar(`「${card.title}」のGoogleカレンダー追加画面を開きました`);
       });
     });
     listEl.querySelectorAll("[data-sync-plan-kb]").forEach((btn) => {

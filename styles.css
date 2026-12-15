@@ -4004,6 +4004,41 @@ textarea {
   white-space: pre-wrap;
 }
 
+.plan-card-clickable {
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.plan-card-clickable:hover {
+  border-color: var(--md-primary);
+}
+
+.plan-card-clickable:active {
+  transform: scale(0.99);
+}
+
+.plan-card-footer-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed var(--md-outline-variant);
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+.plan-open-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 700;
+  color: var(--md-primary);
+}
+
+.plan-detail-topbar {
+  margin-bottom: 12px;
+}
+
 .notice-actions {
   display: flex;
   align-items: center;
