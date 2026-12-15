@@ -1665,6 +1665,55 @@
     return `${parts[1]}月${parts[2]}日`;
   }
 
+  function buildPlanGoogleCalendarUrl(plan) {
+    const title = plan && plan.title ? plan.title : "家の計画";
+    const startRaw = (plan && plan.startDate) || new Date().toISOString().slice(0, 10);
+    const endRaw = (plan && plan.endDate) || startRaw;
+
+    const toCompact = (dStr) => String(dStr).replace(/-/g, "");
+    const addOneDayCompact = (dStr) => {
+      const [y, m, d] = String(dStr).split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + 1);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return `${yy}${mm}${dd}`;
+    };
+
+    const startCompact = toCompact(startRaw);
+    const endCompact = addOneDayCompact(endRaw >= startRaw ? endRaw : startRaw);
+
+    const detailLines = [];
+    const cat = PLAN_CAT_META[plan && plan.cat] || PLAN_CAT_META.travel;
+    detailLines.push(`種類: ${cat.emoji} ${cat.label}`);
+    if (Number(plan && plan.budget) > 0) {
+      detailLines.push(`予算: ${fmt(plan.budget)}円`);
+    }
+    const cards = Array.isArray(plan && plan.cards) ? plan.cards : [];
+    if (cards.length > 0) {
+      detailLines.push("");
+      detailLines.push("【スケジュール】");
+      cards.forEach((c, i) => {
+        const parts = [`${i + 1}. ${c.title || "予定"}`];
+        if (c.time) parts.push(`(${c.time})`);
+        if (c.place) parts.push(`@${c.place}`);
+        if (Number(c.cost) > 0) parts.push(`¥${fmt(c.cost)}`);
+        detailLines.push(parts.join(" "));
+        if (c.memo) detailLines.push(`   ${c.memo}`);
+      });
+    }
+    detailLines.push("");
+    detailLines.push("わかし（https://wakashi.jp/）の家の計画表から追加");
+
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: title,
+      dates: `${startCompact}/${endCompact}`,
+      details: detailLines.join("\n")
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
   function renderPlanTab() {
     const listEl = document.getElementById("plan-list");
     if (!listEl) return;
@@ -1740,6 +1789,9 @@
               <div class="plan-subcards-head">
                 <span>スケジュールカード（${cards.length}件）</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="m3-btn-outlined m3-btn-sm" data-plan-gcal="${p.id}">
+                    <span class="ms" style="font-size:16px;">event</span><span>Googleカレンダーに追加</span>
+                  </button>
                   <button type="button" class="m3-btn-outlined m3-btn-sm" data-sync-plan-kb="${p.id}">
                     <span class="ms" style="font-size:16px;">${planKbHidden ? "lock" : "calculate"}</span><span>家計簿で開く</span>
                   </button>
@@ -1810,6 +1862,15 @@
     });
     listEl.querySelectorAll("[data-add-plan-card]").forEach((btn) => {
       btn.addEventListener("click", () => openPlanCardSheet(btn.dataset.addPlanCard, ""));
+    });
+    listEl.querySelectorAll("[data-plan-gcal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const plan = state.plans.find((p) => p.id === btn.dataset.planGcal);
+        if (!plan) return;
+        const url = buildPlanGoogleCalendarUrl(plan);
+        window.open(url, "_blank", "noopener,noreferrer");
+        showSnackbar(`「${plan.title}」のGoogleカレンダー追加画面を開きました`);
+      });
     });
     listEl.querySelectorAll("[data-sync-plan-kb]").forEach((btn) => {
       btn.addEventListener("click", () => {
