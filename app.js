@@ -1390,7 +1390,7 @@
             <div class="section-header">
               <h2>募集中のお手伝い（${state.quests.length}件）</h2>
               <button type="button" class="m3-btn-tonal m3-btn-sm" data-chore-open-apply="1">
-                <span class="ms" style="font-size:17px;">add</span><span>お手伝いを報告する</span>
+                <span class="ms" style="font-size:17px;">add</span><span>お手伝いを志願する</span>
               </button>
             </div>
             <div class="m3-list-card" id="review-quest-list"></div>
