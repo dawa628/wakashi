@@ -7,10 +7,9 @@
 
   const TAB_TITLES = {
     "tab-home": "わかし",
-    "tab-review": "リスト",
+    "tab-review": "お手伝い",
     "tab-plan": "家の計画表",
-    "tab-kakeibo": "家計簿",
-    "tab-history": "通帳"
+    "tab-kakeibo": "家計簿"
   };
 
   const STUDENT_LABELS = {
@@ -88,6 +87,7 @@
       memberUids: [],
       users: {},
       quests: [],
+      notices: [],
       plans: [],
       sharedKakeiboNotes: [],
       requests: [],
@@ -99,7 +99,6 @@
   let state = createEmptyState();
   let activeTab = "tab-home";
   let activeApplyCat = "chore";
-  let activeHistoryFilter = "all";
   let selectedStudentType = "junior";
   let onbGroup = "student";
   let setGroup = "student";
@@ -113,44 +112,37 @@
     {
       selector: "#wallet-card",
       tab: "tab-home",
-      icon: "photo_camera",
-      title: "① 完全無料！お金をもらう・預けるを写真で管理",
-      desc: "お手伝いで貯まったお金は「おうち口座」に入ります！\n「親からお金をもらう」ときも「親にお金を預ける」ときも、親子で証拠写真📷を撮って安心管理できます。"
+      icon: "savings",
+      title: "① 自分のお金",
+      desc: "ホームの円表示は「自分のお金」です！\n「自分のお金を記録・変更」から増減や金額の直接設定ができ、お手伝いが承認されると自動で増えます。"
     },
     {
-      selector: "#home-hub-grid",
+      selector: "#home-notice-section",
       tab: "tab-home",
-      icon: "dashboard",
-      title: "② 5つの機能がひと目で連携",
-      desc: "リスト・次の計画・家計簿・財布の現金がホームにまとまっています。\nカードをタップするだけで各タブへすぐ移動できます！"
-    },
-    {
-      selector: "#home-quest-list",
-      tab: "tab-home",
-      icon: "checklist",
-      title: "③ お手伝い一覧",
-      desc: "親が出したお手伝いがここに並びます。\n子どもは「お手伝いを受ける」→ 終わったら「完了を報告」を押して提出します！"
+      icon: "campaign",
+      title: "② お知らせ",
+      desc: "家族みんなへの連絡やメモを「お知らせを追加」から投稿できます！\n大事なお知らせのピン留めや、リアルタイム通知にも対応しています。"
     },
     {
       selector: '[data-tab="tab-review"]',
       tab: "tab-home",
       icon: "task_alt",
-      title: "④ リスト（承認＆証拠写真の現金窓口）",
-      desc: "お手伝いの承認や、「置きました📷 → 受け取りました📷」の写真つき現金やり取り（もらう・預ける両方）はここで進めます！"
+      title: "③ お手伝いタブ",
+      desc: "募集中のお手伝いを受ける・完了報告する・新しく募集する・承認や金額交渉をするのはすべてこの「お手伝い」タブで進められます！"
     },
     {
       selector: '[data-tab="tab-plan"]',
       tab: "tab-home",
       icon: "calendar_month",
-      title: "⑤ 家の計画表 ⇔ 家計簿",
-      desc: "旅行やイベントの日程・予算・スケジュールカードを作成！\n「家計簿で開く」で予算管理と連動し、共有範囲も自由に選べます。"
+      title: "④ 家の計画表",
+      desc: "旅行やお出かけの日程・予算・スケジュールカードを作成！\n「家計簿で開く」で予算管理とも連動します。"
     },
     {
-      selector: '[data-tab="tab-history"]',
+      selector: '[data-tab="tab-kakeibo"]',
       tab: "tab-home",
-      icon: "receipt_long",
-      title: "⑥ W通帳（おうち口座＋財布の現金＋証拠写真）",
-      desc: "「おうち口座」と「財布の現金」を分けて管理でき、通帳の履歴からもいつでも証拠写真📷を見返せます！"
+      icon: "calculate",
+      title: "⑤ シンプル家計簿",
+      desc: "メモ帳のように1行ずつ書くだけで自動計算される家計簿です！\n自分だけのノートも、家族共有ノートも自由に切り替えられます。"
     }
   ];
   let tutorialIndex = 0;
@@ -385,6 +377,7 @@
         members: state.users,
         quests: [
           ...state.quests,
+          ...(Array.isArray(state.notices) ? state.notices.map((n) => ({ ...n, kind: "notice" })) : []),
           ...(Array.isArray(state.plans) ? state.plans.map((p) => ({ ...p, kind: "plan" })) : []),
           ...(Array.isArray(state.sharedKakeiboNotes)
             ? state.sharedKakeiboNotes.map((n) => ({ ...n, kind: "kb_note" }))
@@ -469,39 +462,19 @@
       });
     }
 
-    const prevCoMap = new Map((prev.cashouts || []).map((c) => [c.id, c]));
-    (next.cashouts || []).forEach((c) => {
-      const old = prevCoMap.get(c.id);
-      const sender = (next.members || {})[c.fromId];
-      const senderName = sender ? sender.name : "家族";
-      const isDeposit = c.kind === "deposit";
-      if (!old && c.fromId !== myUid && me.role === "parent" && c.status === "pending") {
-        const msg = isDeposit
-          ? `${senderName}から ${fmt(c.amount)}円 の「親にお金を預ける」申請（写真つき📷）が届きました`
-          : `${senderName}から ${fmt(c.amount)}円 の「親からお金をもらう」申請が届きました`;
-        sendBrowserNotification(isDeposit ? "わかし：お金の預け入れ申請" : "わかし：お金をもらう申請", msg);
-        showSnackbar(`🔔 ${msg}`);
-        playCoinSound();
-      } else if (old && old.status !== c.status) {
-        if (!isDeposit && c.status === "placed" && c.fromId === myUid) {
-          const msg = `親が ${fmt(c.amount)}円 を置きました！写真を確認して受け取ってね`;
-          sendBrowserNotification("わかし：現金を置きました", msg);
-          showSnackbar(`📷 ${msg}`);
-          playCoinSound();
-        } else if (isDeposit && c.status === "completed" && c.fromId === myUid) {
-          const msg = `親が ${fmt(c.amount)}円 を預かりました（写真あり）！おうち口座に入金されました`;
-          sendBrowserNotification("わかし：おうち口座への預け入れ完了", msg);
-          showSnackbar(`🏦 ${msg}`);
-          playCoinSound();
-        } else if (!isDeposit && c.status === "completed" && c.fromId !== myUid && me.role === "parent") {
-          const msg = `${senderName}が ${fmt(c.amount)}円 を受け取りました（証拠写真あり）`;
-          sendBrowserNotification("わかし：現金の受け取り完了", msg);
-          showSnackbar(`✅ ${msg}`);
-        }
+    // 新しい家族のお知らせ
+    const prevNoticeIds = new Set((prev.notices || []).map((n) => n.id));
+    (next.notices || []).forEach((n) => {
+      if (!prevNoticeIds.has(n.id) && n.authorId !== myUid) {
+        const author = (next.members || {})[n.authorId];
+        const authorName = author ? author.name : "家族";
+        const msg = `${authorName}：${n.title}`;
+        sendBrowserNotification("わかし：新しいお知らせ", msg);
+        showSnackbar(`📢 お知らせ：${msg}`);
       }
     });
 
-    // 家計簿と残高の自動連携：新しく承認されたお手伝い・ボーナス収入を家計簿へ自動追記（口座⇔財布の内部移動は二重計上しない）
+    // 家計簿と残高の自動連携：新しく承認されたお手伝い・ボーナス収入を家計簿へ自動追記
     if (isKakeiboBalanceSyncEnabled()) {
       const prevTxIds = new Set((prev.transactions || []).map((t) => t.id));
       const newIncomes = (next.transactions || []).filter(
@@ -526,6 +499,7 @@
             state.family = { name: "", inviteCode: "", ownerUid: "" };
             state.users = {};
             state.quests = [];
+            state.notices = [];
             state.requests = [];
             state.cashouts = [];
             state.transactions = [];
@@ -543,17 +517,24 @@
           }
 
           const rawQuests = Array.isArray(data.quests) ? data.quests : [];
-          const choreQuests = rawQuests.filter((q) => q && q.kind !== "plan" && q.kind !== "kb_note");
+          const choreQuests = rawQuests.filter(
+            (q) => q && q.kind !== "plan" && q.kind !== "kb_note" && q.kind !== "notice"
+          );
+          const houseNotices = rawQuests.filter((q) => q && q.kind === "notice");
           const familyPlans = rawQuests.filter((q) => q && q.kind === "plan");
           const sharedKbNotes = rawQuests.filter((q) => q && q.kind === "kb_note");
 
           if (prevHouseSnapshot) {
-            notifyHouseDiff(prevHouseSnapshot, { ...data, quests: choreQuests }, state.auth.uid);
+            notifyHouseDiff(
+              prevHouseSnapshot,
+              { ...data, quests: choreQuests, notices: houseNotices },
+              state.auth.uid
+            );
           }
           prevHouseSnapshot = {
             quests: choreQuests,
+            notices: houseNotices,
             requests: Array.isArray(data.requests) ? data.requests : [],
-            cashouts: Array.isArray(data.cashouts) ? data.cashouts : [],
             transactions: Array.isArray(data.transactions) ? data.transactions : []
           };
 
@@ -565,6 +546,7 @@
           state.memberUids = Array.isArray(data.memberUids) ? data.memberUids : Object.keys(members);
           state.users = members;
           state.quests = choreQuests;
+          state.notices = houseNotices;
           state.plans = familyPlans;
           state.sharedKakeiboNotes = sharedKbNotes;
           state.requests = Array.isArray(data.requests) ? data.requests : [];
@@ -725,12 +707,10 @@
   }
 
   /* ==================== Domain Helpers ==================== */
-  let cashoutMode = "withdraw";
-  let depositSource = "wallet";
-  let pendingDepositPhoto = null;
+  let addMoneyDir = "in";
 
-  function addTransaction(userId, type, icon, title, sub, amount, extra = null) {
-    const entry = {
+  function addTransaction(userId, type, icon, title, sub, amount) {
+    state.transactions.unshift({
       id: uid("tx"),
       userId,
       type,
@@ -739,38 +719,25 @@
       sub,
       amount,
       createdAt: Date.now()
-    };
-    if (extra && typeof extra === "object") {
-      if (extra.cashoutId) entry.cashoutId = extra.cashoutId;
-      if (extra.photo) entry.photo = extra.photo;
-      if (extra.isTransfer) entry.isTransfer = true;
-    }
-    state.transactions.unshift(entry);
+    });
   }
 
   function countBadgesForUser(userId) {
     const u = state.users[userId];
     if (!u) return 0;
     if (u.role === "parent") {
-      return (
-        state.requests.filter((r) => r.status === "pending").length +
-        state.cashouts.filter((c) => c.status === "pending").length
-      );
+      return state.requests.filter((r) => r.status === "pending").length;
     }
-    return (
-      state.requests.filter((r) => r.fromId === userId && r.status === "negotiating").length +
-      state.cashouts.filter((c) => c.fromId === userId && c.kind !== "deposit" && c.status === "placed").length
-    );
+    return state.requests.filter((r) => r.fromId === userId && r.status === "negotiating").length;
   }
 
   function canManageHouse(user = currentUser()) {
     return Boolean(user && (user.role === "parent" || state.family.ownerUid === user.id));
   }
 
-  function getReservedBalance(userId) {
-    const pendingCashoutSum = (state.cashouts || [])
-      .filter((c) => c.fromId === userId && c.kind !== "deposit" && (c.status === "pending" || c.status === "placed"))
-      .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+  function getAvailableBalance(userId) {
+    const u = state.users[userId] || currentUser();
+    const bal = Number(u ? u.balance : 0) || 0;
     const pendingReverseSum = (state.requests || [])
       .filter(
         (r) =>
@@ -779,31 +746,7 @@
           (r.status === "pending" || r.status === "negotiating")
       )
       .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-    return pendingCashoutSum + pendingReverseSum;
-  }
-
-  function getAvailableBalance(userId) {
-    const u = state.users[userId] || currentUser();
-    const bal = Number(u ? u.balance : 0) || 0;
-    return Math.max(0, bal - getReservedBalance(userId));
-  }
-
-  function getReservedRealCash(userId) {
-    return (state.cashouts || [])
-      .filter(
-        (c) =>
-          c.fromId === userId &&
-          c.kind === "deposit" &&
-          c.depositSource === "wallet" &&
-          c.status === "pending"
-      )
-      .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
-  }
-
-  function getAvailableRealCash(userId) {
-    const u = state.users[userId] || currentUser();
-    const real = Number(u ? u.realCash : 0) || 0;
-    return Math.max(0, real - getReservedRealCash(userId));
+    return Math.max(0, bal - pendingReverseSum);
   }
 
   function openApplySheet() {
@@ -812,139 +755,43 @@
     document.getElementById("sheet-apply").classList.remove("hidden");
   }
 
-  function syncCashoutSheetUi() {
-    const u = currentUser();
-    const bal = Number(u.balance) || 0;
-    const reserved = getReservedBalance(u.id);
-    const avail = getAvailableBalance(u.id);
-    const reservedReal = getReservedRealCash(u.id);
-    const availReal = getAvailableRealCash(u.id);
-    const isDeposit = cashoutMode === "deposit";
-
-    document.querySelectorAll("#cashout-mode-tabs .m3-chip").forEach((c) => {
-      c.classList.toggle("active", c.dataset.cashoutMode === cashoutMode);
-    });
-    document.querySelectorAll("#deposit-source-chips .m3-chip").forEach((c) => {
-      c.classList.toggle("active", c.dataset.depositSrc === depositSource);
-    });
-
-    const titleEl = document.getElementById("cashout-sheet-title");
-    if (titleEl) {
-      titleEl.textContent = isDeposit ? "🏦 親にお金を預ける（写真管理）" : "🏧 親からお金をもらう（写真管理）";
-    }
-
-    const sumLbl1 = document.getElementById("cashout-sum-label-1");
-    if (sumLbl1) sumLbl1.textContent = "現在のおうち口座残高";
-    document.getElementById("cashout-current-balance").textContent = `${fmt(bal)}円`;
-
-    const resRow = document.getElementById("cashout-reserved-row");
-    const resLbl = document.getElementById("cashout-reserved-label");
-    const resEl = document.getElementById("cashout-reserved-balance");
-    if (resRow && resEl) {
-      if (isDeposit) {
-        resRow.classList.toggle("hidden", reservedReal <= 0);
-        if (resLbl) resLbl.textContent = "預け入れ手続き中（財布）";
-        resEl.textContent = `-${fmt(reservedReal)}円`;
-      } else {
-        resRow.classList.toggle("hidden", reserved <= 0);
-        if (resLbl) resLbl.textContent = "もらう手続き中（ロック中）";
-        resEl.textContent = `-${fmt(reserved)}円`;
-      }
-    }
-
-    const availLbl = document.getElementById("cashout-avail-label");
-    const availEl = document.getElementById("cashout-available-balance");
-    if (isDeposit) {
-      if (availLbl) availLbl.textContent = "自分の財布の現金（預け可能）";
-      if (availEl) availEl.textContent = `${fmt(availReal)}円`;
-    } else {
-      if (availLbl) availLbl.textContent = "いま親からもらえる金額";
-      if (availEl) availEl.textContent = `${fmt(avail)}円`;
-    }
-
-    const flowEl = document.getElementById("cashout-flow-steps");
-    if (flowEl) {
-      flowEl.innerHTML = isDeposit
-        ? `<span>① 預ける現金を撮影📷</span><span class="ms">arrow_forward</span><span>② 親が受取写真📷</span><span class="ms">arrow_forward</span><span>③ おうち口座へ入金！</span>`
-        : `<span>① もらう申請</span><span class="ms">arrow_forward</span><span>② 親が置いて写真📷</span><span class="ms">arrow_forward</span><span>③ 受取写真📷で財布へ！</span>`;
-    }
-
-    document.getElementById("deposit-source-group").classList.toggle("hidden", !isDeposit);
-    document.getElementById("deposit-photo-group").classList.toggle("hidden", !isDeposit);
-
-    const amtLbl = document.getElementById("cashout-amount-label");
-    if (amtLbl) amtLbl.textContent = isDeposit ? "親に預ける金額（円）" : "親からもらいたい金額（円）";
-
-    const amtInput = document.getElementById("cashout-amount");
-    if (amtInput) {
-      if (isDeposit) {
-        amtInput.max = depositSource === "wallet" && availReal > 0 ? String(availReal) : "10000000";
-      } else {
-        amtInput.max = String(Math.max(10, avail));
-      }
-    }
-
-    const allPresetBtn = document.getElementById("btn-cashout-preset-all");
-    if (allPresetBtn) {
-      if (isDeposit) {
-        allPresetBtn.textContent = "財布の全額";
-        allPresetBtn.classList.toggle("hidden", depositSource !== "wallet" || availReal < 10);
-      } else {
-        allPresetBtn.textContent = "全額もらう";
-        allPresetBtn.classList.toggle("hidden", avail < 10);
-      }
-    }
-
-    const memoLbl = document.getElementById("cashout-memo-label");
-    const memoInput = document.getElementById("cashout-memo");
-    if (memoLbl) {
-      memoLbl.textContent = isDeposit
-        ? "メモ（置いた場所・お年玉など・任意）"
-        : "メモ（使い道など・任意）";
-    }
-    if (memoInput) {
-      memoInput.placeholder = isDeposit
-        ? "例：お年玉を預けます / リビングの机に置いたよ"
-        : "例：友達とお出かけ / 文房具を買う";
-    }
-
-    const submitBtn = document.getElementById("btn-submit-cashout");
-    const submitIcon = document.getElementById("btn-submit-cashout-icon");
-    const submitTxt = document.getElementById("btn-submit-cashout-text");
-    if (submitIcon) submitIcon.textContent = isDeposit ? "photo_camera" : "local_atm";
-    if (submitTxt) {
-      submitTxt.textContent = isDeposit
-        ? "写真をつけて親にお金を預ける"
-        : "親にお金をもらう申請を送る";
-    }
-    if (submitBtn) {
-      submitBtn.disabled = !isDeposit && avail < 10;
-    }
+  function openNoticeSheet(editId = "") {
+    const existing = editId
+      ? (Array.isArray(state.notices) ? state.notices : []).find((n) => n.id === editId)
+      : null;
+    document.getElementById("notice-edit-id").value = existing ? existing.id : "";
+    document.getElementById("notice-sheet-title").textContent = existing ? "お知らせを編集" : "お知らせを追加";
+    document.getElementById("notice-title").value = existing ? existing.title || "" : "";
+    document.getElementById("notice-body").value = existing ? existing.body || "" : "";
+    document.getElementById("notice-important").checked = Boolean(existing && existing.important);
+    document.getElementById("sheet-notice").classList.remove("hidden");
   }
 
-  function openCashoutSheet(initialMode = "withdraw") {
-    const u = currentUser();
-    cashoutMode = initialMode === "deposit" ? "deposit" : "withdraw";
-    const avail = getAvailableBalance(u.id);
-    const availReal = getAvailableRealCash(u.id);
-    depositSource = availReal >= 10 ? "wallet" : "hand";
-    pendingDepositPhoto = null;
-    const depPhotoInput = document.getElementById("deposit-photo");
-    if (depPhotoInput) depPhotoInput.value = "";
-    const depPrevWrap = document.getElementById("deposit-photo-preview-wrap");
-    if (depPrevWrap) depPrevWrap.classList.add("hidden");
-
-    syncCashoutSheetUi();
-
-    const amtInput = document.getElementById("cashout-amount");
-    if (amtInput) {
-      if (cashoutMode === "deposit") {
-        amtInput.value = String(depositSource === "wallet" && availReal >= 10 ? Math.min(1000, availReal) : 1000);
-      } else {
-        amtInput.value = String(avail >= 100 ? 100 : Math.max(10, avail));
-      }
+  function syncMyMoneySheetUi() {
+    document.querySelectorAll("#add-money-dir-chips .m3-chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.moneyDir === addMoneyDir);
+    });
+    const isSet = addMoneyDir === "set";
+    const amtLabel = document.getElementById("add-money-amount-label");
+    if (amtLabel) {
+      amtLabel.textContent = isSet ? "設定する自分のお金（円）" : "金額（円）";
     }
-    document.getElementById("sheet-cashout").classList.remove("hidden");
+    const memoGroup = document.getElementById("add-money-memo-group");
+    if (memoGroup) memoGroup.classList.toggle("hidden", isSet);
+    const syncKbRow = document.getElementById("add-money-sync-kb-row");
+    if (syncKbRow) syncKbRow.classList.toggle("hidden", isSet);
+  }
+
+  function openMyMoneySheet() {
+    const me = currentUser();
+    addMoneyDir = "in";
+    document.getElementById("add-money-sheet-title").textContent = `自分のお金を記録・変更（現在 ${fmt(me.balance)}円）`;
+    document.getElementById("add-money-amount").value = "";
+    document.getElementById("add-money-memo").value = "";
+    const kbChk = document.getElementById("add-money-sync-kb");
+    if (kbChk) kbChk.checked = isKakeiboBalanceSyncEnabled();
+    syncMyMoneySheetUi();
+    document.getElementById("sheet-add-money").classList.remove("hidden");
   }
 
   function openAccountDialog() {
@@ -1123,7 +970,6 @@
     renderReviewTab();
     renderPlanTab();
     renderKakeiboTab();
-    renderHistoryTab();
     maybeShowFirstLoginTutorial();
   }
 
@@ -1236,165 +1082,23 @@
     });
   }
 
-  function renderHome() {
-    const user = currentUser();
-    const isParent = user.role === "parent";
-    const avail = getAvailableBalance(user.id);
-    const reserved = getReservedBalance(user.id);
-    const realCash = Number(user.realCash) || 0;
-
-    // 親画面では家族（子ども）のおうち口座預かり合計を表示
-    const childrenTotal = Object.values(state.users)
-      .filter((u) => u.role !== "parent")
-      .reduce((s, u) => s + (Number(u.balance) || 0), 0);
-
-    document.getElementById("wallet-balance-label").textContent = isParent
-      ? `🏧 おうちATM（子ども預かり合計）`
-      : `🏧 ${user.name}のおうち口座（親に預けている残高）`;
-    document.getElementById("card-role-badge").textContent = isParent ? "親・管理者" : user.roleLabel || "メンバー";
-    document.getElementById("card-balance").textContent = fmt(isParent ? childrenTotal : user.balance);
-    document.getElementById("card-savings-pill").textContent = isParent
-      ? `家族 ${Object.keys(state.users).length}人 ・ 未対応 ${countBadgesForUser(user.id)}件 ・ 自分の財布 ¥${fmt(realCash)}`
-      : `いまもらえる ${fmt(avail)}円${reserved > 0 ? `（手続き中 ${fmt(reserved)}円）` : ""} ・ 👛 財布 ${fmt(realCash)}円`;
-
-    const qa = document.getElementById("quick-actions");
-    if (isParent) {
-      qa.innerHTML = `
-        <button class="m3-btn-filled" data-open-apply="1">
-          <span class="ms">add</span><span>お手伝いを申請する</span>
-        </button>
-        <button class="m3-btn-tonal" data-open-parent-deposit="1">
-          <span class="ms">photo_camera</span><span>お金の預かり・受け渡し</span>
-        </button>
-      `;
-    } else {
-      qa.innerHTML = `
-        <button class="m3-btn-filled" data-open-cashout="withdraw">
-          <span class="ms">local_atm</span><span>親からお金をもらう</span>
-        </button>
-        <button class="m3-btn-tonal" data-open-cashout="deposit">
-          <span class="ms">savings</span><span>親にお金を預ける</span>
-        </button>
-      `;
-    }
-    qa.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.go)));
-    qa.querySelectorAll("[data-open-apply]").forEach((b) => b.addEventListener("click", openApplySheet));
-    qa.querySelectorAll("[data-open-cashout]").forEach((b) =>
-      b.addEventListener("click", () => openCashoutSheet(b.dataset.openCashout || "withdraw"))
-    );
-    qa.querySelectorAll("[data-open-parent-deposit]").forEach((b) =>
-      b.addEventListener("click", () => {
-        const hasPendingCash = state.cashouts.some((c) => c.status === "pending");
-        if (hasPendingCash) {
-          switchTab("tab-review");
-          return;
-        }
-        switchTab("tab-history");
-        const btn = document.getElementById("btn-add-app-money");
-        if (btn) btn.click();
-      })
-    );
-
-    // 5タブ連携ミニハブ
-    const hubEl = document.getElementById("home-hub-grid");
-    if (hubEl) {
-      const myBadgeCount = countBadgesForUser(user.id);
-      const activeCashoutCount = isParent
-        ? state.cashouts.filter((c) => c.status === "pending" || c.status === "placed").length
-        : state.cashouts.filter((c) => c.fromId === user.id && (c.status === "pending" || c.status === "placed")).length;
-
-      const sortedPlans = [...(state.plans || [])].sort((a, b) =>
-        (a.startDate || "9999-99-99").localeCompare(b.startDate || "9999-99-99")
-      );
-      const upcomingPlan =
-        sortedPlans.find((p) => !getPlanCountdown(p.startDate, p.endDate).past) || sortedPlans[0] || null;
-      const planText = upcomingPlan
-        ? `${upcomingPlan.title}（${getPlanCountdown(upcomingPlan.startDate, upcomingPlan.endDate).text}）`
-        : "計画を作る →";
-
-      const activeKb = getActiveKakeiboNote();
-      const kbSum = KakeiboEngine.evaluateDocument((activeKb && activeKb.content) || "");
-      const kbText = `${kbSum.netBalance >= 0 ? "+" : "-"}¥${fmt(Math.abs(kbSum.netBalance))}（支出 ¥${fmt(kbSum.totalExpense)}）`;
-
-      const listStatusText =
-        myBadgeCount > 0
-          ? `要対応 ${myBadgeCount}件`
-          : activeCashoutCount > 0
-          ? `お金の写真管理 ${activeCashoutCount}件`
-          : "すべて完了";
-
-      hubEl.innerHTML = `
-        <button type="button" class="hub-mini-card" data-hub-go="tab-review">
-          <span class="hub-mini-icon"><span class="ms">photo_camera</span></span>
-          <div class="hub-mini-body">
-            <div class="hub-mini-label">リスト・お金の写真管理</div>
-            <div class="hub-mini-val">${escapeHtml(listStatusText)}</div>
-          </div>
-        </button>
-        <button type="button" class="hub-mini-card" data-hub-go="tab-plan">
-          <span class="hub-mini-icon"><span class="ms">calendar_month</span></span>
-          <div class="hub-mini-body">
-            <div class="hub-mini-label">家の計画表</div>
-            <div class="hub-mini-val">${escapeHtml(planText)}</div>
-          </div>
-        </button>
-        <button type="button" class="hub-mini-card" data-hub-go="tab-kakeibo">
-          <span class="hub-mini-icon"><span class="ms">calculate</span></span>
-          <div class="hub-mini-body">
-            <div class="hub-mini-label">家計簿（${escapeHtml(activeKb ? activeKb.title : "今月")}）</div>
-            <div class="hub-mini-val">${escapeHtml(kbText)}</div>
-          </div>
-        </button>
-        <button type="button" class="hub-mini-card" data-hub-go="tab-history">
-          <span class="hub-mini-icon"><span class="ms">account_balance_wallet</span></span>
-          <div class="hub-mini-body">
-            <div class="hub-mini-label">財布の現金＋おうち口座</div>
-            <div class="hub-mini-val">合計 ¥${fmt((Number(user.balance) || 0) + realCash)}</div>
-          </div>
-        </button>
-      `;
-      hubEl.querySelectorAll("[data-hub-go]").forEach((b) => {
-        b.addEventListener("click", () => switchTab(b.dataset.hubGo));
-      });
-    }
-
-    const alertArea = document.getElementById("home-alert-area");
-    const myBadge = countBadgesForUser(user.id);
-    if (myBadge > 0) {
-      const msg = isParent
-        ? `未対応の申請・現金リクエストが ${myBadge}件 あります`
-        : `交渉や「現金を置きました」通知が ${myBadge}件 あります`;
-      alertArea.innerHTML = `
-        <div class="m3-alert-banner" id="alert-jump-review">
-          <div class="m3-alert-left">
-            <span class="ms">notifications_active</span>
-            <span>${msg}</span>
-          </div>
-          <span class="ms">chevron_right</span>
-        </div>
-      `;
-      document.getElementById("alert-jump-review").addEventListener("click", () => switchTab("tab-review"));
-    } else {
-      alertArea.innerHTML = "";
-    }
-
-    document.getElementById("btn-goto-add-quest").classList.toggle("hidden", !isParent);
-    const questEl = document.getElementById("home-quest-list");
+  function renderQuestListInto(questEl, user, isParent) {
+    if (!questEl) return;
     if (state.quests.length === 0) {
-      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在申請中のお手伝いはありません</div></div>`;
-    } else {
-      questEl.innerHTML = state.quests
-        .map(
-          (q) => {
-            const alreadyApplied = state.requests.some(
-              (r) =>
-                (r.status === "pending" || r.status === "negotiating") &&
-                (r.questId === q.id || (r.title === q.title && r.amount === q.reward))
-            );
-            const acceptedUser = q.acceptedBy ? state.users[q.acceptedBy] : null;
-            const acceptedByMe = q.acceptedBy && q.acceptedBy === user.id;
-            const acceptedByOther = q.acceptedBy && q.acceptedBy !== user.id;
-            return `
+      questEl.innerHTML = `<div class="list-row"><div class="list-sub">現在募集中のお手伝いはありません</div></div>`;
+      return;
+    }
+    questEl.innerHTML = state.quests
+      .map((q) => {
+        const alreadyApplied = state.requests.some(
+          (r) =>
+            (r.status === "pending" || r.status === "negotiating") &&
+            (r.questId === q.id || (r.title === q.title && r.amount === q.reward))
+        );
+        const acceptedUser = q.acceptedBy ? state.users[q.acceptedBy] : null;
+        const acceptedByMe = q.acceptedBy && q.acceptedBy === user.id;
+        const acceptedByOther = q.acceptedBy && q.acceptedBy !== user.id;
+        return `
           <div class="list-row">
             <div class="list-leading"><span class="ms">${getCatIcon(q.cat)}</span></div>
             <div class="list-body">
@@ -1403,7 +1107,11 @@
               <div class="list-sub">+${fmt(q.reward)}円</div>
               ${
                 q.acceptedBy
-                  ? `<span class="quest-progress-pill">${acceptedByMe ? "🏃 あなたが進行中" : `🏃 ${escapeHtml(acceptedUser ? acceptedUser.name : "家族")}が進行中`}</span>`
+                  ? `<span class="quest-progress-pill">${
+                      acceptedByMe
+                        ? "🏃 あなたが進行中"
+                        : `🏃 ${escapeHtml(acceptedUser ? acceptedUser.name : "家族")}が進行中`
+                    }</span>`
                   : ""
               }
             </div>
@@ -1425,103 +1133,162 @@
             </div>
           </div>
         `;
-          }
-        )
-        .join("");
+      })
+      .join("");
 
-      questEl.querySelectorAll("[data-accept-quest]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const q = state.quests.find((item) => item.id === btn.dataset.acceptQuest);
-          if (!q) return;
-          q.acceptedBy = user.id;
-          q.acceptedAt = Date.now();
+    questEl.querySelectorAll("[data-accept-quest]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const q = state.quests.find((item) => item.id === btn.dataset.acceptQuest);
+        if (!q) return;
+        q.acceptedBy = user.id;
+        q.acceptedAt = Date.now();
+        await persistHouseToCloud();
+        renderAll();
+        showSnackbar(`「${q.title}」を受けました！終わったら「完了を報告」を押してね`);
+      });
+    });
+
+    questEl.querySelectorAll("[data-cancel-quest]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const q = state.quests.find((item) => item.id === btn.dataset.cancelQuest);
+        if (!q) return;
+        delete q.acceptedBy;
+        delete q.acceptedAt;
+        await persistHouseToCloud();
+        renderAll();
+        showSnackbar(`「${q.title}」の担当を取り消しました`);
+      });
+    });
+
+    questEl.querySelectorAll("[data-take-quest]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = state.quests.find((item) => item.id === btn.dataset.takeQuest);
+        if (!q) return;
+        activeApplyCat = q.cat;
+        openApplySheet();
+        pendingQuestId = q.id;
+        document.getElementById("apply-title").value = q.title;
+        setApplyAmount(q.reward);
+        document.getElementById("apply-note").value = q.detail ? `${q.detail}\n完了しました！` : "お手伝い完了";
+      });
+    });
+
+    questEl.querySelectorAll("[data-del-quest]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = state.quests.find((item) => item.id === btn.dataset.delQuest);
+        const name = target ? `「${target.title}」` : "このお手伝い";
+        askConfirmDelete("お手伝いを削除しますか？", `${name}をお手伝い一覧から削除します。`, async () => {
+          state.quests = state.quests.filter((item) => item.id !== btn.dataset.delQuest);
           await persistHouseToCloud();
-          renderHome();
-          showSnackbar(`「${q.title}」を受けました！終わったら「完了を報告」を押してね`);
+          renderAll();
+          showSnackbar("お手伝いを削除しました");
         });
       });
+    });
+  }
 
-      questEl.querySelectorAll("[data-cancel-quest]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const q = state.quests.find((item) => item.id === btn.dataset.cancelQuest);
-          if (!q) return;
-          delete q.acceptedBy;
-          delete q.acceptedAt;
-          await persistHouseToCloud();
-          renderHome();
-          showSnackbar(`「${q.title}」の担当を取り消しました`);
-        });
+  function renderHome() {
+    const user = currentUser();
+    const isParent = user.role === "parent";
+
+    document.getElementById("wallet-balance-label").textContent = "自分のお金";
+    document.getElementById("card-balance").textContent = fmt(Number(user.balance) || 0);
+
+    const qa = document.getElementById("quick-actions");
+    qa.innerHTML = `
+      <button type="button" class="m3-btn-tonal" data-open-my-money="1">
+        <span class="ms">edit</span><span>自分のお金を記録・変更</span>
+      </button>
+    `;
+    qa.querySelectorAll("[data-open-my-money]").forEach((b) =>
+      b.addEventListener("click", openMyMoneySheet)
+    );
+
+    const alertArea = document.getElementById("home-alert-area");
+    const myBadge = countBadgesForUser(user.id);
+    if (myBadge > 0) {
+      const msg = isParent
+        ? `確認待ちのお手伝い申請が ${myBadge}件 あります`
+        : `お手伝いの金額交渉メッセージが ${myBadge}件 届いています`;
+      alertArea.innerHTML = `
+        <div class="m3-alert-banner" id="alert-jump-review">
+          <div class="m3-alert-left">
+            <span class="ms">notifications_active</span>
+            <span>${msg}</span>
+          </div>
+          <span class="ms">chevron_right</span>
+        </div>
+      `;
+      document.getElementById("alert-jump-review").addEventListener("click", () => switchTab("tab-review"));
+    } else {
+      alertArea.innerHTML = "";
+    }
+
+    // お知らせ一覧
+    const noticeListEl = document.getElementById("home-notice-list");
+    if (noticeListEl) {
+      const notices = Array.isArray(state.notices) ? [...state.notices] : [];
+      notices.sort((a, b) => {
+        const pinDiff = (b.important ? 1 : 0) - (a.important ? 1 : 0);
+        if (pinDiff !== 0) return pinDiff;
+        return (b.createdAt || 0) - (a.createdAt || 0);
       });
 
-      questEl.querySelectorAll("[data-take-quest]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const q = state.quests.find((item) => item.id === btn.dataset.takeQuest);
-          if (!q) return;
-          activeApplyCat = q.cat;
-          openApplySheet();
-          pendingQuestId = q.id;
-          document.getElementById("apply-title").value = q.title;
-          setApplyAmount(q.reward);
-          document.getElementById("apply-note").value = q.detail ? `${q.detail}\n完了しました！` : "お手伝い完了";
-        });
-      });
+      if (notices.length === 0) {
+        noticeListEl.innerHTML = `<div class="empty-box">まだお知らせはありません。「お知らせを追加」から家族への連絡やメモを書けます。</div>`;
+      } else {
+        const myId = user.id;
+        const isManager = canManageHouse(user);
+        noticeListEl.innerHTML = notices
+          .map((n) => {
+            const author = state.users[n.authorId];
+            const authorName = author ? author.name : n.authorName || "家族";
+            const canEdit = n.authorId === myId || isManager;
+            return `
+              <div class="notice-card ${n.important ? "is-important" : ""}">
+                <div class="notice-top">
+                  <div class="notice-badges">
+                    ${n.important ? `<span class="notice-pin-pill">📌 大事</span>` : `<span class="notice-pin-pill">📢 お知らせ</span>`}
+                    <span class="notice-meta">${escapeHtml(authorName)}・${timeAgo(n.createdAt || Date.now())}</span>
+                  </div>
+                  ${
+                    canEdit
+                      ? `
+                    <div class="notice-actions">
+                      <button type="button" class="m3-icon-btn" data-edit-notice="${n.id}" title="お知らせを編集"><span class="ms">edit</span></button>
+                      <button type="button" class="m3-icon-btn member-del-btn" data-del-notice="${n.id}" title="お知らせを削除"><span class="ms">delete</span></button>
+                    </div>
+                  `
+                      : ""
+                  }
+                </div>
+                <div class="notice-title">${escapeHtml(n.title)}</div>
+                ${n.body ? `<div class="notice-body">${escapeHtml(n.body)}</div>` : ""}
+              </div>
+            `;
+          })
+          .join("");
 
-      questEl.querySelectorAll("[data-del-quest]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = state.quests.find((item) => item.id === btn.dataset.delQuest);
-          const name = target ? `「${target.title}」` : "このお手伝い";
-          askConfirmDelete("お手伝いを削除しますか？", `${name}をお手伝い一覧から削除します。`, async () => {
-            state.quests = state.quests.filter((item) => item.id !== btn.dataset.delQuest);
-            await persistHouseToCloud();
-            renderAll();
-            showSnackbar("お手伝いを削除しました");
+        noticeListEl.querySelectorAll("[data-edit-notice]").forEach((btn) => {
+          btn.addEventListener("click", () => openNoticeSheet(btn.dataset.editNotice));
+        });
+        noticeListEl.querySelectorAll("[data-del-notice]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = state.notices.find((n) => n.id === btn.dataset.delNotice);
+            const label = target ? `「${target.title}」` : "このお知らせ";
+            askConfirmDelete("お知らせを削除しますか？", `お知らせ${label}を削除します。`, async () => {
+              state.notices = state.notices.filter((n) => n.id !== btn.dataset.delNotice);
+              await persistHouseToCloud();
+              renderHome();
+              showSnackbar("お知らせを削除しました");
+            });
           });
         });
-      });
+      }
     }
 
-    const recent = state.transactions
-      .filter((tx) => (isParent ? true : tx.userId === user.id))
-      .slice(0, 3);
-    const recentEl = document.getElementById("home-recent-tx");
-    recentEl.innerHTML =
-      recent.length === 0
-        ? `<div class="list-row"><div class="list-sub">まだ履歴がありません</div></div>`
-        : recent.map((tx) => renderTxRow(tx, isParent)).join("");
-    bindPhotoZoom(recentEl);
-  }
-
-  function hasTxProofPhoto(tx) {
-    if (!tx) return false;
-    if (tx.photo) return true;
-    if (tx.cashoutId) {
-      const co = state.cashouts.find((c) => c.id === tx.cashoutId);
-      if (co && (co.placedPhoto || co.takenPhoto)) return true;
-    }
-    return false;
-  }
-
-  function renderTxRow(tx, showOwner) {
-    const owner = state.users[tx.userId];
-    const prefix = showOwner && owner ? `${escapeHtml(owner.name)}・` : "";
-    const showProofBtn = hasTxProofPhoto(tx);
-    return `
-      <div class="list-row">
-        <div class="list-leading"><span class="ms">${escapeHtml(tx.icon || "receipt")}</span></div>
-        <div class="list-body">
-          <div class="list-title">${escapeHtml(tx.title)}</div>
-          <div class="list-sub">${prefix}${escapeHtml(tx.sub)}・${timeAgo(tx.createdAt)}</div>
-          ${
-            showProofBtn
-              ? `<button type="button" class="tx-proof-pill" data-tx-proof="${escapeHtml(tx.id)}"><span class="ms">photo_camera</span>証拠写真を見る</button>`
-              : ""
-          }
-        </div>
-        <div class="list-trailing ${tx.type === "in" ? "plus" : "minus"}">
-          ${tx.type === "in" ? "+" : "-"}${fmt(tx.amount)}円
-        </div>
-      </div>
-    `;
+    document.getElementById("btn-goto-add-quest").classList.toggle("hidden", !isParent);
+    renderQuestListInto(document.getElementById("home-quest-list"), user, isParent);
   }
 
   function renderApplySheet() {
@@ -1577,23 +1344,30 @@
     if (isParent) {
       const pendingReqs = state.requests.filter((r) => r.status === "pending" || r.status === "negotiating");
       const pastReqs = state.requests.filter((r) => r.status === "approved" || r.status === "rejected");
-      const activeCashouts = state.cashouts.filter((c) => c.status === "pending" || c.status === "placed" || c.status === "completed" || c.status === "rejected");
-      const doneCashouts = activeCashouts.filter((c) => c.status === "completed" || c.status === "rejected");
 
       box.innerHTML = `
         <div class="adaptive-grid">
           <div class="col-main">
-            <div class="section-header"><h2>申請（${pendingReqs.length}件）</h2></div>
+            <div class="section-header">
+              <h2>現在のお手伝い（${state.quests.length}件）</h2>
+              <button type="button" class="m3-btn-filled m3-btn-sm" data-chore-open-apply="1">
+                <span class="ms" style="font-size:17px;">add</span><span>お手伝いを追加</span>
+              </button>
+            </div>
+            <div class="m3-list-card" id="review-quest-list"></div>
+          </div>
+          <div class="col-side">
+            <div class="section-header"><h2>確認待ちのお手伝い報告（${pendingReqs.length}件）</h2></div>
             ${
               pendingReqs.length === 0
-                ? `<div class="empty-box">未対応の申請はありません</div>`
+                ? `<div class="empty-box">未対応のお手伝い報告はありません</div>`
                 : pendingReqs.map(renderParentReqCard).join("")
             }
             ${
               pastReqs.length > 0
                 ? `
               <div class="section-header" style="margin-top: 22px;">
-                <h2>申請履歴（${pastReqs.length}件）</h2>
+                <h2>お手伝い履歴（${pastReqs.length}件）</h2>
                 <button type="button" class="m3-text-btn" data-clear-past-reqs="1">履歴をまとめて削除</button>
               </div>
               ${pastReqs.slice(0, 30).map(renderPastReqCard).join("")}
@@ -1601,60 +1375,41 @@
                 : ""
             }
           </div>
-          <div class="col-side">
-            <div class="section-header">
-              <h2>お金をもらう・預ける（写真管理 ${activeCashouts.length}件）</h2>
-              ${doneCashouts.length > 0 ? `<button type="button" class="m3-text-btn" data-clear-past-cashouts="1">完了済みを削除</button>` : ""}
-            </div>
-            ${
-              activeCashouts.length === 0
-                ? `<div class="empty-box">お金をもらう・預ける申請はまだありません</div>`
-                : activeCashouts.slice(0, 20).map(renderParentCashoutCard).join("")
-            }
-          </div>
         </div>
       `;
+      renderQuestListInto(box.querySelector("#review-quest-list"), user, true);
+      box.querySelectorAll("[data-chore-open-apply]").forEach((b) => b.addEventListener("click", openApplySheet));
       bindParentReviewEvents(box);
     } else {
       const myReqs = state.requests.filter((r) => r.fromId === user.id);
       const myPastReqs = myReqs.filter((r) => r.status === "approved" || r.status === "rejected");
-      const myCashouts = state.cashouts.filter((c) => c.fromId === user.id);
-      const myDoneCashouts = myCashouts.filter((c) => c.status === "completed" || c.status === "rejected");
 
       box.innerHTML = `
         <div class="adaptive-grid">
           <div class="col-main">
             <div class="section-header">
-              <h2>自分の申請（${myReqs.length}件）</h2>
+              <h2>募集中のお手伝い（${state.quests.length}件）</h2>
+              <button type="button" class="m3-btn-tonal m3-btn-sm" data-chore-open-apply="1">
+                <span class="ms" style="font-size:17px;">add</span><span>お手伝いを報告する</span>
+              </button>
+            </div>
+            <div class="m3-list-card" id="review-quest-list"></div>
+          </div>
+          <div class="col-side">
+            <div class="section-header">
+              <h2>自分のお手伝い申請・履歴（${myReqs.length}件）</h2>
               ${myPastReqs.length > 0 ? `<button type="button" class="m3-text-btn" data-clear-past-reqs="1">完了済みを削除</button>` : ""}
             </div>
             ${
               myReqs.length === 0
-                ? `<div class="empty-box">まだ申請がありません</div>`
+                ? `<div class="empty-box">まだ申請したお手伝いはありません</div>`
                 : myReqs.map(renderChildReqCard).join("")
-            }
-          </div>
-          <div class="col-side">
-            <div class="section-header" style="flex-wrap:wrap; gap:6px;">
-              <h2>お金をもらう・預ける（写真管理 ${myCashouts.length}件）</h2>
-              ${myDoneCashouts.length > 0 ? `<button type="button" class="m3-text-btn" data-clear-past-cashouts="1">完了済みを削除</button>` : ""}
-            </div>
-            <div class="req-btn-row" style="margin-bottom: 12px;">
-              <button type="button" class="m3-btn-tonal m3-btn-sm" data-review-open-cashout="withdraw">
-                <span class="ms" style="font-size:17px;">local_atm</span><span>親からお金をもらう</span>
-              </button>
-              <button type="button" class="m3-btn-outlined m3-btn-sm" data-review-open-cashout="deposit">
-                <span class="ms" style="font-size:17px;">savings</span><span>親にお金を預ける</span>
-              </button>
-            </div>
-            ${
-              myCashouts.length === 0
-                ? `<div class="empty-box">親からお金をもらうときも、親にお金を預けるときも、ここから証拠写真つきで管理できます📷</div>`
-                : myCashouts.map(renderChildCashoutCard).join("")
             }
           </div>
         </div>
       `;
+      renderQuestListInto(box.querySelector("#review-quest-list"), user, false);
+      box.querySelectorAll("[data-chore-open-apply]").forEach((b) => b.addEventListener("click", openApplySheet));
       bindChildReviewEvents(box);
     }
   }
@@ -1712,223 +1467,6 @@
             }
           </div>
         `
-        }
-      </div>
-    `;
-  }
-
-  function renderProofPairHtml(c) {
-    if (!c.placedPhoto && !c.takenPhoto && !c.placedNote && !c.takenNote) return "";
-    const isDeposit = c.kind === "deposit";
-    const isDirect = c.kind === "direct";
-    const firstLabel = isDirect
-      ? "親子の現金証拠写真"
-      : isDeposit
-      ? "子どもが預ける現金（置きました）"
-      : "親が置いた・渡した現金";
-    const secondLabel = isDeposit
-      ? "親が預かった・受け取った写真"
-      : "子どもがもらった・受け取った写真";
-    const boxes = [];
-    if (c.placedPhoto || c.placedNote) {
-      boxes.push(`
-        <div class="proof-box">
-          <div class="proof-label"><span class="ms">photo_camera</span>${firstLabel}</div>
-          ${c.placedPhoto ? `<img src="${c.placedPhoto}" class="proof-img" data-open-proof-src="${c.id}:placed" alt="${firstLabel}" />` : ""}
-          ${c.placedNote ? `<div class="proof-note">${escapeHtml(c.placedNote)}</div>` : ""}
-        </div>
-      `);
-    }
-    if (c.takenPhoto || c.takenNote) {
-      boxes.push(`
-        <div class="proof-box">
-          <div class="proof-label"><span class="ms">verified</span>${secondLabel}</div>
-          ${c.takenPhoto ? `<img src="${c.takenPhoto}" class="proof-img" data-open-proof-src="${c.id}:taken" alt="${secondLabel}" />` : ""}
-          ${c.takenNote ? `<div class="proof-note">${escapeHtml(c.takenNote)}</div>` : ""}
-        </div>
-      `);
-    }
-    return `<div class="proof-pair">${boxes.join("")}</div>`;
-  }
-
-  function renderAtmStepTrack(status, kind = "withdraw") {
-    if (status === "rejected" || kind === "direct") return "";
-    if (kind === "deposit") {
-      const d1 = "done";
-      const d2 = status === "pending" ? "current" : "done";
-      const d3 = status === "completed" ? "done" : "";
-      return `
-        <div class="atm-step-track">
-          <div class="atm-step-chip ${d1}">① 預ける写真📷</div>
-          <div class="atm-step-chip ${d2}">② 親が受取📷</div>
-          <div class="atm-step-chip ${d3}">③ 口座へ入金</div>
-        </div>
-      `;
-    }
-    const s1 = status === "pending" ? "current" : "done";
-    const s2 = status === "placed" ? "current" : status === "completed" ? "done" : "";
-    const s3 = status === "completed" ? "done" : "";
-    return `
-      <div class="atm-step-track">
-        <div class="atm-step-chip ${s1}">① もらう申請</div>
-        <div class="atm-step-chip ${s2}">② 親が置く📷</div>
-        <div class="atm-step-chip ${s3}">③ もらう写真📷</div>
-      </div>
-    `;
-  }
-
-  function renderParentCashoutCard(c) {
-    const sender = state.users[c.fromId] || { name: "メンバー", balance: 0 };
-    const isDeposit = c.kind === "deposit";
-    const isDirect = c.kind === "direct";
-
-    if (isDirect) {
-      const isOut = c.directDir === "out";
-      return `
-        <div class="req-item">
-          <div class="req-top">
-            <div>
-              <div class="req-title">${isOut ? "🏧 親からお金を渡しました（写真記録）" : "🏦 親がお金を預かりました（写真記録）"}</div>
-              <div class="req-meta">${escapeHtml(sender.name)}・おうち口座 ${fmt(sender.balance)}円・${timeAgo(c.createdAt)}</div>
-            </div>
-            <div class="req-amount ${isOut ? "" : "plus"}">${isOut ? "-" : "+"}${fmt(c.amount)}円</div>
-          </div>
-          <div><span class="status-tag approved">証拠写真つき記録完了</span></div>
-          ${c.memo ? `<div class="req-note">${escapeHtml(c.memo)}</div>` : ""}
-          ${renderProofPairHtml(c)}
-          <div class="req-card-footer"><button type="button" class="m3-btn-del-text" data-del-cashout="${c.id}"><span class="ms">delete</span>履歴を削除</button></div>
-        </div>
-      `;
-    }
-
-    const statusLabel = isDeposit
-      ? {
-          pending: `STEP 1：${sender.name}が預ける現金を置きました（受け取り写真を撮ってください）`,
-          completed: "STEP 2：預かり完了（証拠写真2枚・おうち口座へ入金済み）",
-          rejected: "見送り"
-        }[c.status] || ""
-      : {
-          pending: "STEP 1：お金をもらう申請中（現金を置いて写真を撮ってください）",
-          placed: "STEP 2：置きました（子どもの受取写真待ち）",
-          completed: "STEP 3：受け渡し完了（証拠写真2枚あり）",
-          rejected: "見送り"
-        }[c.status] || "";
-
-    const tagClass =
-      c.status === "completed"
-        ? "approved"
-        : c.status === "placed" || (isDeposit && c.status === "pending")
-        ? "negotiating"
-        : "";
-
-    const srcNote = isDeposit
-      ? c.depositSource === "wallet"
-        ? "・👛 財布の現金から預け入れ"
-        : "・🧧 手元の現金を預け入れ"
-      : "";
-
-    return `
-      <div class="req-item">
-        <div class="req-top">
-          <div>
-            <div class="req-title">${isDeposit ? "🏦 親にお金を預ける（預かり）" : "🏧 親からお金をもらう（引き出し）"}</div>
-            <div class="req-meta">${escapeHtml(sender.name)}・おうち口座 ${fmt(sender.balance)}円${srcNote}・${timeAgo(c.createdAt)}</div>
-          </div>
-          <div class="req-amount ${isDeposit ? "plus" : ""}">${isDeposit ? "+" : ""}${fmt(c.amount)}円</div>
-        </div>
-        <div><span class="status-tag ${tagClass}">${escapeHtml(statusLabel)}</span></div>
-        ${renderAtmStepTrack(c.status, c.kind || "withdraw")}
-        ${c.memo ? `<div class="req-note">${escapeHtml(c.memo)}</div>` : ""}
-        ${renderProofPairHtml(c)}
-        ${
-          c.status === "pending"
-            ? isDeposit
-              ? `
-            <div class="req-btn-row">
-              <button class="m3-btn-filled m3-btn-sm" data-open-deposit-taken="${c.id}">
-                <span class="ms" style="font-size:18px;">photo_camera</span><span>受け取りました（写真→口座へ入金）</span>
-              </button>
-              <button class="m3-btn-outlined m3-btn-sm" data-reject-cashout="${c.id}">見送り</button>
-            </div>
-          `
-              : `
-            <div class="req-btn-row">
-              <button class="m3-btn-filled m3-btn-sm" data-open-placed="${c.id}">
-                <span class="ms" style="font-size:18px;">photo_camera</span><span>現金を置きました（写真を撮る）</span>
-              </button>
-              <button class="m3-btn-outlined m3-btn-sm" data-reject-cashout="${c.id}">見送り</button>
-            </div>
-          `
-            : c.status === "completed" || c.status === "rejected"
-            ? `<div class="req-card-footer"><button type="button" class="m3-btn-del-text" data-del-cashout="${c.id}"><span class="ms">delete</span>履歴を削除</button></div>`
-            : ""
-        }
-      </div>
-    `;
-  }
-
-  function renderChildCashoutCard(c) {
-    const isDeposit = c.kind === "deposit";
-    const isDirect = c.kind === "direct";
-
-    if (isDirect) {
-      const isOut = c.directDir === "out";
-      return `
-        <div class="req-item">
-          <div class="req-top">
-            <div>
-              <div class="req-title">${isOut ? "🏧 親からお金をもらいました" : "🏦 親にお金を預けました"}</div>
-              <div class="req-meta">${timeAgo(c.createdAt)}${c.memo ? `・${escapeHtml(c.memo)}` : ""}</div>
-            </div>
-            <div class="req-amount ${isOut ? "" : "plus"}">${isOut ? "-" : "+"}${fmt(c.amount)}円</div>
-          </div>
-          <div><span class="status-tag approved">証拠写真つき記録完了</span></div>
-          ${renderProofPairHtml(c)}
-          <div class="req-card-footer"><button type="button" class="m3-btn-del-text" data-del-cashout="${c.id}"><span class="ms">delete</span>履歴を削除</button></div>
-        </div>
-      `;
-    }
-
-    const statusLabel = isDeposit
-      ? {
-          pending: "STEP 1：あなたが現金の写真を送りました（親の受取写真待ち）",
-          completed: "STEP 2：親が受け取りました！おうち口座へ入金完了",
-          rejected: "見送り"
-        }[c.status] || ""
-      : {
-          pending: "STEP 1：親が現金を準備中",
-          placed: "STEP 2：親が現金を置きました！写真を撮って受け取ってね",
-          completed: "STEP 3：もらいました！財布の現金へ移動完了",
-          rejected: "見送り"
-        }[c.status] || "";
-
-    const tagClass = c.status === "completed" ? "approved" : c.status === "placed" ? "negotiating" : "";
-    return `
-      <div class="req-item">
-        <div class="req-top">
-          <div>
-            <div class="req-title">${isDeposit ? "🏦 親にお金を預ける" : "🏧 親からお金をもらう"}</div>
-            <div class="req-meta">${timeAgo(c.createdAt)}${c.memo ? `・${escapeHtml(c.memo)}` : ""}</div>
-          </div>
-          <div class="req-amount ${isDeposit ? "plus" : ""}">${isDeposit ? "+" : ""}${fmt(c.amount)}円</div>
-        </div>
-        <div><span class="status-tag ${tagClass}">${escapeHtml(statusLabel)}</span></div>
-        ${renderAtmStepTrack(c.status, c.kind || "withdraw")}
-        ${renderProofPairHtml(c)}
-        ${
-          !isDeposit && c.status === "placed"
-            ? `
-          <div class="req-btn-row">
-            <button class="m3-btn-filled m3-btn-sm" data-open-taken="${c.id}">
-              <span class="ms" style="font-size:18px;">photo_camera</span><span>もらいました（写真→財布へ移動）</span>
-            </button>
-          </div>
-        `
-            : c.status === "pending"
-            ? `<div class="req-card-footer"><button type="button" class="m3-btn-del-text" data-cancel-cashout="${c.id}"><span class="ms">close</span>${isDeposit ? "預ける申請を取り消す" : "もらう申請を取り消す"}</button></div>`
-            : c.status === "completed" || c.status === "rejected"
-            ? `<div class="req-card-footer"><button type="button" class="m3-btn-del-text" data-del-cashout="${c.id}"><span class="ms">delete</span>履歴を削除</button></div>`
-            : ""
         }
       </div>
     `;
@@ -2031,50 +1569,11 @@
     box.querySelectorAll("[data-negotiate]").forEach((b) =>
       b.addEventListener("click", () => openNegotiateModal(b.dataset.negotiate, "parent"))
     );
-    box.querySelectorAll("[data-open-placed]").forEach((b) =>
-      b.addEventListener("click", () => openCashProofSheet(b.dataset.openPlaced, "placed"))
-    );
-    box.querySelectorAll("[data-open-deposit-taken]").forEach((b) =>
-      b.addEventListener("click", () => openCashProofSheet(b.dataset.openDepositTaken, "deposit_taken"))
-    );
-    box.querySelectorAll("[data-reject-cashout]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        const co = state.cashouts.find((c) => c.id === b.dataset.rejectCashout);
-        if (!co) return;
-        co.status = "rejected";
-        await persistHouseToCloud();
-        renderAll();
-        showSnackbar("申請を見送りました");
-      })
-    );
     bindReviewDeleteEvents(box, true);
     bindPhotoZoom(box);
   }
 
   function bindChildReviewEvents(box) {
-    box.querySelectorAll("[data-review-open-cashout]").forEach((b) =>
-      b.addEventListener("click", () => openCashoutSheet(b.dataset.reviewOpenCashout || "withdraw"))
-    );
-    box.querySelectorAll("[data-open-taken]").forEach((b) =>
-      b.addEventListener("click", () => openCashProofSheet(b.dataset.openTaken, "taken"))
-    );
-    box.querySelectorAll("[data-cancel-cashout]").forEach((b) =>
-      b.addEventListener("click", () => {
-        const co = state.cashouts.find((c) => c.id === b.dataset.cancelCashout);
-        if (!co || co.status !== "pending") return;
-        const isDep = co.kind === "deposit";
-        askConfirmDelete(
-          isDep ? "預ける申請を取り消しますか？" : "もらう申請を取り消しますか？",
-          `${fmt(co.amount)}円の${isDep ? "「親にお金を預ける」" : "「親からお金をもらう」"}申請を取り消します。`,
-          async () => {
-            state.cashouts = state.cashouts.filter((c) => c.id !== co.id);
-            await persistHouseToCloud();
-            renderAll();
-            showSnackbar("申請を取り消しました");
-          }
-        );
-      })
-    );
     box.querySelectorAll("[data-accept-neg]").forEach((b) =>
       b.addEventListener("click", async () => {
         const req = state.requests.find((r) => r.id === b.dataset.acceptNeg);
@@ -2089,11 +1588,11 @@
         state.quests = state.quests.filter(
           (q) => !(q.id === req.questId || (q.title === req.title && q.reward === req.amount))
         );
-        addTransaction(child.id, "in", getCatIcon(req.cat), req.title, "交渉成立・おうち口座へ入金", agreed);
+        addTransaction(child.id, "in", getCatIcon(req.cat), req.title, "交渉成立", agreed);
         await persistHouseToCloud();
         playCoinSound();
         renderAll();
-        showSnackbar(`交渉成立！+${fmt(agreed)}円 がおうち口座に入りました`);
+        showSnackbar(`交渉成立！自分のお金が +${fmt(agreed)}円 増えました`);
       })
     );
     box.querySelectorAll("[data-counter-neg]").forEach((b) =>
@@ -2110,30 +1609,17 @@
         const id = b.dataset.delReq;
         const hit = state.requests.find((r) => r.id === id);
         const label = hit ? `「${hit.title}」` : "この申請履歴";
-        askConfirmDelete("申請履歴を削除しますか？", `${label}を削除します。この操作は取り消せません。`, async () => {
+        askConfirmDelete("お手伝い履歴を削除しますか？", `${label}を削除します。この操作は取り消せません。`, async () => {
           state.requests = state.requests.filter((r) => r.id !== id);
           await persistHouseToCloud();
           renderAll();
-          showSnackbar("申請履歴を削除しました");
-        });
-      })
-    );
-    box.querySelectorAll("[data-del-cashout]").forEach((b) =>
-      b.addEventListener("click", () => {
-        const id = b.dataset.delCashout;
-        const hit = state.cashouts.find((c) => c.id === id);
-        const label = hit ? `${fmt(hit.amount)}円の現金受け取り履歴` : "この現金受け取り履歴";
-        askConfirmDelete("履歴を削除しますか？", `${label}を削除します。この操作は取り消せません。`, async () => {
-          state.cashouts = state.cashouts.filter((c) => c.id !== id);
-          await persistHouseToCloud();
-          renderAll();
-          showSnackbar("現金受け取り履歴を削除しました");
+          showSnackbar("履歴を削除しました");
         });
       })
     );
     box.querySelectorAll("[data-clear-past-reqs]").forEach((b) =>
       b.addEventListener("click", () => {
-        askConfirmDelete("完了済みの申請履歴を削除しますか？", "承認済み・見送りの申請履歴をすべて削除します。この操作は取り消せません。", async () => {
+        askConfirmDelete("完了済みの履歴を削除しますか？", "承認済み・見送りのお手伝い履歴をすべて削除します。この操作は取り消せません。", async () => {
           state.requests = state.requests.filter((r) => {
             const isDone = r.status === "approved" || r.status === "rejected";
             if (!isDone) return true;
@@ -2141,21 +1627,7 @@
           });
           await persistHouseToCloud();
           renderAll();
-          showSnackbar("完了済みの申請履歴をまとめて削除しました");
-        });
-      })
-    );
-    box.querySelectorAll("[data-clear-past-cashouts]").forEach((b) =>
-      b.addEventListener("click", () => {
-        askConfirmDelete("完了済みの履歴を削除しますか？", "完了済み・見送りの現金受け取り履歴をすべて削除します。この操作は取り消せません。", async () => {
-          state.cashouts = state.cashouts.filter((c) => {
-            const isDone = c.status === "completed" || c.status === "rejected";
-            if (!isDone) return true;
-            return isParent ? false : c.fromId !== uidMe;
-          });
-          await persistHouseToCloud();
-          renderAll();
-          showSnackbar("完了済みの現金受け取り履歴を削除しました");
+          showSnackbar("完了済みの履歴をまとめて削除しました");
         });
       })
     );
@@ -2509,68 +1981,14 @@
     }
   }
 
-  function openPhotoModal(src, title = "証拠写真") {
+  function openPhotoModal(src, title = "添付写真") {
     if (!src) return;
     const titleEl = document.getElementById("modal-photo-title");
     const imgEl = document.getElementById("modal-photo-img");
-    const pairEl = document.getElementById("modal-photo-pair");
     if (titleEl) titleEl.textContent = title;
-    if (pairEl) {
-      pairEl.innerHTML = "";
-      pairEl.classList.add("hidden");
-    }
     if (imgEl) {
       imgEl.src = src;
       imgEl.classList.remove("hidden");
-    }
-    document.getElementById("modal-photo").classList.remove("hidden");
-  }
-
-  function openProofPairModal(co) {
-    if (!co) return;
-    const isDeposit = co.kind === "deposit";
-    const isDirect = co.kind === "direct";
-    const cards = [];
-    if (co.placedPhoto) {
-      const lbl = isDirect
-        ? "親子の現金証拠写真"
-        : isDeposit
-        ? "① 子どもが預ける現金（置きました）"
-        : "① 親が置いた・渡した現金";
-      cards.push(`
-        <div class="modal-proof-card">
-          <div class="modal-proof-head"><span class="ms" style="font-size:16px;">photo_camera</span>${lbl}</div>
-          <img src="${co.placedPhoto}" alt="${lbl}" />
-          ${co.placedNote ? `<div class="modal-proof-note">${escapeHtml(co.placedNote)}</div>` : ""}
-        </div>
-      `);
-    }
-    if (co.takenPhoto) {
-      const lbl = isDeposit ? "② 親が受け取った・預かった写真" : "② 子どもがもらった・受け取った写真";
-      cards.push(`
-        <div class="modal-proof-card">
-          <div class="modal-proof-head"><span class="ms" style="font-size:16px;">verified</span>${lbl}</div>
-          <img src="${co.takenPhoto}" alt="${lbl}" />
-          ${co.takenNote ? `<div class="modal-proof-note">${escapeHtml(co.takenNote)}</div>` : ""}
-        </div>
-      `);
-    }
-    if (cards.length === 0) return;
-
-    const titleEl = document.getElementById("modal-photo-title");
-    const imgEl = document.getElementById("modal-photo-img");
-    const pairEl = document.getElementById("modal-photo-pair");
-    if (titleEl) {
-      titleEl.textContent = isDeposit
-        ? `🏦 親にお金を預ける（${fmt(co.amount)}円・証拠写真）`
-        : isDirect
-        ? `📷 親子の現金やり取り（${fmt(co.amount)}円・証拠写真）`
-        : `🏧 親からお金をもらう（${fmt(co.amount)}円・証拠写真）`;
-    }
-    if (imgEl) imgEl.classList.add("hidden");
-    if (pairEl) {
-      pairEl.innerHTML = cards.join("");
-      pairEl.classList.remove("hidden");
     }
     document.getElementById("modal-photo").classList.remove("hidden");
   }
@@ -2584,66 +2002,6 @@
         openPhotoModal(req.photo, "添付写真");
       });
     });
-    container.querySelectorAll("[data-open-proof-src]").forEach((img) => {
-      img.addEventListener("click", () => {
-        const [coId, kind] = img.dataset.openProofSrc.split(":");
-        const co = state.cashouts.find((c) => c.id === coId);
-        if (!co) return;
-        if (co.placedPhoto && co.takenPhoto) {
-          openProofPairModal(co);
-          return;
-        }
-        const src = kind === "placed" ? co.placedPhoto : co.takenPhoto;
-        if (!src) return;
-        openPhotoModal(src, "証拠写真");
-      });
-    });
-    container.querySelectorAll("[data-tx-proof]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tx = state.transactions.find((t) => t.id === btn.dataset.txProof);
-        if (!tx) return;
-        if (tx.cashoutId) {
-          const co = state.cashouts.find((c) => c.id === tx.cashoutId);
-          if (co && (co.placedPhoto || co.takenPhoto)) {
-            openProofPairModal(co);
-            return;
-          }
-        }
-        if (tx.photo) {
-          openPhotoModal(tx.photo, `証拠写真（${tx.title}）`);
-        }
-      });
-    });
-  }
-
-  function openCashProofSheet(cashoutId, action) {
-    const co = state.cashouts.find((c) => c.id === cashoutId);
-    if (!co) return;
-    const sender = state.users[co.fromId] || { name: "子ども" };
-    pendingCashProofPhoto = null;
-    document.getElementById("cash-proof-id").value = co.id;
-    document.getElementById("cash-proof-action").value = action;
-    document.getElementById("cash-proof-photo").value = "";
-    document.getElementById("cash-proof-preview-wrap").classList.add("hidden");
-    document.getElementById("cash-proof-note").value = "";
-
-    if (action === "placed") {
-      document.getElementById("cash-proof-title").textContent = "📷 現金を置きました（証拠写真）";
-      document.getElementById("cash-proof-desc").textContent = `${sender.name}に渡す ${fmt(co.amount)}円 の現金を置いた（渡した）写真を撮って記録します`;
-      document.getElementById("cash-proof-note").placeholder = "例：リビングの机の上に置いたよ";
-      document.getElementById("btn-submit-cash-proof").textContent = "置きました（証拠写真を送信）";
-    } else if (action === "deposit_taken") {
-      document.getElementById("cash-proof-title").textContent = "📷 現金を受け取りました（預かり証拠写真）";
-      document.getElementById("cash-proof-desc").textContent = `${sender.name}から預かる ${fmt(co.amount)}円 を受け取った写真を撮ると、おうち口座に自動入金されます`;
-      document.getElementById("cash-proof-note").placeholder = "例：たしかに預かりました！おうち口座に入れたよ";
-      document.getElementById("btn-submit-cash-proof").textContent = "受け取りました（おうち口座へ入金）";
-    } else {
-      document.getElementById("cash-proof-title").textContent = "📷 現金をもらいました（証拠写真）";
-      document.getElementById("cash-proof-desc").textContent = `親から ${fmt(co.amount)}円 の現金を受け取った写真を撮ると、財布の現金へ自動移動します`;
-      document.getElementById("cash-proof-note").placeholder = "例：ちゃんと受け取ったよ！ありがとう";
-      document.getElementById("btn-submit-cash-proof").textContent = "もらいました（受け取り完了）";
-    }
-    document.getElementById("sheet-cash-proof").classList.remove("hidden");
   }
 
   let negotiateMode = "parent";
@@ -3543,94 +2901,6 @@
     }
   }
 
-  function renderHistoryTab() {
-    const user = currentUser();
-    const isParent = user.role === "parent";
-    const appBal = Number(user.balance) || 0;
-    const availBal = getAvailableBalance(user.id);
-    const reservedBal = getReservedBalance(user.id);
-    const realCash = Number(user.realCash) || 0;
-    const appEl = document.getElementById("hist-app-balance");
-    const realEl = document.getElementById("hist-real-cash");
-    const totEl = document.getElementById("hist-total-money");
-    const availNoteEl = document.getElementById("hist-avail-note");
-    const appBtnLabel = document.getElementById("btn-add-app-money-label");
-    const depBtn = document.getElementById("btn-deposit-app-money");
-    const subEl = document.getElementById("hist-wallet-sub");
-    if (appEl) appEl.textContent = `¥${fmt(appBal)}`;
-    if (realEl) realEl.textContent = `¥${fmt(realCash)}`;
-    if (totEl) totEl.textContent = `¥${fmt(appBal + realCash)}`;
-    if (availNoteEl) {
-      availNoteEl.textContent = isParent
-        ? "親・管理者アカウント"
-        : reservedBal > 0
-        ? `いまもらえる ¥${fmt(availBal)}（手続き中 ¥${fmt(reservedBal)}）`
-        : `いまもらえる ¥${fmt(availBal)}`;
-    }
-    if (appBtnLabel) {
-      appBtnLabel.textContent = isParent ? "家族のおうち口座（写真で預かる・渡す）" : "親からお金をもらう";
-    }
-    if (depBtn) {
-      depBtn.classList.toggle("hidden", isParent);
-    }
-    if (subEl) {
-      subEl.textContent = isParent
-        ? "家族のおうち口座のお金の預かり・受け渡し（証拠写真つき）と、自分の財布の現金を管理できます"
-        : "親からお金をもらうときも、親にお金を預けるときも、証拠写真つきでおうち口座と財布の現金を管理できます";
-    }
-
-    const ranked = Object.values(state.users).sort((a, b) => b.totalEarned - a.totalEarned);
-    const canRemoveOthers = canManageHouse(user);
-
-    const rankEl = document.getElementById("family-rank-list");
-    rankEl.innerHTML = ranked
-      .map((u) => {
-        const isMe = u.id === state.currentUserId;
-        const uReal = Number(u.realCash) || 0;
-        return `
-          <div class="list-row">
-            <div class="list-leading ${isMe ? "accent" : ""}">${escapeHtml(u.initial)}</div>
-            <div class="list-body">
-              <div class="list-title">${escapeHtml(u.name)}${isMe ? "（あなた）" : ""}</div>
-              <div class="list-sub">${escapeHtml(u.roleLabel || (u.role === "parent" ? "親" : "子ども"))} ・ 👛 財布 ¥${fmt(uReal)}</div>
-            </div>
-            <div class="list-trailing">🏧 ${fmt(u.balance)}円</div>
-            ${
-              !isMe && canRemoveOthers
-                ? `<button type="button" class="m3-icon-btn member-del-btn" data-delete-member="${u.id}" title="${escapeHtml(u.name)}を削除"><span class="ms">delete</span></button>`
-                : ""
-            }
-          </div>
-        `;
-      })
-      .join("");
-
-    rankEl.querySelectorAll("[data-delete-member]").forEach((btn) => {
-      btn.addEventListener("click", () => deleteFamilyMember(btn.dataset.deleteMember));
-    });
-
-    document.querySelectorAll("#history-filters .m3-chip").forEach((b) => {
-      b.classList.toggle("active", b.dataset.filter === activeHistoryFilter);
-    });
-
-    const list = state.transactions.filter((tx) => {
-      const ownerOk = isParent ? true : tx.userId === user.id;
-      if (!ownerOk) return false;
-      const isRealTx = String(tx.sub || "").includes("リアル") || String(tx.sub || "").includes("財布");
-      if (activeHistoryFilter === "real") return isRealTx;
-      if (activeHistoryFilter === "account") return !isRealTx;
-      if (activeHistoryFilter === "in" || activeHistoryFilter === "out") return tx.type === activeHistoryFilter;
-      return true;
-    });
-
-    const txEl = document.getElementById("tx-list");
-    txEl.innerHTML =
-      list.length === 0
-        ? `<div class="list-row"><div class="list-sub">取引履歴がありません</div></div>`
-        : list.slice(0, 40).map((tx) => renderTxRow(tx, isParent)).join("");
-    bindPhotoZoom(txEl);
-  }
-
   function compressPhotoFile(file, onDone) {
     if (!file) return;
     const reader = new FileReader();
@@ -4080,7 +3350,7 @@
     document.getElementById("mobile-fab-btn").addEventListener("click", openApplySheet);
     document.getElementById("rail-fab-btn").addEventListener("click", openApplySheet);
     document.getElementById("btn-goto-add-quest").addEventListener("click", openApplySheet);
-    document.getElementById("btn-see-all-rank").addEventListener("click", () => switchTab("tab-history"));
+    document.getElementById("btn-goto-chores-tab").addEventListener("click", () => switchTab("tab-review"));
 
     document.getElementById("btn-theme").addEventListener("click", toggleTheme);
     document.getElementById("rail-btn-theme").addEventListener("click", toggleTheme);
@@ -4131,7 +3401,7 @@
       state.notifyEnabled = true;
       localStorage.setItem(NOTIFY_STORAGE_KEY, "true");
       renderChrome();
-      sendBrowserNotification("わかし（テスト通知）", "お手伝い申請や「置きました」が届くとこのように通知されます！");
+      sendBrowserNotification("わかし（テスト通知）", "新しいお手伝いや家族のお知らせが届くとこのように通知されます！");
       showSnackbar("テスト通知を送信しました");
     });
 
@@ -4174,7 +3444,7 @@
       if (!title) return;
 
       if (activeApplyCat === "reverse" && getAvailableBalance(user.id) < amount) {
-        showSnackbar(`いま使えるおうち口座残高（${fmt(getAvailableBalance(user.id))}円）を超えています`);
+        showSnackbar(`いま使える自分のお金（${fmt(getAvailableBalance(user.id))}円）を超えています`);
         return;
       }
 
@@ -4268,248 +3538,41 @@
       renderAll();
     });
 
-    // 置きました／取りました証拠写真アップロード＆送信
-    document.getElementById("cash-proof-photo").addEventListener("change", (e) => {
-      compressPhotoFile(e.target.files[0], (dataUrl) => {
-        pendingCashProofPhoto = dataUrl;
-        document.getElementById("cash-proof-preview").src = pendingCashProofPhoto;
-        document.getElementById("cash-proof-preview-wrap").classList.remove("hidden");
-      });
-    });
-    document.getElementById("btn-remove-cash-proof").addEventListener("click", () => {
-      pendingCashProofPhoto = null;
-      document.getElementById("cash-proof-photo").value = "";
-      document.getElementById("cash-proof-preview-wrap").classList.add("hidden");
-    });
-
-    document.getElementById("cash-proof-form").addEventListener("submit", async (e) => {
+    // ホーム：お知らせの追加・編集保存
+    document.getElementById("btn-open-new-notice").addEventListener("click", () => openNoticeSheet(""));
+    document.getElementById("notice-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const coId = document.getElementById("cash-proof-id").value;
-      const action = document.getElementById("cash-proof-action").value;
-      const note = document.getElementById("cash-proof-note").value.trim();
-      const co = state.cashouts.find((c) => c.id === coId);
-      if (!co) return;
+      const editId = document.getElementById("notice-edit-id").value;
+      const title = document.getElementById("notice-title").value.trim();
+      const body = document.getElementById("notice-body").value.trim();
+      const important = document.getElementById("notice-important").checked;
+      if (!title) return;
 
-      if (!pendingCashProofPhoto) {
-        showSnackbar("証拠写真を撮るか選んでください");
-        return;
-      }
-
-      if (action === "placed") {
-        co.status = "placed";
-        co.placedPhoto = pendingCashProofPhoto;
-        co.placedNote = note || "現金を置きました";
-        co.placedAt = Date.now();
-        document.getElementById("sheet-cash-proof").classList.add("hidden");
-        pendingCashProofPhoto = null;
-        await persistHouseToCloud();
-        playCoinSound();
-        renderAll();
-        showSnackbar("「置きました」の証拠写真を送りました！");
-      } else if (action === "deposit_taken") {
-        const child = state.users[co.fromId];
-        if (!child) return;
-        child.balance = (Number(child.balance) || 0) + co.amount;
-        co.status = "completed";
-        co.takenPhoto = pendingCashProofPhoto;
-        co.takenNote = note || "親が現金を受け取りました";
-        co.takenAt = Date.now();
-
-        if (co.depositSource === "wallet") {
-          child.realCash = Math.max(0, (Number(child.realCash) || 0) - co.amount);
-          addTransaction(
-            child.id,
-            "out",
-            "account_balance_wallet",
-            "親にお金を預けました",
-            `👛 財布の現金 → おうち口座へ`,
-            co.amount,
-            { cashoutId: co.id, isTransfer: true }
-          );
-          addTransaction(
-            child.id,
-            "in",
-            "savings",
-            "親にお金を預けました",
-            `🏧 おうち口座へ入金（${co.takenNote}）`,
-            co.amount,
-            { cashoutId: co.id, isTransfer: true }
-          );
-        } else {
-          addTransaction(
-            child.id,
-            "in",
-            "savings",
-            co.memo ? `親に預け入れ：${co.memo}` : "親にお金を預けました",
-            `🏧 おうち口座へ入金（${co.takenNote}）`,
-            co.amount,
-            { cashoutId: co.id }
-          );
-        }
-
-        document.getElementById("sheet-cash-proof").classList.add("hidden");
-        pendingCashProofPhoto = null;
-        await persistHouseToCloud();
-        playCoinSound();
-        renderAll();
-        showSnackbar(`預かり完了！${child.name}のおうち口座に +${fmt(co.amount)}円 が入金されました！`);
+      if (!Array.isArray(state.notices)) state.notices = [];
+      const me = currentUser();
+      const existing = editId ? state.notices.find((n) => n.id === editId) : null;
+      if (existing) {
+        existing.title = title;
+        existing.body = body;
+        existing.important = important;
+        existing.updatedAt = Date.now();
       } else {
-        const child = state.users[co.fromId];
-        if (!child || child.balance < co.amount) {
-          showSnackbar("残高が不足しています");
-          return;
-        }
-        child.balance -= co.amount;
-        child.realCash = (Number(child.realCash) || 0) + co.amount;
-        co.status = "completed";
-        co.takenPhoto = pendingCashProofPhoto;
-        co.takenNote = note || "現金を受け取りました";
-        co.takenAt = Date.now();
-        addTransaction(
-          child.id,
-          "out",
-          "local_atm",
-          "親からお金をもらいました",
-          `🏧 おうち口座 → 財布へ（${co.takenNote}）`,
-          co.amount,
-          { cashoutId: co.id, isTransfer: true }
-        );
-        addTransaction(
-          child.id,
-          "in",
-          "account_balance_wallet",
-          "親からもらった現金",
-          "👛 財布の現金（受取完了）",
-          co.amount,
-          { cashoutId: co.id, isTransfer: true }
-        );
-        document.getElementById("sheet-cash-proof").classList.add("hidden");
-        pendingCashProofPhoto = null;
-        await persistHouseToCloud();
-        playCoinSound();
-        renderAll();
-        showSnackbar(`受け取り完了！${fmt(co.amount)}円がおうち口座から「👛 財布の現金」に移動しました！`);
-      }
-    });
-
-    // 親からお金をもらう／親にお金を預ける モード切替・写真撮影
-    document.querySelectorAll("#cashout-mode-tabs [data-cashout-mode]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        cashoutMode = chip.dataset.cashoutMode === "deposit" ? "deposit" : "withdraw";
-        syncCashoutSheetUi();
-      });
-    });
-
-    document.querySelectorAll("#deposit-source-chips [data-deposit-src]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        depositSource = chip.dataset.depositSrc === "hand" ? "hand" : "wallet";
-        syncCashoutSheetUi();
-      });
-    });
-
-    document.getElementById("deposit-photo").addEventListener("change", (e) => {
-      compressPhotoFile(e.target.files[0], (dataUrl) => {
-        pendingDepositPhoto = dataUrl;
-        document.getElementById("deposit-photo-preview").src = pendingDepositPhoto;
-        document.getElementById("deposit-photo-preview-wrap").classList.remove("hidden");
-      });
-    });
-    document.getElementById("btn-remove-deposit-photo").addEventListener("click", () => {
-      pendingDepositPhoto = null;
-      document.getElementById("deposit-photo").value = "";
-      document.getElementById("deposit-photo-preview-wrap").classList.add("hidden");
-    });
-
-    document.querySelectorAll("#cashout-presets [data-cashout-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const u = currentUser();
-        const raw = btn.dataset.cashoutPreset;
-        if (cashoutMode === "deposit") {
-          const availReal = getAvailableRealCash(u.id);
-          if (raw === "all") {
-            document.getElementById("cashout-amount").value = String(Math.max(10, availReal));
-          } else {
-            const target = Number(raw) || 100;
-            const capped = depositSource === "wallet" && availReal >= 10 ? Math.min(availReal, target) : target;
-            document.getElementById("cashout-amount").value = String(Math.max(10, capped));
-          }
-        } else {
-          const avail = getAvailableBalance(u.id);
-          const val = raw === "all" ? avail : Math.min(avail, Number(raw) || 100);
-          document.getElementById("cashout-amount").value = String(Math.max(10, val));
-        }
-      });
-    });
-
-    document.getElementById("cashout-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const u = currentUser();
-      const amount = Math.max(10, Math.round(Number(document.getElementById("cashout-amount").value)));
-      const memo = document.getElementById("cashout-memo").value.trim();
-
-      if (cashoutMode === "deposit") {
-        if (!pendingDepositPhoto) {
-          showSnackbar("預ける現金の写真を撮ってください📷");
-          return;
-        }
-        if (depositSource === "wallet") {
-          const availReal = getAvailableRealCash(u.id);
-          if (availReal < amount) {
-            showSnackbar(
-              `財布の現金（預け可能 ¥${fmt(availReal)}）を超えています。お年玉など未記録の現金は「手元の現金を預ける」を選んでください`
-            );
-            return;
-          }
-        }
-        state.cashouts.unshift({
-          id: uid("co"),
-          kind: "deposit",
-          depositSource,
-          fromId: u.id,
-          method: "現金預け入れ",
-          amount,
-          memo,
-          status: "pending",
-          placedPhoto: pendingDepositPhoto,
-          placedNote: memo || "預ける現金を置きました",
-          placedAt: Date.now(),
+        state.notices.unshift({
+          id: uid("ntc"),
+          kind: "notice",
+          title,
+          body,
+          important,
+          authorId: me.id,
+          authorName: me.name || "家族",
           createdAt: Date.now()
         });
-        pendingDepositPhoto = null;
-        document.getElementById("deposit-photo").value = "";
-        document.getElementById("deposit-photo-preview-wrap").classList.add("hidden");
-        document.getElementById("cashout-memo").value = "";
-        document.getElementById("sheet-cashout").classList.add("hidden");
-        await persistHouseToCloud();
-        playCoinSound();
-        switchTab("tab-review");
-        sendBrowserNotification("わかし：親にお金を預ける申請を送りました", `写真つきで ${fmt(amount)}円 の預け入れを申請しました`);
-        showSnackbar(`写真つきで親に ${fmt(amount)}円 を預ける申請を送りました！`);
-        return;
       }
 
-      const avail = getAvailableBalance(u.id);
-      if (avail < amount) {
-        showSnackbar(`いまもらえる金額（${fmt(avail)}円）を超えています`);
-        return;
-      }
-
-      state.cashouts.unshift({
-        id: uid("co"),
-        kind: "withdraw",
-        fromId: u.id,
-        method: "現金",
-        amount,
-        memo,
-        status: "pending",
-        createdAt: Date.now()
-      });
-      document.getElementById("cashout-memo").value = "";
-      document.getElementById("sheet-cashout").classList.add("hidden");
+      document.getElementById("sheet-notice").classList.add("hidden");
       await persistHouseToCloud();
-      switchTab("tab-review");
-      sendBrowserNotification("わかし：お金をもらう申請を送りました", `${fmt(amount)}円を親からもらう申請を送りました`);
-      showSnackbar(`親に ${fmt(amount)}円 をもらう申請を送りました！`);
+      renderHome();
+      showSnackbar(existing ? "お知らせを更新しました" : "お知らせを投稿しました！");
     });
 
     // 家の計画表（計画の新規作成・編集保存）
@@ -4858,7 +3921,7 @@
 
       saveKakeiboNotes();
 
-      // わかし残高からも引き落とし＆通帳へ記録（チェックON時）
+      // 自分のお金からも引き落とし（チェックON時）
       const shouldDeduct = document.getElementById("rcp-deduct-balance").checked;
       const me = currentUser();
       let deductedMsg = "";
@@ -4874,135 +3937,11 @@
       showSnackbar(`レシート（¥${fmt(savedAmount)}）を家計簿に追加しました${deductedMsg}！`);
     });
 
-    // 通帳：お金を追加・記録（子どもは自分の財布の現金のみ／親は家族のおうち口座の預かり・受け渡しを写真つきで記録）
-    let addMoneyWallet = "real";
-    let addMoneyDir = "in";
-    let pendingAddMoneyPhoto = null;
-
-    function syncAddMoneyUi() {
-      const me = currentUser();
-      const isParent = me.role === "parent";
-      if (!isParent) addMoneyWallet = "real";
-
-      const appChip = document.getElementById("chip-money-wallet-app");
-      if (appChip) appChip.classList.toggle("hidden", !isParent);
-      const walletGroup = document.getElementById("add-money-wallet-group");
-      if (walletGroup) walletGroup.classList.toggle("hidden", !isParent);
-
-      const memberWrap = document.getElementById("add-money-target-member-wrap");
-      const memberSelect = document.getElementById("add-money-target-member");
-      if (memberWrap && memberSelect) {
-        const showMember = isParent && addMoneyWallet === "app";
-        memberWrap.classList.toggle("hidden", !showMember);
-        if (showMember) {
-          const allMembers = Object.values(state.users);
-          const childrenFirst = [...allMembers].sort((a, b) => (a.role === "parent" ? 1 : -1) - (b.role === "parent" ? 1 : -1));
-          memberSelect.innerHTML = childrenFirst
-            .map((u) => `<option value="${u.id}">${escapeHtml(u.name)}（現在 🏧 ${fmt(u.balance)}円）</option>`)
-            .join("");
-        }
-      }
-
-      const photoLbl = document.getElementById("add-money-photo-label");
-      const photoBtnTxt = document.getElementById("add-money-photo-btn-text");
-      if (photoLbl) {
-        photoLbl.textContent =
-          addMoneyWallet === "app"
-            ? "現金の証拠写真（親子のやり取りは必須📷）"
-            : "証拠写真・レシート写真（任意📷）";
-      }
-      if (photoBtnTxt) {
-        photoBtnTxt.textContent =
-          addMoneyWallet === "app"
-            ? addMoneyDir === "in"
-              ? "預かった現金の写真を撮る（必須）"
-              : "渡した現金の写真を撮る（必須）"
-            : "現金・レシートの写真を撮る";
-      }
-
-      const inChip = document.querySelector('#add-money-dir-chips [data-money-dir="in"]');
-      const outChip = document.querySelector('#add-money-dir-chips [data-money-dir="out"]');
-      if (inChip && outChip) {
-        if (addMoneyWallet === "app") {
-          inChip.innerHTML = `<span class="ms chip-check">check</span>＋ お金を預かる・入金`;
-          outChip.innerHTML = `<span class="ms chip-check">check</span>− お金を渡す・出金`;
-        } else {
-          inChip.innerHTML = `<span class="ms chip-check">check</span>＋ お金を追加（もらった・入金）`;
-          outChip.innerHTML = `<span class="ms chip-check">check</span>− お金を使った（買い物・支出）`;
-        }
-      }
-
-      const syncKbRow = document.getElementById("add-money-sync-kb-row");
-      if (syncKbRow) syncKbRow.classList.toggle("hidden", addMoneyWallet !== "real");
-
-      document.querySelectorAll("#add-money-wallet-chips .m3-chip").forEach((c) => {
-        c.classList.toggle("active", c.dataset.moneyWallet === addMoneyWallet);
-      });
-      document.querySelectorAll("#add-money-dir-chips .m3-chip").forEach((c) => {
-        c.classList.toggle("active", c.dataset.moneyDir === addMoneyDir);
-      });
-    }
-
-    function openAddMoneySheet(defaultWallet = "real") {
-      const me = currentUser();
-      const isParent = me.role === "parent";
-      // 子どもが「おうち口座」ボタンを押したときは写真管理シート（「親からお金をもらう」）を開く
-      if (!isParent && defaultWallet === "app") {
-        openCashoutSheet("withdraw");
-        return;
-      }
-      addMoneyWallet = isParent ? defaultWallet : "real";
-      addMoneyDir = "in";
-      pendingAddMoneyPhoto = null;
-      const photoInput = document.getElementById("add-money-photo");
-      if (photoInput) photoInput.value = "";
-      const prevWrap = document.getElementById("add-money-photo-preview-wrap");
-      if (prevWrap) prevWrap.classList.add("hidden");
-
-      document.getElementById("add-money-sheet-title").textContent =
-        addMoneyWallet === "app" ? "📷 家族のおうち口座（預かり・受け渡し）" : "👛 財布の現金を記録";
-      document.getElementById("add-money-amount").value = "";
-      document.getElementById("add-money-memo").value = "";
-      const kbChk = document.getElementById("add-money-sync-kb");
-      if (kbChk) kbChk.checked = isKakeiboBalanceSyncEnabled();
-      syncAddMoneyUi();
-      document.getElementById("sheet-add-money").classList.remove("hidden");
-    }
-
-    document.getElementById("btn-add-app-money").addEventListener("click", () => openAddMoneySheet("app"));
-    const depAppBtn = document.getElementById("btn-deposit-app-money");
-    if (depAppBtn) {
-      depAppBtn.addEventListener("click", () => openCashoutSheet("deposit"));
-    }
-    document.getElementById("btn-add-real-money").addEventListener("click", () => openAddMoneySheet("real"));
-
-    document.getElementById("add-money-photo").addEventListener("change", (e) => {
-      compressPhotoFile(e.target.files[0], (dataUrl) => {
-        pendingAddMoneyPhoto = dataUrl;
-        document.getElementById("add-money-photo-preview").src = pendingAddMoneyPhoto;
-        document.getElementById("add-money-photo-preview-wrap").classList.remove("hidden");
-      });
-    });
-    document.getElementById("btn-remove-add-money-photo").addEventListener("click", () => {
-      pendingAddMoneyPhoto = null;
-      document.getElementById("add-money-photo").value = "";
-      document.getElementById("add-money-photo-preview-wrap").classList.add("hidden");
-    });
-
-    document.querySelectorAll("#add-money-wallet-chips .m3-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        if (currentUser().role !== "parent" && chip.dataset.moneyWallet === "app") return;
-        addMoneyWallet = chip.dataset.moneyWallet;
-        document.getElementById("add-money-sheet-title").textContent =
-          addMoneyWallet === "app" ? "📷 家族のおうち口座（預かり・受け渡し）" : "👛 財布の現金を記録";
-        syncAddMoneyUi();
-      });
-    });
-
+    // ホーム：自分のお金を記録・変更（増やす／減らす／金額を直接設定）
     document.querySelectorAll("#add-money-dir-chips .m3-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         addMoneyDir = chip.dataset.moneyDir;
-        syncAddMoneyUi();
+        syncMyMoneySheetUi();
       });
     });
 
@@ -5017,109 +3956,43 @@
     document.getElementById("add-money-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const me = currentUser();
-      const isParent = me.role === "parent";
-      const amount = Math.round(Number(document.getElementById("add-money-amount").value) || 0);
+      const rawVal = Math.round(Number(document.getElementById("add-money-amount").value) || 0);
       const memo = document.getElementById("add-money-memo").value.trim();
-      if (!Number.isFinite(amount) || amount <= 0) {
-        showSnackbar("1円以上の金額を入力してください");
-        return;
-      }
 
-      if (addMoneyWallet === "app") {
-        if (!isParent) {
-          showSnackbar("おうち口座の残高追加は親（管理者）のみ行えます");
+      if (addMoneyDir === "set") {
+        if (!Number.isFinite(rawVal) || rawVal < 0) {
+          showSnackbar("0円以上の金額を入力してください");
           return;
         }
-        if (!pendingAddMoneyPhoto) {
-          showSnackbar("お金を預かるとき・渡すときは証拠写真を撮ってください📷");
-          return;
-        }
-        const targetId = document.getElementById("add-money-target-member").value || me.id;
-        const targetUser = state.users[targetId] || me;
-        const curBal = Number(targetUser.balance) || 0;
-        if (addMoneyDir === "out" && curBal < amount) {
-          showSnackbar(`${targetUser.name}のおうち口座残高が不足しています`);
-          return;
-        }
-
-        const directCoId = uid("co");
-        state.cashouts.unshift({
-          id: directCoId,
-          kind: "direct",
-          directDir: addMoneyDir,
-          fromId: targetUser.id,
-          method: addMoneyDir === "in" ? "親が現金預かり" : "親から現金手渡し",
-          amount,
-          memo,
-          status: "completed",
-          placedPhoto: pendingAddMoneyPhoto,
-          placedNote:
-            memo ||
-            (addMoneyDir === "in"
-              ? `${me.name}が現金を預かりました`
-              : `${me.name}が現金を渡しました`),
-          placedAt: Date.now(),
-          createdAt: Date.now()
-        });
-
-        targetUser.balance = addMoneyDir === "in" ? curBal + amount : curBal - amount;
-        if (addMoneyDir === "out" && targetUser.id !== me.id) {
-          targetUser.realCash = (Number(targetUser.realCash) || 0) + amount;
-          addTransaction(
-            targetUser.id,
-            "in",
-            "account_balance_wallet",
-            memo || `${me.name}からもらった現金`,
-            "👛 財布の現金（証拠写真あり）",
-            amount,
-            { cashoutId: directCoId, isTransfer: true }
-          );
-        }
-        addTransaction(
-          targetUser.id,
-          addMoneyDir,
-          addMoneyDir === "in" ? "savings" : "local_atm",
-          memo || (addMoneyDir === "in" ? `${me.name}にお金を預けました` : `${me.name}からお金をもらいました`),
-          "🏧 おうち口座（証拠写真あり）",
-          amount,
-          { cashoutId: directCoId, isTransfer: addMoneyDir === "out" }
-        );
-
-        pendingAddMoneyPhoto = null;
+        me.balance = Math.min(10000000, rawVal);
         document.getElementById("sheet-add-money").classList.add("hidden");
         await persistHouseToCloud();
         playCoinSound();
         renderAll();
-        showSnackbar(
-          `証拠写真つきで ${targetUser.name}のおうち口座に ${addMoneyDir === "in" ? "+" : "-"}${fmt(amount)}円 を記録しました！`
-        );
+        showSnackbar(`自分のお金を ${fmt(me.balance)}円 に設定しました！`);
         return;
       }
 
-      // 自分の財布の現金（リアルのお金）
-      const curReal = Number(me.realCash) || 0;
-      if (addMoneyDir === "out" && curReal < amount) {
-        showSnackbar("財布の現金が不足しています");
+      if (!Number.isFinite(rawVal) || rawVal <= 0) {
+        showSnackbar("1円以上の金額を入力してください");
         return;
       }
-      me.realCash = addMoneyDir === "in" ? curReal + amount : curReal - amount;
-      const cleanLabel = memo || (addMoneyDir === "in" ? "現金収入" : "現金支出");
-      addTransaction(
-        me.id,
-        addMoneyDir,
-        "account_balance_wallet",
-        cleanLabel,
-        "👛 財布の現金",
-        amount,
-        pendingAddMoneyPhoto ? { photo: pendingAddMoneyPhoto } : null
-      );
+
+      const curBal = Number(me.balance) || 0;
+      if (addMoneyDir === "out" && curBal < rawVal) {
+        showSnackbar("自分のお金が不足しています");
+        return;
+      }
+
+      me.balance = addMoneyDir === "in" ? Math.min(10000000, curBal + rawVal) : curBal - rawVal;
+      const cleanLabel = memo || (addMoneyDir === "in" ? "収入" : "支出");
 
       // 家計簿ノートへ自動1行追記（チェックON時）
       const syncKb = document.getElementById("add-money-sync-kb");
       if (syncKb && syncKb.checked) {
         const active = getActiveKakeiboNote();
         if (active) {
-          const kbLine = addMoneyDir === "in" ? `${cleanLabel} +${amount}` : `${cleanLabel} ${amount}`;
+          const kbLine = addMoneyDir === "in" ? `${cleanLabel} +${rawVal}` : `${cleanLabel} ${rawVal}`;
           const prefix = active.content && !active.content.endsWith("\n") ? "\n" : "";
           active.content = (active.content || "") + prefix + kbLine;
           active.updatedAt = Date.now();
@@ -5131,19 +4004,11 @@
         }
       }
 
-      pendingAddMoneyPhoto = null;
       document.getElementById("sheet-add-money").classList.add("hidden");
       await persistHouseToCloud();
       playCoinSound();
       renderAll();
-      showSnackbar(`👛 財布の現金に ${addMoneyDir === "in" ? "+" : "-"}${fmt(amount)}円 を記録しました！`);
-    });
-
-    document.querySelectorAll("#history-filters .m3-chip").forEach((b) => {
-      b.addEventListener("click", () => {
-        activeHistoryFilter = b.dataset.filter;
-        renderHistoryTab();
-      });
+      showSnackbar(`自分のお金に ${addMoneyDir === "in" ? "+" : "-"}${fmt(rawVal)}円 を反映しました！`);
     });
 
     // 設定モーダル：学生／大人切替＆その他入力（子どもによる勝手な親昇格を防止）
@@ -5224,7 +4089,7 @@
       }
       askConfirmDelete(
         "家のデータを初期状態に戻しますか？",
-        "家族全員のおうち口座残高・財布の現金・お手伝い・履歴をすべて0円・空にリセットします。この操作は取り消せません。",
+        "家族全員の自分のお金・お知らせ・お手伝い・履歴をすべて0円・空にリセットします。この操作は取り消せません。",
         async () => {
           Object.values(state.users).forEach((u) => {
             u.balance = 0;
@@ -5233,6 +4098,7 @@
             u.totalEarned = 0;
           });
           state.quests = [];
+          state.notices = [];
           state.requests = [];
           state.cashouts = [];
           state.transactions = [];

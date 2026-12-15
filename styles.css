@@ -679,7 +679,7 @@ textarea {
   background: var(--md-surface-card);
   border-top: 1px solid var(--md-outline-variant);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .m3-nav-item {
@@ -3936,7 +3936,77 @@ textarea {
   line-height: 1.45;
 }
 
-.deposit-badge-pill {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+/* ==================== ホーム：お知らせボード ==================== */
+.notice-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notice-card {
+  background: var(--md-surface-card);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.notice-card.is-important {
+  border-color: var(--md-primary);
+  background: var(--md-surface-card);
+}
+
+.notice-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.notice-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notice-pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.notice-meta {
+  font-size: 12px;
+  color: var(--md-on-surface-variant);
+}
+
+.notice-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  line-height: 1.45;
+}
+
+.notice-body {
+  font-size: 13.5px;
+  color: var(--md-on-surface-variant);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
