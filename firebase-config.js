@@ -1,10 +1,10 @@
 // ============================================================
 // 本番の Google アカウントログイン（Firebase Authentication）設定
-// Project: wakashi (wakashi-c846f) / App: wakashi-web
+// Project: wakashi-system / App: wakashi-web
 // ============================================================
 window.WAKASHI_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyD4K8qo6S5DidYUnb3mC9-mVxg0jGESqnI",
-  authDomain: "wakashi-c846f.firebaseapp.com",
-  projectId: "wakashi-c846f",
-  appId: "1:500524698250:web:58321d6b9ab9d25df8bb73"
+  apiKey: "AIzaSyDIy0gLsFsxujuhYucFb3kdOxuoUd8juE4",
+  authDomain: "wakashi-system.firebaseapp.com",
+  projectId: "wakashi-system",
+  appId: "1:828111879317:web:52df90b772d5a166f1af9c"
 };
