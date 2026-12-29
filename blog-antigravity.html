@@ -179,27 +179,65 @@
     .os-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 10px;
       margin-top: 12px;
     }
-    .os-card {
+    .os-dropdown {
       background: #ffffff;
       border: 1px solid var(--line);
-      padding: 14px 16px;
+      overflow: hidden;
     }
-    .os-card-title {
+    .os-dropdown summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       font-size: 15px;
       font-weight: 700;
       color: var(--blue);
-      margin: 0 0 6px;
+      user-select: none;
     }
-    .os-card ol, .os-card ul {
-      margin: 0;
-      padding-left: 20px;
+    .os-dropdown summary::-webkit-details-marker {
+      display: none;
+    }
+    .os-summary-hint {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .os-chevron {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--blue);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .os-dropdown[open] .os-chevron {
+      transform: rotate(180deg);
+    }
+    .os-dropdown-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-soft);
+    }
+    .os-mini-step {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      padding: 10px 14px;
       font-size: 14.5px;
+      margin-top: 10px;
     }
-    .os-card li {
-      margin-bottom: 4px;
+    .os-mini-arrow {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--blue);
+      line-height: 1.1;
+      padding: 4px 0 0;
+      user-select: none;
     }
     .shot-figure {
       margin: 14px 0 4px;
@@ -354,32 +392,52 @@
 
         <div class="flow-step">
           <span class="step-badge">STEP 3</span>
-          <h3>端末ごとの入れ方（Windows / Mac / モバイル）</h3>
+          <h3>端末ごとの入れ方（押すと表示されます）</h3>
+          <p style="margin-bottom: 8px; font-size: 14.5px; color: var(--muted);">
+            お使いの端末（Windows / Mac / モバイル）を押すと、順番どおりの手順が開きます。
+          </p>
           <div class="os-grid">
-            <div class="os-card">
-              <div class="os-card-title">Windows のやり方（Windows 10 64bit / 11）</div>
-              <ol>
-                <li>ダウンロード画面で <strong>Windows</strong> タブを選び、<strong>「x64 版をダウンロード」</strong>をクリック（ARM64版もあり）。</li>
-                <li>ダウンロードした <code>.exe</code> ファイルをダブルクリックして、「次へ」を押しながらインストールします。</li>
-              </ol>
-            </div>
+            <details class="os-dropdown">
+              <summary>
+                <span>Windows のやり方 <span class="os-summary-hint">（押すと表示されます）</span></span>
+                <span class="os-chevron" aria-hidden="true">▼</span>
+              </summary>
+              <div class="os-dropdown-body">
+                <div class="os-mini-step">1. ダウンロード画面で <strong>Windows</strong> タブを選び、<strong>「x64 版をダウンロード」</strong>をクリック（ARM64版もあり）。</div>
+                <div class="os-mini-arrow" aria-hidden="true">↓</div>
+                <div class="os-mini-step">2. ダウンロードした <code>.exe</code> ファイルをダブルクリックして開く。</div>
+                <div class="os-mini-arrow" aria-hidden="true">↓</div>
+                <div class="os-mini-step">3. 「次へ」を押しながら画面の案内に従ってインストール完了。</div>
+              </div>
+            </details>
 
-            <div class="os-card">
-              <div class="os-card-title">Mac のやり方（macOS 13 Ventura 以降）</div>
-              <ol>
-                <li>ダウンロード画面で <strong>macOS</strong> タブを選び、M1〜M4のMacは<strong>「Apple Silicon 版」</strong>（それ以外は「Intel 版」）をダウンロードします。</li>
-                <li><code>Antigravity.dmg</code> を開き、アイコンを <strong>Applications</strong> フォルダへドラッグして入れます。</li>
-              </ol>
-            </div>
+            <details class="os-dropdown">
+              <summary>
+                <span>Mac のやり方 <span class="os-summary-hint">（押すと表示されます）</span></span>
+                <span class="os-chevron" aria-hidden="true">▼</span>
+              </summary>
+              <div class="os-dropdown-body">
+                <div class="os-mini-step">1. ダウンロード画面で <strong>macOS</strong> タブを選び、M1〜M4のMacは<strong>「Apple Silicon 版」</strong>（それ以外は「Intel 版」）をダウンロード。</div>
+                <div class="os-mini-arrow" aria-hidden="true">↓</div>
+                <div class="os-mini-step">2. ダウンロードした <code>Antigravity.dmg</code> を開く。</div>
+                <div class="os-mini-arrow" aria-hidden="true">↓</div>
+                <div class="os-mini-step">3. アイコンを <strong>Applications</strong> フォルダへドラッグしてインストール完了。</div>
+              </div>
+            </details>
 
-            <div class="os-card">
-              <div class="os-card-title">モバイルのやり方（Android 14以降 / iPhone・iPadOS 26以降）</div>
-              <ol>
-                <li>ダウンロード画面の <strong>Android</strong> / <strong>iOS</strong> タブ（またはQRコード・Google Play・App Store）から「Google Antigravity」アプリを入れます。</li>
-                <li>アプリを開いてGoogleアカウントでログインし、通知をオンにします。</li>
-                <li>クラウド上で動く「Remote Agents」か、自宅のPCを遠隔操作する「Remote Control」を選んで使えます。</li>
-              </ol>
-            </div>
+            <details class="os-dropdown">
+              <summary>
+                <span>モバイルのやり方 <span class="os-summary-hint">（押すと表示されます）</span></span>
+                <span class="os-chevron" aria-hidden="true">▼</span>
+              </summary>
+              <div class="os-dropdown-body">
+                <div class="os-mini-step">1. ダウンロード画面の <strong>Android</strong> / <strong>iOS</strong> タブ（またはQRコード・ストア）から「Google Antigravity」アプリを入れる。</div>
+                <div class="os-mini-arrow" aria-hidden="true">↓</div>
+                <div class="os-mini-step">2. アプリを開いて Googleアカウントでログインし、通知をオンにする。</div>
+                <div class="os-mini-arrow" aria-hidden="true">↓</div>
+                <div class="os-mini-step">3. クラウドで動く「Remote Agents」か、自宅PCを遠隔操作する「Remote Control」を選んで使う。</div>
+              </div>
+            </details>
           </div>
         </div>
 
