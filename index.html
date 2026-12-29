@@ -570,6 +570,58 @@
     }
     .blog-empty strong { font-size: 16px; }
     .blog-empty span { font-size: 14px; color: var(--muted); }
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .blog-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      padding: 24px 22px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .blog-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue);
+      box-shadow: 0 10px 26px rgba(4, 116, 218, 0.1);
+    }
+    .blog-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .blog-card-tag {
+      background: var(--soft);
+      color: var(--blue);
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .blog-card h3 {
+      margin: 0;
+      font-size: 17.5px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .blog-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      flex: 1;
+    }
+    .blog-card-more {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--blue);
+    }
 
     /* Blue Banner & Footer */
     .contact-band {
@@ -769,9 +821,21 @@
         <input type="search" id="blog-search" class="blog-search-input" placeholder="記事タイトル・キーワードで検索..." aria-label="ブログ記事を検索" />
       </div>
 
-      <div class="blog-empty notch-sm reveal" id="blog-post-grid">
-        <strong>記事はまだありません</strong>
-        <span>現在準備中です。公開までしばらくお待ちください。</span>
+      <div class="blog-grid reveal" id="blog-post-grid">
+        <a href="./blog-wakashi-app.html" class="blog-card notch-sm" data-cat="dev" data-keywords="わかし アプリ お手伝い お小遣い 家計簿 計画表 無料 紹介">
+          <div class="blog-card-meta">
+            <span class="blog-card-tag">アプリ開発</span>
+            <time datetime="2026-12-29">2026.12.29</time>
+          </div>
+          <h3>家族で使えるお小遣い・お手伝い管理アプリ「わかし」を作りました</h3>
+          <p>完全無料（0円）で使える家族向けのお手伝い・お小遣い・計画表・家計簿Webアプリ「わかし」の機能や特徴を紹介します。</p>
+          <span class="blog-card-more">記事を読む →</span>
+        </a>
+      </div>
+
+      <div class="blog-empty notch-sm" id="blog-empty-msg" style="display: none;">
+        <strong>該当する記事がありません</strong>
+        <span>条件を変えて検索してみてください。</span>
       </div>
     </div>
   </section>
@@ -868,12 +932,17 @@
       var searchInput = document.getElementById("blog-search");
       function filterPosts() {
         var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        var visibleCount = 0;
         document.querySelectorAll("#blog-post-grid [data-cat]").forEach(function (card) {
           var catOk = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
           var text = (card.textContent + " " + (card.getAttribute("data-keywords") || "")).toLowerCase();
           var qOk = !q || text.indexOf(q) !== -1;
-          card.style.display = catOk && qOk ? "" : "none";
+          var show = catOk && qOk;
+          card.style.display = show ? "" : "none";
+          if (show) visibleCount++;
         });
+        var emptyEl = document.getElementById("blog-empty-msg");
+        if (emptyEl) emptyEl.style.display = visibleCount === 0 ? "flex" : "none";
       }
       document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
