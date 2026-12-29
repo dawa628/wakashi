@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【画像付き】Google Antigravityの入れ方・インストール手順｜わかしの自己紹介ブログ</title>
+  <meta name="description" content="Google Antigravity（アンチグラビティ）をパソコン（Windows / macOS / Linux）に入れる手順を、実際の公式ページのスクリーンショット付きでわかりやすく解説します。" />
+  <link rel="canonical" href="https://wakashi.jp/blog-antigravity-install.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="【画像付き】Google Antigravityの入れ方・インストール手順" />
+  <meta property="og:description" content="Google Antigravityをパソコンに入れる手順を、実際の公式ページのスクリーンショット付きで解説します。" />
+  <meta property="og:url" content="https://wakashi.jp/blog-antigravity-install.html" />
+  <meta property="og:image" content="https://wakashi.jp/ag-download.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "【画像付き】Google Antigravityの入れ方・インストール手順",
+    "description": "Google Antigravity（アンチグラビティ）をパソコン（Windows / macOS / Linux）に入れる手順を、実際の公式ページのスクリーンショット付きでわかりやすく解説します。",
+    "datePublished": "2026-12-29",
+    "dateModified": "2026-12-29",
+    "author": {
+      "@type": "Person",
+      "name": "わかし"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://wakashi.jp/blog-antigravity-install.html"
+    }
+  }
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8433222267343520"
+     crossorigin="anonymous"></script>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0e8dd;
+      --bg-soft: #faf7f2;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #5f6368;
+      --blue: #0474da;
+      --blue-dark: #035eb3;
+      --soft: #eef5fc;
+      --line: #e5ded3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.9;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50% 50% 0 0;
+      background: var(--blue);
+      display: inline-block;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .article-card {
+      background: var(--card);
+      padding: 34px 28px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+    .meta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .tag {
+      background: var(--soft);
+      color: var(--blue);
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+    h1 {
+      margin: 0 0 22px;
+      font-size: 25px;
+      line-height: 1.45;
+    }
+    h2 {
+      margin: 32px 0 12px;
+      font-size: 19px;
+      padding-left: 12px;
+      border-left: 4px solid var(--blue);
+    }
+    p {
+      margin: 0 0 16px;
+      font-size: 15.5px;
+      color: #333333;
+    }
+    ul {
+      margin: 0 0 18px;
+      padding-left: 20px;
+      font-size: 15px;
+      color: #333333;
+    }
+    li { margin-bottom: 8px; }
+    .shot-figure {
+      margin: 20px 0 26px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      padding: 12px;
+    }
+    .shot-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--line);
+    }
+    .shot-figure figcaption {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .step-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .cta-box {
+      margin-top: 28px;
+      padding: 22px;
+      background: var(--soft);
+      border: 1px solid #cfe3f8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 22px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .cta-btn:hover { background: var(--blue-dark); }
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="./" class="brand"><span class="dot"></span>わかし（WAKASHI）</a>
+      <a href="./#blog" class="back-link">← ブログ一覧へ戻る</a>
+    </div>
+
+    <article class="article-card">
+      <div class="meta">
+        <span class="tag">アプリ開発</span>
+        <time datetime="2026-12-29">2026.12.29</time>
+      </div>
+      <h1>【画像付き】Google Antigravityの入れ方・インストール手順</h1>
+
+      <p>
+        前回の記事（<a href="./blog-antigravity.html">Antigravityが楽すぎる件について</a>）で紹介した、GoogleのAI開発ツール<strong>「Google Antigravity」</strong>の入れ方を、実際の公式ページのスクリーンショット付きでまとめました。
+      </p>
+
+      <h2>1. 公式サイトを開く</h2>
+      <p>
+        まずは Google Antigravity の公式サイト（<a href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">https://antigravity.google/</a>）を開きます。トップ画面にある<strong>「Download（ダウンロード）」</strong>ボタンをクリックします。
+      </p>
+      <figure class="shot-figure">
+        <img src="./ag-home.png" alt="Google Antigravity 公式サイトのトップ画面" />
+        <figcaption>Google Antigravity 公式サイト（antigravity.google）</figcaption>
+      </figure>
+
+      <h2>2. 使っているOSに合わせてダウンロードする</h2>
+      <p>
+        ダウンロードページ（<a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a>）が開いたら、自分のパソコンや端末のタブ（macOS / Windows / Linux / Android / iOS）を選んでインストーラーをダウンロードします。
+      </p>
+      <figure class="shot-figure">
+        <img src="./ag-download.png" alt="Google Antigravity のダウンロードページ" />
+        <figcaption>OSごとのダウンロード画面（デスクトップ版・モバイル版・CLIを選択可能）</figcaption>
+      </figure>
+
+      <div class="step-box">
+        <ul>
+          <li><strong>Windows の場合</strong>：Windows 10（64ビット）または Windows 11 に対応しています。「x64 版をダウンロード」（通常のPC）または「ARM64 版をダウンロード」を選び、ダウンロードした <code>.exe</code> ファイルを実行してセットアップウィザード通りに進めます。</li>
+          <li><strong>macOS の場合</strong>：macOS 13（Ventura）以降に対応しています。「Apple Silicon 版」または「Intel 版」の <code>Antigravity.dmg</code> を開き、アイコンを <strong>Applications</strong> フォルダへドラッグします。</li>
+          <li><strong>Linux の場合</strong>：Ubuntu / Debian 向けの <code>.deb</code> パッケージや、Fedora / Arch 向けの <code>.AppImage</code>・<code>.tar.gz</code> が用意されています。</li>
+        </ul>
+      </div>
+
+      <h2>3. スタートガイド（公式手順）と初回ログイン</h2>
+      <p>
+        インストールが終わったら、アプリ一覧から「Google Antigravity」を起動します。公式のスタートガイド（<a href="https://antigravity.google/docs/getting-started" target="_blank" rel="noopener noreferrer">antigravity.google/docs/getting-started</a>）でも、ダウンロードから起動までの流れが確認できます。
+      </p>
+      <figure class="shot-figure">
+        <img src="./ag-setup.png" alt="Google Antigravity 公式スタートガイドの画面" />
+        <figcaption>公式スタートガイド（Windows 向けのダウンロード・セットアップ案内）</figcaption>
+      </figure>
+
+      <div class="step-box">
+        <ul>
+          <li><strong>Googleアカウントでサインイン</strong>：初回起動時にブラウザが開くので、自分の Google アカウントでログインします。</li>
+          <li><strong>作業スタイルの選択</strong>：「ソフトウェアエンジニアリング」「ナレッジワーク」「デザイン」など近いものを選びます（あとから設定でいつでも変更できます）。</li>
+          <li><strong>利用規約の確認</strong>：利用規約とデータの使用を確認して完了すると、すぐにチャット画面からAIに作業をお願いできるようになります。</li>
+        </ul>
+      </div>
+
+      <h2>まとめ</h2>
+      <p>
+        インストーラーを入れて Google アカウントでログインするだけなので、数分あればすぐに使い始められます。Webサイト制作やアプリ開発をAIに手伝ってもらいたい人はぜひ試してみてください！
+      </p>
+
+      <div class="cta-box">
+        <div>
+          <strong>公式サイトからダウンロード</strong><br />
+          <span style="font-size: 13.5px; color: var(--muted);">Windows / macOS / Linux / モバイルに対応しています。</span>
+        </div>
+        <a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer" class="cta-btn">ダウンロードページへ →</a>
+      </div>
+    </article>
+
+    <footer>
+      <a href="./">トップページ</a>
+      <a href="./app.html">アプリ</a>
+      <a href="./about.html">運営者情報</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
+    </footer>
+  </div>
+</body>
+</html>
