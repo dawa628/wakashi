@@ -1,1579 +1,228 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#F7F8FA" />
-  <title>【完全無料】わかし｜お手伝いや子供のお金をデジタルで管理してみませんか？（お小遣い帳・家計簿）</title>
-  <meta name="description" content="お手伝いや子供のお金をデジタルで管理してみませんか？初期費用・月額0円の完全無料で使えるお手伝い・自分のお金管理・家族のお知らせ・計画表・シンプル家計簿Webアプリ「わかし」。" />
-  <meta name="keywords" content="お手伝い,子供のお金 デジタル管理,お手伝い アプリ 完全無料,お手伝い表,お手伝い申請,お小遣い帳 アプリ 無料,お小遣い管理,ごほうび表,家計簿 シンプル 無料,家システム,わかし" />
-  <meta name="robots" content="index, follow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>わかしブログ｜お手伝い・お小遣い教育・家族の家計管理（wakashi.jp）</title>
+  <meta name="description" content="「わかし」公式ブログ。子どもが自分からお手伝いを始める工夫、小学生・中学生のお小遣いの決め方、親子で楽しむシンプル家計簿や家族の計画術を発信しています。" />
   <link rel="canonical" href="https://wakashi.jp/" />
-  <!-- OGP（X・LINE等でURL共有したときのカード表示） -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://wakashi.jp/" />
-  <meta property="og:site_name" content="わかし（完全無料）" />
-  <meta property="og:title" content="【完全無料】お手伝いや子供のお金をデジタルで管理してみませんか？｜わかし" />
-  <meta property="og:description" content="ずっと完全無料。お手伝い管理・自分のお金管理・家族のお知らせ・計画表・シンプル家計簿が1つに。" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8433222267343520"
      crossorigin="anonymous"></script>
-  <!-- Google検索向け構造化データ（WebApplication + FAQPage） -->
-  <script type="application/ld+json">
-    [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "わかし - お手伝いや子供のお金をデジタルで管理（完全無料）",
-        "url": "https://wakashi.jp/",
-        "alternateName": ["わかし", "お手伝いアプリ わかし", "お手伝い申請アプリ", "わかし ホームシステム"],
-        "applicationCategory": "LifestyleApplication",
-        "operatingSystem": "Android, iOS, Web",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "JPY"
-        },
-        "keywords": "お手伝い,子供のお金,デジタル管理,完全無料,お手伝い アプリ 無料,お手伝い表,お小遣い帳,家計簿 シンプル,わかし",
-        "description": "お手伝いや子供のお金をデジタルで管理してみませんか？完全無料で使えるお手伝い申請・家族のお知らせ・計画表・計算メモ家計簿Webアプリ。"
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "「わかし」は完全無料で使えますか？課金はありますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "はい、登録から家族全員での共有までずっと完全無料（0円）です。月額料金やアプリ内課金は一切ありません。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "お手伝いや自分のお金、家族のお知らせはどう管理できますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "ホーム画面で自分のお金と家族のお知らせをひと目で確認でき、お手伝いタブでお手伝いの募集・完了報告・承認や金額交渉をリアルタイムに共有できます。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "シンプルなお小遣い帳や家計簿アプリとしても使えますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "はい。1行ごとに自動で計算・カテゴリ分類されるメモ帳電卓風のシンプル家計簿を搭載しており、お手伝い収入や日々の支出をかんたんに記録できます。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "iPhoneとAndroidなど、家族の別々のスマホで共有できますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "はい。WebアプリなのでiPhone・Android・PCどれでも使え、Googleログイン後に家の招待コードを共有するだけで家族全員のデータがクラウドでリアルタイム同期されます。"
-            }
-          }
-        ]
-      }
-    ]
-  </script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=46" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0e8dd;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #5f6368;
+      --blue: #0474da;
+      --soft: #eef5fc;
+      --line: #e5ded3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50% 50% 0 0;
+      background: var(--blue);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .hero-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+    }
+    .hero-card h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+    .hero-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .cat-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .post-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .post-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(4, 116, 218, 0.12);
+    }
+    .post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .post-tag {
+      background: var(--soft);
+      color: var(--blue);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .post-card h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+    .post-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      flex: 1;
+    }
+    .post-read {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-  <!-- =================================================================
-       LANDING VIEW（ログイン前の最初の表示：shofudosan.jp オマージュ）
-       ================================================================= -->
-  <div id="landing-view" class="lp-root">
-    <!-- 1. ファーストビュー（左右非対称 35:65 / 固定ヘッダーなし） -->
-    <section class="lp-hero" id="lp-top">
-      <!-- 左カラム（ベージュ面） -->
-      <div class="lp-hero-left">
-        <a href="#lp-top" class="lp-brand">
-          <span class="lp-arch-mark" aria-hidden="true"></span>
-          <span class="lp-brand-text">
-            <strong>わかし</strong>
-            <span>WAKASHI HOME SYSTEM</span>
-          </span>
-        </a>
-
-        <div class="lp-hero-copy">
-          <div class="lp-free-badge">✨ 完全無料・登録も家族共有もずーっと0円</div>
-          <h1>
-            お手伝いや子供のお金を<br />
-            デジタルで管理して<br />
-            みませんか？
-          </h1>
-          <p class="lp-hero-lead">
-            お手伝い管理・自分のお金・家族のお知らせ・計画表・シンプル家計簿まで1つに。初期費用・月額料金なしの完全無料ホームシステムです。
-          </p>
-          <p class="lp-en-sub">100% FREE FAMILY DIGITAL MONEY &amp; CHORE SYSTEM</p>
-
-          <div class="lp-hero-cta">
-            <button type="button" class="lp-google-btn" data-google-login>
-              <svg class="google-g-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-              </svg>
-              <span>Googleアカウントではじめる（完全無料）</span>
-            </button>
-            <span class="lp-free-note">※ 課金・有料プランなし。iPhone / Android / PC どれでも完全無料</span>
-          </div>
-        </div>
-
-        <div class="lp-hero-bottom">
-          <div class="lp-slider-controls">
-            <button type="button" class="lp-circle-btn" id="lp-slide-prev" aria-label="前のスライド">
-              <span class="ms">chevron_left</span>
-            </button>
-            <button type="button" class="lp-circle-btn" id="lp-slide-toggle" aria-label="再生・停止">
-              <span class="ms" id="lp-slide-toggle-icon">pause</span>
-            </button>
-            <button type="button" class="lp-circle-btn" id="lp-slide-next" aria-label="次のスライド">
-              <span class="ms">chevron_right</span>
-            </button>
-          </div>
-          <div class="lp-dotted-line" aria-hidden="true"></div>
-          <a href="#lp-purpose" class="lp-scroll-lead">私たちがつなぐ家族の営み</a>
-        </div>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="./" class="brand"><span class="dot"></span>わかし（WAKASHI）</a>
+      <div class="nav-links">
+        <a href="./app.html">アプリを開く</a>
+        <a href="./guide.html">お役立ちガイド</a>
+        <a href="./about.html">運営者情報</a>
       </div>
+    </div>
 
-      <!-- 右カラム（大型ビジュアルスライダー＋右下縦並び白ナビ） -->
-      <div class="lp-hero-right">
-        <div class="lp-visual-frame" id="lp-visual-frame">
-          <!-- スライド1 -->
-          <div class="lp-slide active" data-slide="0">
-            <div class="lp-art art-scene-1">
-              <div class="art-concept-emblem">
-                <span class="ms">home_work</span>
-                <p>WAKASHI HOME SYSTEM</p>
-              </div>
-            </div>
-            <div class="lp-slide-overlay-left">
-              <div class="lp-mini-thumb"><span class="ms">account_balance_wallet</span></div>
-              <div class="lp-caption-stack">
-                <span class="lp-blue-band">お手伝いや子供のお金をデジタルで管理。</span>
-                <span class="lp-blue-band">登録も家族共有もずっと完全無料のホームシステム。</span>
-                <span class="lp-slide-place">01 / 100% FREE DIGITAL MONEY</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- スライド2 -->
-          <div class="lp-slide" data-slide="1">
-            <div class="lp-art art-scene-2">
-              <div class="art-concept-emblem">
-                <span class="ms">handshake</span>
-                <p>FAMILY NEGOTIATION</p>
-              </div>
-            </div>
-            <div class="lp-slide-overlay-left">
-              <div class="lp-mini-thumb"><span class="ms">handshake</span></div>
-              <div class="lp-caption-stack">
-                <span class="lp-blue-band">承認も、ボーナスも、ちょっとした交渉も。</span>
-                <span class="lp-blue-band">親子のやり取りが楽しくなるお手伝い申請。</span>
-                <span class="lp-slide-place">02 / NEGOTIATION</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- スライド3 -->
-          <div class="lp-slide" data-slide="2">
-            <div class="lp-art art-scene-3">
-              <div class="art-concept-emblem">
-                <span class="ms">campaign</span>
-                <p>FAMILY BOARD &amp; PLAN</p>
-              </div>
-            </div>
-            <div class="lp-slide-overlay-left">
-              <div class="lp-mini-thumb"><span class="ms">campaign</span></div>
-              <div class="lp-caption-stack">
-                <span class="lp-blue-band">家族のお知らせも、お出かけの計画表も。</span>
-                <span class="lp-blue-band">シンプル家計簿と連動して誰でもすぐ使える。</span>
-                <span class="lp-slide-place">03 / NOTICE &amp; KAKEIBO</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 右下：白矩形ボタン縦並びナビ（shofudosan.jp 特徴パーツ） -->
-          <nav class="lp-floating-nav" aria-label="ページ内ナビゲーション">
-            <a href="#lp-purpose" class="lp-nav-rect">私たちについて</a>
-            <a href="#lp-features" class="lp-nav-rect">3つの仕組み</a>
-            <a href="./blog.html" class="lp-nav-rect">わかしブログ</a>
-            <button type="button" class="lp-nav-rect lp-nav-rect-accent" data-google-login>Googleログイン</button>
-          </nav>
-        </div>
-      </div>
+    <section class="hero-card">
+      <h1>わかしブログ</h1>
+      <p>お手伝い・お小遣い教育・家族の計画表・シンプル家計簿の活用アイデアを発信しています。</p>
     </section>
 
-    <!-- 2. Our Purpose（私たちの想い：青空グラデーション＋下端アーチ） -->
-    <section class="lp-purpose" id="lp-purpose">
-      <div class="lp-purpose-inner">
-        <p class="lp-kicker">( 私たちの想い )</p>
-        <h2 class="lp-purpose-lead">
-          「やりなさい」を、<br />
-          「やってみよう」に変える場所。
-        </h2>
-        <p class="lp-purpose-desc">
-          お手伝いも、毎日の勉強も。<br />
-          自分で価値を考えて申請し、家族で相談して決めると、<br />
-          いつもの日常が少し誇らしい物語になります。
-        </p>
-        <button type="button" class="lp-pill-cta" data-google-login>
-          <span>Googleアカウントではじめる（完全無料）</span>
-          <span class="lp-cta-dot"><span class="ms">arrow_forward</span></span>
-        </button>
+    <div class="cat-bar" id="blog-cat-bar">
+      <button type="button" class="cat-btn active" data-cat="all">すべて</button>
+      <button type="button" class="cat-btn" data-cat="chore">お手伝い</button>
+      <button type="button" class="cat-btn" data-cat="money">お小遣い</button>
+      <button type="button" class="cat-btn" data-cat="kakeibo">家計簿</button>
+    </div>
+
+    <div class="post-grid" id="blog-post-grid">
+      <div class="post-card" style="grid-column: 1 / -1; text-align: center; padding: 40px 24px; cursor: default;">
+        <h2>記事はまだありません</h2>
+        <p>現在、記事を準備中です。公開までしばらくお待ちください。</p>
       </div>
-      <div class="lp-arch-divider" aria-hidden="true"></div>
-    </section>
+    </div>
 
-    <!-- 3. Our Features（3つの仕組み：ミニアーチ見出し＋ライトベージュ横長カード） -->
-    <section class="lp-section" id="lp-features">
-      <div class="lp-container">
-        <div class="lp-sec-head">
-          <div class="lp-en-eyebrow">
-            <span class="lp-mini-arch"></span>
-            <span>Our Features</span>
-          </div>
-          <h2 class="lp-sec-title">お手伝いや子供のお金をデジタルで管理する3つの仕組み</h2>
-          <p class="lp-sec-copy">
-            お手伝いから自分のお金管理、家族のお知らせ・計画表・家計簿までシンプルにまとまっているから、完全無料（ずーっと0円）ですぐに始められます。
-          </p>
-        </div>
-
-        <div class="lp-dotted-hr" aria-hidden="true"></div>
-
-        <div class="lp-feature-cards">
-          <article class="lp-feature-card">
-            <div class="lp-feature-body">
-              <div class="lp-feature-icon"><span class="ms">handshake</span></div>
-              <h3>01. お手伝い＆金額交渉</h3>
-              <p>
-                子どもから「お風呂掃除＋排水溝まで磨いたから150円どう？」と提案。
-                親は承認・ボーナス上乗せ・金額交渉の3択で楽しく返信でき、自分のお金に反映されます。
-              </p>
-            </div>
-            <div class="lp-feature-side-visual v1">
-              <span>+150円</span>
-              <small>交渉・ボーナス対応</small>
-            </div>
-          </article>
-
-          <article class="lp-feature-card">
-            <div class="lp-feature-body">
-              <div class="lp-feature-icon"><span class="ms">campaign</span></div>
-              <h3>02. 家族のお知らせ＆家の計画表</h3>
-              <p>
-                ホーム画面の「お知らせ」で家族への連絡を共有したり、旅行やイベントのスケジュール・予算を「計画表」でみんなで楽しく作れます。
-              </p>
-            </div>
-            <div class="lp-feature-side-visual v2">
-              <span>お知らせ</span>
-              <small>家族でリアルタイム共有</small>
-            </div>
-          </article>
-
-          <article class="lp-feature-card">
-            <div class="lp-feature-body">
-              <div class="lp-feature-icon"><span class="ms">calculate</span></div>
-              <h3>03. 自分のお金＆シンプル計算メモ家計簿</h3>
-              <p>
-                お手伝い収入や日々の支出を、メモ帳のように1行ずつ書くだけで自動計算。
-                家族みんなでの共有ノートや自分だけの家計簿ノートも自由に切り替えられます。
-              </p>
-            </div>
-            <div class="lp-feature-side-visual v3">
-              <span>家計簿</span>
-              <small>メモするだけで自動計算</small>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Scenes（50:50 交互2分割大型カード：ライトベージュ＆ペールグリーン） -->
-    <section class="lp-section lp-scenes-section" id="lp-scenes">
-      <div class="lp-container">
-        <div class="lp-sec-head">
-          <div class="lp-en-eyebrow">
-            <span class="lp-mini-arch"></span>
-            <span>Daily Scenes</span>
-          </div>
-          <h2 class="lp-sec-title">こんな毎日が生まれます</h2>
-        </div>
-
-        <div class="lp-split-card">
-          <div class="lp-split-text bg-cream">
-            <span class="lp-split-tag">SCENE 01 / STUDY &amp; CHORES</span>
-            <h3>「勉強しなさい」の代わりに、<br />子どもからお手伝い申請が届く。</h3>
-            <p>
-              お手伝いや毎日の勉強も、写真と一言アピールを添えて申請。
-              頑張りがすぐ可視化される家システムだから、毎日自分から動きたくなります。
-            </p>
-            <div class="lp-cross-badge">
-              <span>子ども</span>
-              <span class="lp-mini-arch"></span>
-              <span>親</span>
-            </div>
-          </div>
-          <div class="lp-split-visual sv-1">
-            <div class="sv-icon-circle"><span class="ms">fact_check</span></div>
-          </div>
-        </div>
-
-        <div class="lp-split-card reverse">
-          <div class="lp-split-visual sv-2">
-            <div class="sv-icon-circle"><span class="ms">diversity_3</span></div>
-          </div>
-          <div class="lp-split-text bg-sage">
-            <span class="lp-split-tag">SCENE 02 / HOME SYSTEM</span>
-            <h3>家族みんなの「家を作る・家に入る」で<br />ちいさなホームシステムが完成。</h3>
-            <p>
-              招待コードで家族がつながれば、きょうだい間の助け合い送金も、
-              親へのリクエストも、まるごと1つのホームシステムで楽しめます。
-            </p>
-            <div class="lp-cross-badge">
-              <span>家を作る</span>
-              <span class="lp-mini-arch"></span>
-              <span>家に入る</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="lp-wide-cta-wrap" style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
-          <a href="./blog.html" class="lp-wide-cta" style="background:#ffffff; color:#0474da; border:1px solid #0474da;">
-            <span>わかしブログを読む</span>
-            <span class="lp-cta-dot" style="background:#0474da; color:#fff;"><span class="ms">article</span></span>
-          </a>
-          <a href="./guide.html" class="lp-wide-cta" style="background:#ffffff; color:#0474da; border:1px solid #0474da;">
-            <span>お手伝い＆お小遣い管理ガイド</span>
-            <span class="lp-cta-dot" style="background:#0474da; color:#fff;"><span class="ms">menu_book</span></span>
-          </a>
-          <button type="button" class="lp-wide-cta" data-google-login>
-            <span>Googleアカウントで「わかし」をはじめる（完全無料）</span>
-            <span class="lp-cta-dot"><span class="ms">arrow_forward</span></span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4.5. FAQ（よくある質問：お手伝い・お小遣い帳・家計簿のSEO強化） -->
-    <section class="lp-section lp-faq-section" id="lp-faq">
-      <div class="lp-container">
-        <div class="lp-sec-head">
-          <div class="lp-en-eyebrow">
-            <span class="lp-mini-arch"></span>
-            <span>Q &amp; A</span>
-          </div>
-          <h2 class="lp-sec-title">お手伝いアプリ「わかし」よくある質問</h2>
-        </div>
-
-        <div class="lp-faq-list">
-          <details class="lp-faq-item" open>
-            <summary>本当に完全無料で使えますか？有料プランや課金はありますか？</summary>
-            <p>はい、登録から家族全員での共有までずっと完全無料（0円）で使えます。初期費用・月額料金・アプリ内課金は一切ありません。</p>
-          </details>
-          <details class="lp-faq-item">
-            <summary>どんな機能が入っていますか？</summary>
-            <p>ホーム（自分のお金・家族のお知らせ）、お手伝い（募集・完了報告・承認・金額交渉）、家の計画表（旅行や予定の作成）、シンプル計算メモ家計簿の4つが1つにまとまっています。</p>
-          </details>
-          <details class="lp-faq-item">
-            <summary>シンプルなお小遣い帳・家計簿アプリとしても使えますか？</summary>
-            <p>はい。メモ帳のように「ラーメン 980」「お手伝い 200」「お菓子 150×2」と書くだけで1行ごとに自動計算・カテゴリ集計されるシンプル家計簿を内蔵しています。</p>
-          </details>
-          <details class="lp-faq-item">
-            <summary>iPhoneとAndroidなど、家族の別々のスマホで共有できますか？</summary>
-            <p>はい。インストール不要のWebホームシステムなので、iPhone・Android・PCのどれからでも利用でき、家の招待コードを入れるだけで家族全員のデータがクラウドでリアルタイム同期されます。</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. フッター（左右50:50） -->
-    <footer class="lp-footer">
-      <div class="lp-footer-left">
-        <div class="lp-brand">
-          <span class="lp-arch-mark" aria-hidden="true"></span>
-          <span class="lp-brand-text">
-            <strong>わかし</strong>
-            <span>WAKASHI HOME SYSTEM</span>
-          </span>
-        </div>
-        <div class="lp-footer-links">
-          <a href="#lp-purpose">私たちについて</a>
-          <a href="#lp-features">3つの仕組み</a>
-          <a href="#lp-scenes">体験シーン</a>
-          <a href="./blog.html">わかしブログ</a>
-          <a href="./guide.html">お役立ちガイド</a>
-          <a href="./about.html">運営者情報・お問い合わせ</a>
-          <a href="./privacy.html">プライバシーポリシー</a>
-          <button type="button" class="lp-footer-login" data-google-login>ログイン</button>
-        </div>
-        <p class="lp-copyright">© 2026 WAKASHI. All Rights Reserved.</p>
-      </div>
-      <div class="lp-footer-right">
-        <div class="lp-footer-visual">
-          <p>お手伝いや子供のお金を、<br />デジタルで管理してみませんか？（完全無料）</p>
-        </div>
-      </div>
+    <footer>
+      <a href="./app.html">アプリを開く</a>
+      <a href="./guide.html">お役立ちガイド</a>
+      <a href="./about.html">運営者情報・お問い合わせ</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
     </footer>
   </div>
 
-  <!-- =================================================================
-       ONBOARDING VIEW（ステップ式：生年月日 → 年齢・学生 → 家を作る/入る選択 → 各専用画面）
-       ================================================================= -->
-  <div id="onboarding-view" class="onb-root hidden">
-    <div class="onb-container onb-narrow">
-      <div class="onb-top">
-        <div class="onb-user-pill">
-          <span class="onb-avatar" id="onb-avatar">G</span>
-          <div>
-            <div class="onb-user-name" id="onb-user-name">Googleユーザー</div>
-            <div class="onb-user-email" id="onb-user-email">example@gmail.com</div>
-          </div>
-        </div>
-        <button type="button" class="m3-text-btn" id="btn-onb-logout">ログアウト</button>
-      </div>
-
-      <!-- ステップ進捗バー -->
-      <div class="onb-progress-wrap">
-        <div class="m3-progress-track">
-          <div class="m3-progress-bar" id="onb-progress-bar" style="width: 25%; background: var(--md-primary);"></div>
-        </div>
-        <span class="onb-step-count" id="onb-step-count">ステップ 1 / 4</span>
-      </div>
-
-      <!-- STEP 1: 表示名・生年月日 -->
-      <div class="m3-surface-card onb-step-card" id="onb-step-1">
-        <h1 class="onb-title">わかしへようこそ</h1>
-        <p class="onb-sub" id="onb-birthday-hint">まず、表示名と生年月日を教えてください。</p>
-
-        <form id="onb-form-step1" class="m3-form" style="margin-top: 18px;">
-          <div class="field-group">
-            <label for="onb-nickname">表示名</label>
-            <input type="text" id="onb-nickname" class="m3-field" placeholder="例：レン" maxlength="20" required />
-          </div>
-          <div class="field-group">
-            <label for="onb-birthday">生年月日</label>
-            <input type="date" id="onb-birthday" class="m3-field" min="1920-01-01" max="2026-12-31" required />
-            <span class="card-sub">※誕生日が来ると年齢が自動で更新されます</span>
-          </div>
-          <button type="submit" class="m3-btn-filled full-width">
-            <span>次へ</span>
-            <span class="ms">arrow_forward</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- STEP 2: 年齢の確認＆学生区分 -->
-      <div class="m3-surface-card onb-step-card hidden" id="onb-step-2">
-        <h1 class="onb-title">年齢と学生区分の確認</h1>
-        <p class="onb-sub">生年月日から年齢を自動計算しました。</p>
-
-        <div class="onb-age-display">
-          <span class="onb-age-label">現在の年齢</span>
-          <div class="onb-age-num"><strong id="onb-age-preview">0</strong><span>歳</span></div>
-          <span class="card-sub" id="onb-birthday-preview"></span>
-        </div>
-
-        <div class="field-group" style="margin-top: 18px;">
-          <label>学生ですか？</label>
-          <div class="m3-chip-group" id="onb-group-chips">
-            <button type="button" class="m3-chip active" data-group="student"><span class="ms chip-check">check</span>学生</button>
-            <button type="button" class="m3-chip" data-group="adult"><span class="ms chip-check">check</span>大人（学生ではない）</button>
-          </div>
-        </div>
-
-        <div class="field-group" style="margin-top: 14px;">
-          <label for="onb-detail-select" id="onb-detail-label">区分を選択</label>
-          <select id="onb-detail-select" class="m3-field"></select>
-        </div>
-
-        <div class="field-group hidden" id="onb-other-wrap" style="margin-top: 12px;">
-          <label for="onb-other-input">その他の内容を入力</label>
-          <input type="text" id="onb-other-input" class="m3-field" placeholder="例：フリーター、浪人生、など" maxlength="24" />
-        </div>
-
-        <div class="onb-nav-row">
-          <button type="button" class="m3-btn-outlined" id="btn-onb-back-1">戻る</button>
-          <button type="button" class="m3-btn-filled" id="btn-onb-next-3" style="flex:1;">
-            <span>次へ</span>
-            <span class="ms">arrow_forward</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 3: 「家を作る」「家に入る」ボタンだけ表示 -->
-      <div class="m3-surface-card onb-step-card hidden" id="onb-step-3">
-        <h1 class="onb-title">家をはじめましょう</h1>
-        <p class="onb-sub">新しく家を作るか、家族の招待コードで家に入ってください。</p>
-
-        <div class="onb-choice-stack">
-          <button type="button" class="onb-big-choice primary" id="btn-choose-create">
-            <span class="onb-choice-icon"><span class="ms">add_home</span></span>
-            <span class="onb-choice-text">
-              <strong>家を作る</strong>
-              <small>新しく家族の家を作って招待コードを発行</small>
-            </span>
-            <span class="ms">chevron_right</span>
-          </button>
-
-          <button type="button" class="onb-big-choice" id="btn-choose-join">
-            <span class="onb-choice-icon"><span class="ms">door_open</span></span>
-            <span class="onb-choice-text">
-              <strong>家に入る</strong>
-              <small>家族から聞いた招待コードを入力して参加</small>
-            </span>
-            <span class="ms">chevron_right</span>
-          </button>
-        </div>
-
-        <div class="onb-nav-row">
-          <button type="button" class="m3-btn-outlined full-width" id="btn-onb-back-2">← 年齢・学生区分に戻る</button>
-        </div>
-      </div>
-
-      <!-- STEP 4A: 家を作る専用画面 -->
-      <div class="m3-surface-card onb-step-card hidden" id="onb-step-create">
-        <div class="onb-house-icon primary"><span class="ms">add_home</span></div>
-        <h1 class="onb-title" style="margin-top: 12px;">家を作る</h1>
-        <p class="onb-sub">家の名前を決めると、家族を呼ぶための招待コードが自動発行されます。</p>
-
-        <form id="create-house-form" class="m3-form" style="margin-top: 18px;">
-          <div class="field-group">
-            <label for="create-house-name">家の名前</label>
-            <input type="text" id="create-house-name" class="m3-field" placeholder="例：わが家" maxlength="20" required />
-          </div>
-          <div class="onb-nav-row">
-            <button type="button" class="m3-btn-outlined" id="btn-back-from-create">戻る</button>
-            <button type="submit" class="m3-btn-filled" style="flex:1;">
-              <span class="ms">add_home</span>
-              <span>この名前で家を作る</span>
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- STEP 4B: 家に入る専用画面 -->
-      <div class="m3-surface-card onb-step-card hidden" id="onb-step-join">
-        <div class="onb-house-icon"><span class="ms">door_open</span></div>
-        <h1 class="onb-title" style="margin-top: 12px;">家に入る</h1>
-        <p class="onb-sub">家族が作った家の招待コード（例：WK-4829）を入力してください。</p>
-
-        <form id="join-house-form" class="m3-form" style="margin-top: 18px;">
-          <div class="field-group">
-            <label for="join-house-code">招待コード</label>
-            <input type="text" id="join-house-code" class="m3-field" placeholder="例：WK-4829" maxlength="12" required />
-          </div>
-          <div class="onb-nav-row">
-            <button type="button" class="m3-btn-outlined" id="btn-back-from-join">戻る</button>
-            <button type="submit" class="m3-btn-filled" style="flex:1;">
-              <span class="ms">login</span>
-              <span>この家に入る</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- =================================================================
-       APP VIEW（ログイン後に表示されるモダン Android Material 3 アプリ）
-       ================================================================= -->
-  <div class="m3-app hidden" id="app-view">
-    <!-- ========== Navigation Rail（タブレット・PC） ========== -->
-    <aside class="m3-rail" aria-label="ナビゲーション">
-      <button class="m3-fab rail-fab" id="rail-fab-btn" title="申請・募集">
-        <span class="ms" id="rail-fab-icon">add</span>
-      </button>
-
-      <nav class="rail-nav">
-        <button class="m3-nav-item active" data-tab="tab-home">
-          <span class="nav-pill"><span class="ms">home</span></span>
-          <span class="nav-text">ホーム</span>
-        </button>
-        <button class="m3-nav-item" data-tab="tab-review">
-          <span class="nav-pill">
-            <span class="ms">task_alt</span>
-            <span class="nav-dot hidden" data-review-badge>0</span>
-          </span>
-          <span class="nav-text">お手伝い</span>
-        </button>
-        <button class="m3-nav-item" data-tab="tab-plan">
-          <span class="nav-pill"><span class="ms">calendar_month</span></span>
-          <span class="nav-text">計画表</span>
-        </button>
-        <button class="m3-nav-item" data-tab="tab-kakeibo">
-          <span class="nav-pill"><span class="ms">calculate</span></span>
-          <span class="nav-text">家計簿</span>
-        </button>
-      </nav>
-
-      <div class="rail-bottom">
-        <button class="m3-icon-btn" id="rail-btn-theme" title="テーマ切替">
-          <span class="ms" id="rail-theme-icon">dark_mode</span>
-        </button>
-        <button class="m3-icon-btn" id="rail-btn-settings" title="設定">
-          <span class="ms">settings</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- ========== メインカラム ========== -->
-    <div class="m3-shell">
-      <!-- Top App Bar（Android標準スタイル：タイトル＋右上に丸アバター） -->
-      <header class="m3-topbar">
-        <div class="topbar-title-group">
-          <h1 class="topbar-title" id="topbar-title">わかし</h1>
-        </div>
-
-        <div class="topbar-actions">
-          <button class="m3-icon-btn" id="btn-notify" title="通知 ON/OFF" aria-label="通知設定">
-            <span class="ms" id="notify-icon">notifications_off</span>
-          </button>
-          <button class="m3-icon-btn" id="btn-sound" title="効果音">
-            <span class="ms" id="sound-icon">volume_up</span>
-          </button>
-          <button class="m3-icon-btn" id="btn-theme" title="テーマ切替">
-            <span class="ms" id="theme-icon">dark_mode</span>
-          </button>
-          <button class="m3-icon-btn" id="btn-settings" title="設定">
-            <span class="ms">settings</span>
-          </button>
-          <!-- Googleアプリ式アカウント切替アバター -->
-          <button class="account-avatar-btn" id="btn-account-menu" title="アカウント切替" aria-label="アカウント切替">
-            <span id="current-avatar-initial">レ</span>
-            <span class="avatar-dot hidden" id="avatar-alert-dot"></span>
-          </button>
-        </div>
-      </header>
-
-      <!-- メインコンテンツ -->
-      <main class="m3-main" id="app-main">
-        <!-- ===================== TAB 1: ホーム ===================== -->
-        <section class="tab-panel active" id="tab-home">
-          <div class="adaptive-grid">
-            <div class="col-main">
-              <!-- シンプルな自分のお金カード -->
-              <div class="wallet-hero" id="wallet-card">
-                <div class="wallet-hero-top">
-                  <span class="wallet-caption" id="wallet-balance-label">自分のお金</span>
-                </div>
-
-                <div class="wallet-amount-line">
-                  <span class="wallet-num" id="card-balance">0</span>
-                  <span class="wallet-yen">円</span>
-                </div>
-
-                <div class="wallet-actions" id="quick-actions"></div>
-              </div>
-
-              <!-- 新着お手伝い通知バナー（あるときのみ表示） -->
-              <div id="home-alert-area"></div>
-
-              <!-- お知らせ（家族の連絡ボード） -->
-              <div class="m3-section" id="home-notice-section">
-                <div class="section-header">
-                  <h2>お知らせ</h2>
-                  <button type="button" class="m3-btn-tonal m3-btn-sm" id="btn-open-new-notice">
-                    <span class="ms" style="font-size:17px;">campaign</span><span>お知らせを追加</span>
-                  </button>
-                </div>
-                <div class="notice-list-stack" id="home-notice-list"></div>
-              </div>
-            </div>
-
-            <div class="col-side">
-              <!-- 現在のお手伝い -->
-              <div class="m3-section">
-                <div class="section-header">
-                  <h2>現在のお手伝い</h2>
-                  <div style="display:flex; align-items:center; gap:4px;">
-                    <button class="m3-text-btn hidden" id="btn-goto-add-quest">追加</button>
-                    <button class="m3-text-btn" id="btn-goto-chores-tab">すべて見る</button>
-                  </div>
-                </div>
-                <div class="m3-list-card" id="home-quest-list"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================== TAB 2: お手伝い ===================== -->
-        <section class="tab-panel" id="tab-review">
-          <div id="review-content"></div>
-        </section>
-
-        <!-- ===================== TAB 2.5: 家の計画表（旅行・イベント） ===================== -->
-        <section class="tab-panel" id="tab-plan">
-          <div id="plan-list-view">
-            <div class="m3-surface-card plan-hero-card">
-              <div class="plan-hero-head">
-                <div>
-                  <div class="card-label">家の計画表</div>
-                  <p class="card-sub" style="margin: 4px 0 0;">計画をタップすると、その計画のスケジュールカード画面が開きます</p>
-                </div>
-                <button type="button" class="m3-btn-filled" id="btn-open-new-plan">
-                  <span class="ms">add</span><span>計画を作る</span>
-                </button>
-              </div>
-            </div>
-            <div class="plan-list-stack" id="plan-list"></div>
-          </div>
-          <div id="plan-detail-view" class="hidden"></div>
-        </section>
-
-        <!-- ===================== TAB 3: 家計簿（和田ホームシステム移植） ===================== -->
-        <section class="tab-panel" id="tab-kakeibo">
-          <div class="adaptive-grid">
-            <div class="col-main">
-              <!-- 収支サマリーカード -->
-              <div class="m3-surface-card">
-                <div class="kakeibo-sum-head">
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
-                    <span class="card-sub" id="kb-active-title">2026年12月 家計簿</span>
-                    <span class="kb-share-pill" id="kb-share-pill">🔒 自分だけ</span>
-                  </div>
-                  <div class="kb-head-actions">
-                    <button type="button" class="m3-btn-tonal m3-btn-sm" id="kb-btn-share-note" title="家族との共有設定">
-                      <span class="ms" style="font-size:16px;">group</span><span>共有</span>
-                    </button>
-                    <button type="button" class="m3-icon-btn member-del-btn hidden" id="kb-btn-delete-note" title="このノートを削除">
-                      <span class="ms">delete</span>
-                    </button>
-                  </div>
-                </div>
-                <div class="kb-net-row">
-                  <span class="kb-net-label">差引残高</span>
-                  <strong class="kb-net-val" id="kb-net-balance">+¥0</strong>
-                </div>
-                <div class="stat-pair" style="margin-top: 14px; margin-bottom: 0;">
-                  <div class="stat-box">
-                    <span class="stat-label">収入合計</span>
-                    <strong class="stat-val kb-pos" id="kb-total-income">+¥0</strong>
-                  </div>
-                  <div class="stat-box">
-                    <span class="stat-label">支出合計</span>
-                    <strong class="stat-val kb-exp" id="kb-total-expense">-¥0</strong>
-                  </div>
-                </div>
-                <div class="kb-sync-row">
-                  <div class="kb-sync-info">
-                    <span class="kb-sync-bal-label">家計簿と連携：<strong id="kb-linked-balance">¥0</strong></span>
-                    <small>お手伝い承認・ボーナスで家計簿に自動追記</small>
-                  </div>
-                  <label class="kb-switch" title="家計簿と残高を自動連携">
-                    <input type="checkbox" id="kb-sync-toggle" checked />
-                    <span class="kb-switch-slider"></span>
-                  </label>
-                </div>
-              </div>
-
-              <!-- ノート切替バー -->
-              <div class="kb-note-bar">
-                <div class="m3-chip-group" id="kb-note-chips"></div>
-                <button type="button" class="m3-btn-outlined m3-btn-sm" id="kb-btn-new-note">
-                  <span class="ms" style="font-size:16px;">add</span><span>新規ノート</span>
-                </button>
-              </div>
-
-              <!-- CalcNote風 計算メモエディタ＋ワンタップ電卓キーバー -->
-              <div class="m3-surface-card">
-                <div class="card-label">計算メモ家計簿（1行ごとに自動計算）</div>
-                <p class="card-sub" style="margin: 4px 0 12px;">
-                  例：「ラーメン 980」「お菓子 150*2」「セール 2000-20%」「お手伝い 200」「お小遣い +3000」「合計 $1+$2」
-                </p>
-                <textarea id="kb-editor" class="m3-field kb-editor" rows="8" placeholder="メモと金額・数式を1行ずつ入力..."></textarea>
-                <div class="kb-calc-keys" id="kb-calc-keys">
-                  <button type="button" class="kb-key" data-token="+">+</button>
-                  <button type="button" class="kb-key" data-token="-">-</button>
-                  <button type="button" class="kb-key" data-token="*">×</button>
-                  <button type="button" class="kb-key" data-token="/">÷</button>
-                  <button type="button" class="kb-key" data-token="(">(</button>
-                  <button type="button" class="kb-key" data-token=")">)</button>
-                  <button type="button" class="kb-key" data-token="%">%</button>
-                  <button type="button" class="kb-key" data-token="*1.1">税込</button>
-                  <button type="button" class="kb-key" data-token="&#10;収入 +">収入+</button>
-                  <button type="button" class="kb-key" data-token="&#10;">改行</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-side">
-              <!-- リアルタイム計算結果 -->
-              <div class="m3-surface-card" id="kb-results-card">
-                <div class="card-label" id="kb-results-title">リアルタイム計算結果（0行）</div>
-                <div class="kb-result-list" id="kb-results-list"></div>
-              </div>
-
-              <!-- カテゴリ別 支出内訳 -->
-              <div class="m3-surface-card hidden" id="kb-cat-card">
-                <div class="card-label" style="margin-bottom: 14px;">カテゴリ別 支出内訳</div>
-                <div class="kb-cat-list" id="kb-cat-list"></div>
-              </div>
-
-              <!-- 撮影したレシート写真 -->
-              <div class="m3-surface-card hidden" id="kb-receipt-gallery-card">
-                <div class="card-label" style="margin-bottom: 12px;">撮影したレシート写真</div>
-                <div class="kb-receipt-gallery" id="kb-receipt-gallery"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </main>
-
-      <!-- ========== スマホ用 Extended FAB ========== -->
-      <button class="m3-fab mobile-fab" id="mobile-fab-btn" aria-label="お手伝いを申請する">
-        <span class="ms" id="mobile-fab-icon">add</span>
-        <span class="fab-label" id="mobile-fab-label">お手伝いを申請する</span>
-      </button>
-
-      <!-- ========== スマホ用 Navigation Bar（4タブ） ========== -->
-      <nav class="m3-bottom-bar" aria-label="メインナビゲーション">
-        <button class="m3-nav-item active" data-tab="tab-home">
-          <span class="nav-pill"><span class="ms">home</span></span>
-          <span class="nav-text">ホーム</span>
-        </button>
-        <button class="m3-nav-item" data-tab="tab-review">
-          <span class="nav-pill">
-            <span class="ms">task_alt</span>
-            <span class="nav-dot hidden" data-review-badge>0</span>
-          </span>
-          <span class="nav-text">お手伝い</span>
-        </button>
-        <button class="m3-nav-item" data-tab="tab-plan">
-          <span class="nav-pill"><span class="ms">calendar_month</span></span>
-          <span class="nav-text">計画表</span>
-        </button>
-        <button class="m3-nav-item" data-tab="tab-kakeibo">
-          <span class="nav-pill"><span class="ms">calculate</span></span>
-          <span class="nav-text">家計簿</span>
-        </button>
-      </nav>
-    </div>
-  </div>
-
-  <!-- ===================== Google式アカウント切替＆家の情報ダイアログ ===================== -->
-  <div class="modal-backdrop hidden" id="modal-accounts">
-    <div class="m3-dialog account-dialog">
-      <div class="dialog-head">
-        <div>
-          <div class="dialog-title" id="family-name-label">マイホーム</div>
-          <div class="card-sub" id="google-signed-in-label">Googleログイン中</div>
-        </div>
-        <button class="m3-icon-btn" data-close="modal-accounts"><span class="ms">close</span></button>
-      </div>
-      <div class="house-code-banner">
-        <div>
-          <span class="house-code-label">家の招待コード</span>
-          <strong id="house-invite-code">WK-0000</strong>
-        </div>
-        <button type="button" class="m3-btn-tonal m3-btn-sm" id="btn-copy-code">コピー</button>
-      </div>
-      <div class="account-list" id="account-switcher-list"></div>
-      <hr class="m3-divider" style="margin: 14px 0;" />
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" class="m3-btn-tonal full-width" id="btn-back-to-onboarding">
-          <span class="ms">home_work</span>
-          <span>家の設定・プロフィールを変更</span>
-        </button>
-        <button type="button" class="m3-btn-outlined full-width" id="btn-logout">
-          <span class="ms">logout</span>
-          <span>ログアウトしてトップページへ</span>
-        </button>
-        <button type="button" class="m3-btn-danger full-width" id="btn-open-delete-account">
-          <span class="ms">delete_forever</span>
-          <span>自分のアカウントを削除</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== Googleアカウントログイン選択モーダル（Firebase未設定時デモ） ===================== -->
-  <div class="modal-backdrop hidden" id="modal-google-demo">
-    <div class="m3-dialog">
-      <div class="dialog-head">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <svg class="google-g-svg" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;">
-            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-          </svg>
-          <h2 class="dialog-title">Google でログイン</h2>
-        </div>
-        <button class="m3-icon-btn" data-close="modal-google-demo"><span class="ms">close</span></button>
-      </div>
-      <p class="card-sub" style="margin-bottom: 14px;">
-        ログインするアカウントを選んで「わかし」へ進みます。
-      </p>
-      <div class="account-list" id="google-demo-list">
-        <button type="button" class="account-row" data-demo-google="ren" data-email="ren.wada@gmail.com" data-name="レン（Googleアカウント）">
-          <span class="acc-circle">レ</span>
-          <div class="acc-info">
-            <div class="acc-name">レン</div>
-            <div class="acc-role">ren.wada@gmail.com・子ども</div>
-          </div>
-          <span class="ms">chevron_right</span>
-        </button>
-        <button type="button" class="account-row" data-demo-google="mama" data-email="mama.wada@gmail.com" data-name="ママ（Googleアカウント）">
-          <span class="acc-circle is-parent">マ</span>
-          <div class="acc-info">
-            <div class="acc-name">ママ</div>
-            <div class="acc-role">mama.wada@gmail.com・親（管理者）</div>
-          </div>
-          <span class="ms">chevron_right</span>
-        </button>
-        <button type="button" class="account-row" data-demo-google="mio" data-email="mio.wada@gmail.com" data-name="ミオ（Googleアカウント）">
-          <span class="acc-circle">ミ</span>
-          <div class="acc-info">
-            <div class="acc-name">ミオ</div>
-            <div class="acc-role">mio.wada@gmail.com・妹</div>
-          </div>
-          <span class="ms">chevron_right</span>
-        </button>
-      </div>
-      <p class="card-sub" style="margin-top: 14px; font-size: 11.5px; line-height: 1.5;">
-        ※ 本番の Google OAuth 認証を使うには <code>firebase-config.js</code> に Firebase 設定を入力してください。
-      </p>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：申請／募集 ===================== -->
-  <div class="sheet-backdrop hidden" id="sheet-apply">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <!-- 子ども用 -->
-        <div id="apply-child-view">
-          <div class="dialog-head">
-            <h2 class="dialog-title">お手伝いを受ける</h2>
-            <button class="m3-icon-btn" data-close="sheet-apply"><span class="ms">close</span></button>
-          </div>
-
-          <div class="m3-chip-group" id="apply-cat-tabs" style="margin-bottom: 14px;">
-            <button type="button" class="m3-chip active" data-cat="chore"><span class="ms chip-check">check</span>お手伝い</button>
-            <button type="button" class="m3-chip" data-cat="study"><span class="ms chip-check">check</span>勉強</button>
-            <button type="button" class="m3-chip" data-cat="reverse"><span class="ms chip-check">check</span>親へお願い</button>
-          </div>
-
-          <div class="template-row" id="template-chips"></div>
-
-          <form id="apply-form" class="m3-form">
-            <div class="field-group">
-              <label for="apply-title">内容</label>
-              <input type="text" id="apply-title" class="m3-field" placeholder="お風呂わかし＋浴槽洗い" required maxlength="40" />
-            </div>
-
-            <div class="field-group">
-              <div class="amount-head">
-                <label for="apply-amount" id="apply-amount-label">希望金額</label>
-                <span class="amount-preview" id="apply-amount-live">100円</span>
-              </div>
-              <input type="range" id="apply-amount-range" min="10" max="500" step="10" value="100" class="m3-slider" />
-              <div class="amount-box">
-                <input type="number" id="apply-amount" class="m3-field" min="10" max="5000" step="10" value="100" required />
-                <span class="unit-label">円</span>
-              </div>
-              <p class="field-hint hidden" id="reverse-note">自分の残高を使って親にリクエストします</p>
-            </div>
-
-            <div class="field-group">
-              <label for="apply-note">メモ（任意）</label>
-              <textarea id="apply-note" class="m3-field" rows="2" placeholder="排水溝まで掃除したよ" maxlength="120"></textarea>
-            </div>
-
-            <div class="photo-row">
-              <label class="m3-btn-outlined" for="apply-photo" style="cursor: pointer;">
-                <span class="ms">photo_camera</span>
-                <span>写真を添付</span>
-              </label>
-              <input type="file" id="apply-photo" accept="image/*" capture="environment" hidden />
-              <div class="photo-thumb-wrap hidden" id="apply-photo-preview-wrap">
-                <img id="apply-photo-preview" alt="プレビュー" />
-                <button type="button" class="photo-del" id="btn-remove-photo"><span class="ms">close</span></button>
-              </div>
-            </div>
-
-            <button type="submit" class="m3-btn-filled full-width" id="btn-submit-apply">お手伝いを受ける</button>
-          </form>
-        </div>
-
-        <!-- 親用 -->
-        <div id="apply-parent-view" class="hidden">
-          <div class="dialog-head">
-            <h2 class="dialog-title">お手伝いを申請する・ボーナス</h2>
-            <button class="m3-icon-btn" data-close="sheet-apply"><span class="ms">close</span></button>
-          </div>
-
-          <form id="quest-form" class="m3-form">
-            <div class="field-row-2">
-              <div class="field-group">
-                <label for="quest-cat">カテゴリ</label>
-                <select id="quest-cat" class="m3-field">
-                  <option value="chore">お手伝い</option>
-                  <option value="study">勉強</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label for="quest-reward">報酬（円）</label>
-                <input type="number" id="quest-reward" class="m3-field" min="10" max="3000" step="10" value="100" required />
-              </div>
-            </div>
-            <div class="field-group">
-              <label for="quest-title">タイトル</label>
-              <input type="text" id="quest-title" class="m3-field" placeholder="例：買い物" required maxlength="36" />
-            </div>
-            <div class="field-group">
-              <label for="quest-detail">内容（任意）</label>
-              <textarea id="quest-detail" class="m3-field" rows="2" placeholder="例：牛乳と卵を買ってきてね" maxlength="160"></textarea>
-            </div>
-            <button type="submit" class="m3-btn-filled full-width">お手伝いを申請する</button>
-          </form>
-
-          <hr class="m3-divider" />
-
-          <div class="card-label" style="margin-bottom: 10px;">ボーナスを直接贈る</div>
-          <form id="bonus-form" class="m3-form">
-            <div class="field-row-2">
-              <div class="field-group">
-                <label for="bonus-target">相手</label>
-                <select id="bonus-target" class="m3-field">
-                  <option value="ren">レン</option>
-                  <option value="mio">ミオ</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label for="bonus-amount">金額（円）</label>
-                <input type="number" id="bonus-amount" class="m3-field" min="10" max="5000" step="10" value="100" required />
-              </div>
-            </div>
-            <div class="field-group">
-              <label for="bonus-memo">メッセージ</label>
-              <input type="text" id="bonus-memo" class="m3-field" placeholder="テストお疲れさま" required maxlength="50" />
-            </div>
-            <button type="submit" class="m3-btn-tonal full-width">ボーナスを贈る</button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：お知らせ作成・編集 ===================== -->
-  <div class="sheet-backdrop hidden" id="sheet-notice">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <div class="dialog-head">
-          <h2 class="dialog-title" id="notice-sheet-title">お知らせを追加</h2>
-          <button type="button" class="m3-icon-btn" data-close="sheet-notice"><span class="ms">close</span></button>
-        </div>
-
-        <form id="notice-form" class="m3-form">
-          <input type="hidden" id="notice-edit-id" value="" />
-          <div class="field-group">
-            <label for="notice-title">タイトル</label>
-            <input type="text" id="notice-title" class="m3-field" placeholder="例：今日の夜ごはんは18時だよ！" maxlength="50" required />
-          </div>
-          <div class="field-group">
-            <label for="notice-body">内容（任意）</label>
-            <textarea id="notice-body" class="m3-field" rows="3" placeholder="家族みんなに伝えたい連絡やメモを入力" maxlength="300"></textarea>
-          </div>
-          <label class="rcp-deduct-row" for="notice-important">
-            <input type="checkbox" id="notice-important" />
-            <span>📌 大事なお知らせとして一番上に固定する</span>
-          </label>
-          <button type="submit" class="m3-btn-filled full-width">お知らせを投稿する</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：交渉 ===================== -->
-  <div class="sheet-backdrop hidden" id="modal-negotiate">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <div class="dialog-head">
-          <h2 class="dialog-title" id="neg-modal-title">金額の交渉</h2>
-          <button class="m3-icon-btn" data-close="modal-negotiate"><span class="ms">close</span></button>
-        </div>
-        <p class="card-sub" id="neg-modal-desc" style="margin-bottom: 14px;"></p>
-        <form id="negotiate-form" class="m3-form">
-          <input type="hidden" id="neg-req-id" />
-          <div class="field-group">
-            <label for="neg-amount">提案金額（円）</label>
-            <input type="number" id="neg-amount" class="m3-field" min="10" step="10" required />
-          </div>
-          <div class="field-group">
-            <label for="neg-comment">コメント</label>
-            <input type="text" id="neg-comment" class="m3-field" placeholder="条件を入力" required maxlength="80" />
-          </div>
-          <button type="submit" class="m3-btn-filled full-width">提案を送信</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：設定 ===================== -->
-  <div class="sheet-backdrop hidden" id="modal-settings">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <div class="dialog-head">
-          <h2 class="dialog-title">家族設定</h2>
-          <button class="m3-icon-btn" data-close="modal-settings"><span class="ms">close</span></button>
-        </div>
-        <form id="settings-form" class="m3-form">
-          <div class="field-group">
-            <label for="set-family-name">家の名前</label>
-            <input type="text" id="set-family-name" class="m3-field" maxlength="20" required />
-          </div>
-          <hr class="m3-divider" style="margin: 6px 0;" />
-          <div class="card-label">自分のプロフィール</div>
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="set-nickname">表示名</label>
-              <input type="text" id="set-nickname" class="m3-field" maxlength="20" required />
-            </div>
-            <div class="field-group">
-              <label for="set-birthday">生年月日</label>
-              <input type="date" id="set-birthday" class="m3-field" min="1920-01-01" max="2026-12-31" />
-            </div>
-          </div>
-          <div class="field-group">
-            <label>学生ですか？</label>
-            <div class="m3-chip-group" id="set-group-chips">
-              <button type="button" class="m3-chip active" data-set-group="student"><span class="ms chip-check">check</span>学生</button>
-              <button type="button" class="m3-chip" data-set-group="adult"><span class="ms chip-check">check</span>大人（学生ではない）</button>
-            </div>
-          </div>
-          <div class="field-group">
-            <label for="set-detail-select" id="set-detail-label">区分を選択</label>
-            <select id="set-detail-select" class="m3-field"></select>
-          </div>
-          <div class="field-group hidden" id="set-other-wrap">
-            <label for="set-other-input">その他の内容を入力</label>
-            <input type="text" id="set-other-input" class="m3-field" placeholder="例：フリーター、など" maxlength="24" />
-          </div>
-          <button type="submit" class="m3-btn-filled full-width">保存</button>
-        </form>
-        <hr class="m3-divider" />
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button type="button" class="m3-btn-outlined full-width" id="btn-open-tutorial">
-            <span class="ms">help</span>
-            <span>使い方ガイドを見る</span>
-          </button>
-          <button type="button" class="m3-btn-tonal full-width" id="btn-test-notify">
-            <span class="ms">notifications_active</span>
-            <span>テスト通知を送る</span>
-          </button>
-          <button class="m3-btn-outlined full-width" id="btn-reset-demo">データを初期状態に戻す</button>
-          <button class="m3-btn-danger full-width" id="btn-settings-delete-account">自分のアカウントを削除</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== M3 Dialog：自分のアカウント削除確認 ===================== -->
-  <div class="modal-backdrop hidden" id="modal-delete-account">
-    <div class="m3-dialog">
-      <div class="dialog-head">
-        <h2 class="dialog-title">アカウントを削除しますか？</h2>
-        <button class="m3-icon-btn" data-close="modal-delete-account"><span class="ms">close</span></button>
-      </div>
-      <p class="card-sub" style="line-height: 1.6; margin-bottom: 18px;">
-        自分のアカウントと、この端末に保存されている「わかし」のデータ（残高・履歴・家の設定）をすべて削除し、トップページに戻ります。この操作は取り消せません。
-      </p>
-      <div class="req-btn-row" style="justify-content: flex-end;">
-        <button type="button" class="m3-btn-outlined" data-close="modal-delete-account">キャンセル</button>
-        <button type="button" class="m3-btn-danger" id="btn-confirm-delete-account">完全に削除する</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== M3 Dialog：家計簿 新規ノート作成 ===================== -->
-  <div class="modal-backdrop hidden" id="modal-kb-new">
-    <div class="m3-dialog">
-      <div class="dialog-head">
-        <h2 class="dialog-title">新規家計簿ノート</h2>
-        <button class="m3-icon-btn" data-close="modal-kb-new"><span class="ms">close</span></button>
-      </div>
-      <form id="kb-new-form" class="m3-form">
-        <div class="field-group">
-          <label for="kb-new-title">ノート名</label>
-          <input type="text" id="kb-new-title" class="m3-field" placeholder="例：2027年1月 家計簿" maxlength="30" required />
-        </div>
-        <button type="submit" class="m3-btn-filled full-width">作成</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：レシート読み取り ===================== -->
-  <div class="sheet-backdrop hidden" id="sheet-receipt">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <div class="dialog-head">
-          <h2 class="dialog-title">レシート読み取り</h2>
-          <button type="button" class="m3-icon-btn" data-close="sheet-receipt"><span class="ms">close</span></button>
-        </div>
-
-        <div class="rcp-preview-wrap">
-          <img id="rcp-preview-img" class="rcp-preview-img" alt="レシート写真" />
-          <span class="rcp-preview-hint">タップで拡大</span>
-        </div>
-
-        <div class="rcp-ocr-box" id="rcp-ocr-box">
-          <div class="rcp-ocr-head">
-            <span class="ms" style="font-size:18px; color: var(--md-primary);">document_scanner</span>
-            <span id="rcp-ocr-status">レシートの文字を読み取っています...</span>
-          </div>
-          <div class="m3-progress-track" style="margin-top:8px;">
-            <div class="m3-progress-bar" id="rcp-ocr-bar" style="width: 10%; background: var(--md-primary);"></div>
-          </div>
-          <p class="field-hint" style="margin-top:6px;">読み取り中でも下の欄をそのまま編集・追加できます（初回のみ辞書読み込みに数秒かかります）</p>
-        </div>
-
-        <form id="rcp-form" class="m3-form" style="margin-top: 14px;">
-          <div class="m3-chip-group" id="rcp-mode-chips">
-            <button type="button" class="m3-chip active" data-rcp-mode="total">
-              <span class="ms chip-check">check</span>合計を1行で追加
-            </button>
-            <button type="button" class="m3-chip" data-rcp-mode="items" id="rcp-mode-items-btn">
-              <span class="ms chip-check">check</span>明細をまとめて追加
-            </button>
-          </div>
-
-          <div id="rcp-total-panel" class="m3-form">
-            <div class="field-group">
-              <label for="rcp-store-input">お店・メモ</label>
-              <input type="text" id="rcp-store-input" class="m3-field" placeholder="例：セブン-イレブン / スーパー" maxlength="40" />
-            </div>
-            <div class="field-row-2">
-              <div class="field-group">
-                <label for="rcp-amount-input">合計金額（円）</label>
-                <input type="number" id="rcp-amount-input" class="m3-field" min="1" max="10000000" step="1" placeholder="540" />
-              </div>
-              <div class="field-group">
-                <label for="rcp-cat-select">カテゴリ</label>
-                <select id="rcp-cat-select" class="m3-field">
-                  <option value="">自動判定</option>
-                  <option value="食費">食費</option>
-                  <option value="日用品">日用品</option>
-                  <option value="交通費">交通費</option>
-                  <option value="娯楽・趣味">娯楽・趣味</option>
-                  <option value="教育・書籍">教育・書籍</option>
-                  <option value="雑費">雑費</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div id="rcp-items-panel" class="hidden">
-            <div class="rcp-items-list" id="rcp-items-list"></div>
-            <button type="button" class="m3-btn-outlined m3-btn-sm" id="rcp-btn-add-item" style="margin-top: 8px;">
-              <span class="ms" style="font-size:16px;">add</span><span>行を追加</span>
-            </button>
-          </div>
-
-          <details class="rcp-raw-wrap hidden" id="rcp-raw-wrap">
-            <summary>読み取ったテキストを確認</summary>
-            <pre id="rcp-raw-text" class="rcp-raw-text"></pre>
-          </details>
-
-          <label class="rcp-deduct-row" for="rcp-deduct-balance">
-            <input type="checkbox" id="rcp-deduct-balance" checked />
-            <span id="rcp-deduct-label">家計簿と連携して残高から引く（現在 ¥0）</span>
-          </label>
-
-          <button type="submit" class="m3-btn-filled full-width">家計簿に追加する</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：家の計画作成・編集 ===================== -->
-  <div class="sheet-backdrop hidden" id="sheet-plan">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <div class="dialog-head">
-          <h2 class="dialog-title" id="plan-sheet-title">計画を作る</h2>
-          <button type="button" class="m3-icon-btn" data-close="sheet-plan"><span class="ms">close</span></button>
-        </div>
-
-        <form id="plan-form" class="m3-form">
-          <input type="hidden" id="plan-edit-id" value="" />
-          <div class="field-group">
-            <label for="plan-title">タイトル</label>
-            <input type="text" id="plan-title" class="m3-field" placeholder="例：家族で箱根温泉旅行！" maxlength="40" required />
-          </div>
-
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="plan-start">開始日（○○月○○日）</label>
-              <input type="date" id="plan-start" class="m3-field" required />
-            </div>
-            <div class="field-group">
-              <label for="plan-end">終了日（○○月○○日）</label>
-              <input type="date" id="plan-end" class="m3-field" />
-            </div>
-          </div>
-
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="plan-budget">予算（円）</label>
-              <input type="number" id="plan-budget" class="m3-field" min="0" max="10000000" step="100" placeholder="例：50000" />
-            </div>
-            <div class="field-group">
-              <label for="plan-cat">種類</label>
-              <select id="plan-cat" class="m3-field">
-                <option value="travel">✈️ 旅行</option>
-                <option value="outing">🚗 おでかけ</option>
-                <option value="event">🎂 イベント</option>
-                <option value="home">🏠 家の予定</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="submit" class="m3-btn-filled full-width">計画を保存する</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：計画内カード追加・編集 ===================== -->
-  <div class="sheet-backdrop hidden" id="sheet-plan-card">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <div class="dialog-head">
-          <h2 class="dialog-title" id="plan-card-sheet-title">カードを追加</h2>
-          <button type="button" class="m3-icon-btn" data-close="sheet-plan-card"><span class="ms">close</span></button>
-        </div>
-
-        <form id="plan-card-form" class="m3-form">
-          <input type="hidden" id="pc-plan-id" value="" />
-          <input type="hidden" id="pc-card-id" value="" />
-
-          <div class="field-group">
-            <label for="pc-title">カードの内容（タイトル）</label>
-            <input type="text" id="pc-title" class="m3-field" placeholder="例：新幹線で出発 / 旅館にチェックイン / 昼ごはん" maxlength="50" required />
-          </div>
-
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="pc-time">日時・時間（任意）</label>
-              <input type="text" id="pc-time" class="m3-field" placeholder="例：1日目 09:30" maxlength="24" />
-            </div>
-            <div class="field-group">
-              <label for="pc-cost">費用（円・任意）</label>
-              <input type="number" id="pc-cost" class="m3-field" min="0" max="10000000" step="10" placeholder="例：3500" />
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label for="pc-place">場所（任意）</label>
-            <input type="text" id="pc-place" class="m3-field" placeholder="例：東京駅 / 大涌谷" maxlength="40" />
-          </div>
-
-          <div class="field-group">
-            <label for="pc-memo">メモ（任意）</label>
-            <textarea id="pc-memo" class="m3-field" rows="2" placeholder="持ち物や予約メモなど" maxlength="160"></textarea>
-          </div>
-
-          <label class="rcp-deduct-row" for="pc-sync-kb">
-            <input type="checkbox" id="pc-sync-kb" checked />
-            <span>家計簿の計画ノートにも自動で反映する</span>
-          </label>
-
-          <button type="submit" class="m3-btn-filled full-width">カードを保存する</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== 初回ログイン：スポットライト＆矢印つき使い方ツアー ===================== -->
-  <div class="tour-overlay hidden" id="modal-tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-title">
-    <div class="tour-spotlight" id="tour-spotlight"></div>
-    <div class="tour-tooltip" id="tour-tooltip">
-      <div class="tour-arrow" id="tour-arrow"></div>
-      <div class="tutorial-top">
-        <span class="tutorial-step-badge" id="tut-step-badge">1 / 6</span>
-        <button type="button" class="m3-text-btn" id="btn-tut-skip">スキップ</button>
-      </div>
-      <div class="tour-head-row">
-        <div class="tour-mini-icon">
-          <span class="ms" id="tut-icon">waving_hand</span>
-        </div>
-        <h2 class="tutorial-title" id="tut-title" style="margin:0; text-align:left;">わかしへようこそ！</h2>
-      </div>
-      <p class="tutorial-desc" id="tut-desc" style="margin: 12px 0 14px;"></p>
-      <div class="tutorial-dots" id="tut-dots" style="margin-bottom: 14px;"></div>
-      <div class="tutorial-nav">
-        <button type="button" class="m3-btn-outlined hidden" id="btn-tut-prev">戻る</button>
-        <button type="button" class="m3-btn-filled" id="btn-tut-next" style="flex:1;">次へ →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== M3 Dialog：共通削除確認 ===================== -->
-  <div class="modal-backdrop hidden confirm-delete-backdrop" id="modal-confirm-delete">
-    <div class="m3-dialog confirm-delete-dialog">
-      <div class="confirm-delete-icon" aria-hidden="true">
-        <span class="ms">delete_forever</span>
-      </div>
-      <h2 class="dialog-title" id="confirm-delete-title" style="text-align:center; margin-bottom:8px;">削除しますか？</h2>
-      <p class="card-sub" id="confirm-delete-message" style="line-height: 1.65; margin-bottom: 22px; text-align:center;">
-        この操作は取り消せません。本当に削除してもよろしいですか？
-      </p>
-      <div class="confirm-delete-actions">
-        <button type="button" class="m3-btn-outlined" data-close="modal-confirm-delete">キャンセル</button>
-        <button type="button" class="m3-btn-danger-solid" id="btn-confirm-delete-ok">削除する</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== M3 Dialog：家計簿ノート共有設定 ===================== -->
-  <div class="modal-backdrop hidden" id="modal-kb-share">
-    <div class="m3-dialog" style="max-width: 420px;">
-      <div class="dialog-head">
-        <h2 class="dialog-title">家計簿ノートの共有設定</h2>
-        <button type="button" class="m3-icon-btn" data-close="modal-kb-share"><span class="ms">close</span></button>
-      </div>
-      <p class="card-sub" id="kb-share-note-name" style="margin-bottom: 14px;"></p>
-
-      <div class="kb-share-modes" id="kb-share-mode-chips">
-        <button type="button" class="kb-share-mode-btn active" data-share-mode="private">
-          <span class="ms">lock</span>
-          <div>
-            <strong>自分だけ（共有しない）</strong>
-            <small>この端末の自分だけに表示されます</small>
-          </div>
-        </button>
-        <button type="button" class="kb-share-mode-btn" data-share-mode="family">
-          <span class="ms">groups</span>
-          <div>
-            <strong>家族みんなに共有</strong>
-            <small>家のメンバー全員の家計簿に表示・編集できます</small>
-          </div>
-        </button>
-        <button type="button" class="kb-share-mode-btn" data-share-mode="custom">
-          <span class="ms">how_to_reg</span>
-          <div>
-            <strong>共有する人を選ぶ（特定の人を除外）</strong>
-            <small>チェックを外したメンバーには表示されません</small>
-          </div>
-        </button>
-      </div>
-
-      <div class="kb-share-members-wrap hidden" id="kb-share-members-wrap">
-        <div class="card-sub" style="font-weight:600; margin-bottom:8px;">このノートを共有するメンバー</div>
-        <div class="kb-share-member-list" id="kb-share-members-list"></div>
-      </div>
-
-      <div class="req-btn-row" style="justify-content: flex-end; margin-top: 18px;">
-        <button type="button" class="m3-btn-outlined" data-close="modal-kb-share">キャンセル</button>
-        <button type="button" class="m3-btn-filled" id="btn-save-kb-share">設定を保存</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== Modal Bottom Sheet：自分のお金を記録・変更 ===================== -->
-  <div class="sheet-backdrop hidden" id="sheet-add-money">
-    <div class="m3-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-body">
-        <div class="dialog-head">
-          <h2 class="dialog-title" id="add-money-sheet-title">自分のお金を記録・変更</h2>
-          <button type="button" class="m3-icon-btn" data-close="sheet-add-money"><span class="ms">close</span></button>
-        </div>
-
-        <form id="add-money-form" class="m3-form">
-          <div class="field-group">
-            <label>記録の種類</label>
-            <div class="m3-chip-group" id="add-money-dir-chips">
-              <button type="button" class="m3-chip active" data-money-dir="in">
-                <span class="ms chip-check">check</span>＋ 増やす（収入）
-              </button>
-              <button type="button" class="m3-chip" data-money-dir="out">
-                <span class="ms chip-check">check</span>− 減らす（支出）
-              </button>
-              <button type="button" class="m3-chip" data-money-dir="set">
-                <span class="ms chip-check">check</span>＝ 金額を直接設定
-              </button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label for="add-money-amount" id="add-money-amount-label">金額（円）</label>
-            <input type="number" id="add-money-amount" class="m3-field" min="0" max="10000000" step="1" placeholder="例：1000" required />
-            <div class="template-row" id="add-money-presets" style="margin-top: 8px;">
-              <button type="button" class="template-pill" data-money-preset="100">+100円</button>
-              <button type="button" class="template-pill" data-money-preset="500">+500円</button>
-              <button type="button" class="template-pill" data-money-preset="1000">+1,000円</button>
-              <button type="button" class="template-pill" data-money-preset="5000">+5,000円</button>
-            </div>
-          </div>
-
-          <div class="field-group" id="add-money-memo-group">
-            <label for="add-money-memo">メモ（任意）</label>
-            <input type="text" id="add-money-memo" class="m3-field" placeholder="例：お小遣い / コンビニでお菓子" maxlength="40" />
-          </div>
-
-          <label class="rcp-deduct-row" for="add-money-sync-kb" id="add-money-sync-kb-row">
-            <input type="checkbox" id="add-money-sync-kb" checked />
-            <span>家計簿ノートにも自動で1行記録する</span>
-          </label>
-
-          <button type="submit" class="m3-btn-filled full-width">自分のお金に反映する</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== M3 Dialog：アクセス権エラー ===================== -->
-  <div class="modal-backdrop hidden confirm-delete-backdrop" id="modal-no-access">
-    <div class="m3-dialog confirm-delete-dialog">
-      <div class="confirm-delete-icon" aria-hidden="true">
-        <span class="ms">lock</span>
-      </div>
-      <h2 class="dialog-title" style="text-align:center; margin-bottom:8px;">アクセス権がありません</h2>
-      <p class="card-sub" id="no-access-message" style="line-height: 1.65; margin-bottom: 20px; text-align:center;">
-        この計画の家計簿は作成者によって非公開、または閲覧制限に設定されているため開けません。
-      </p>
-      <button type="button" class="m3-btn-filled full-width" data-close="modal-no-access">閉じる</button>
-    </div>
-  </div>
-
-  <!-- ===================== M3 Dialog：写真拡大 ===================== -->
-  <div class="modal-backdrop hidden" id="modal-photo">
-    <div class="m3-dialog" style="max-width: 460px;">
-      <div class="dialog-head">
-        <h2 class="dialog-title" id="modal-photo-title">添付写真</h2>
-        <button class="m3-icon-btn" data-close="modal-photo"><span class="ms">close</span></button>
-      </div>
-      <img id="modal-photo-img" class="modal-photo-img" alt="添付写真" />
-    </div>
-  </div>
-
-  <!-- M3 Snackbar -->
-  <div class="m3-snackbar-host" id="toast-container"></div>
-
-  <!-- Firebase Auth & Cloud Firestore Compat SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js?v=46"></script>
-  <script src="./app.js?v=46"></script>
+  <script>
+    document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = btn.getAttribute("data-cat");
+        document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        document.querySelectorAll("#blog-post-grid .post-card").forEach(function (card) {
+          card.style.display = cat === "all" || card.getAttribute("data-cat") === cat ? "flex" : "none";
+        });
+      });
+    });
+  </script>
 </body>
 </html>
