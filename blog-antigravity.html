@@ -48,6 +48,7 @@
       --line: #e5ded3;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: "Noto Sans JP", sans-serif;
@@ -134,6 +135,55 @@
       color: #333333;
     }
     li { margin-bottom: 8px; }
+    .toc-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      padding: 18px 22px;
+      margin: 22px 0 28px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+    .toc-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toc-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      background: var(--blue);
+      display: inline-block;
+    }
+    .toc-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+    }
+    .toc-list > li {
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .toc-sub {
+      margin: 6px 0 4px;
+      padding-left: 16px;
+      list-style: none;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .toc-sub li {
+      margin-bottom: 4px;
+    }
+    .toc-box a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .toc-box a:hover {
+      text-decoration: underline;
+    }
     .feature-box {
       background: var(--bg-soft);
       border: 1px solid var(--line);
@@ -339,7 +389,26 @@
         最近使っているGoogleのAI開発ツール<strong>「Google Antigravity（アンチグラビティ）」</strong>が、正直あまりにも楽すぎて驚いています。ちょっと前までは全部自分で調べてコードを書いていたことが、やりたいことを日本語で伝えるだけでどんどん進んでいきます。
       </p>
 
-      <h2>Antigravityでできること</h2>
+      <nav class="toc-box" aria-label="ページ内マップ">
+        <div class="toc-title">このページの目次（サイト内マップ）</div>
+        <ol class="toc-list">
+          <li><a href="#can-do">Antigravityでできること</a></li>
+          <li><a href="#ai-made">実はこのサイトも基本的にAIに作らせています</a></li>
+          <li>
+            <a href="#how-to-install">初心者でもできる！Antigravityの入れ方</a>
+            <ul class="toc-sub">
+              <li><a href="#step-1">STEP 1：公式サイトを開く</a></li>
+              <li><a href="#step-2">STEP 2：端末に合わせてダウンロード・準備する</a></li>
+              <li><a href="#step-3">STEP 3：端末ごとの入れ方（Windows / Mac / モバイル）</a></li>
+              <li><a href="#step-4">STEP 4：Googleアカウントでログイン</a></li>
+              <li><a href="#step-5">STEP 5：あとはチャットでお願いするだけ！</a></li>
+            </ul>
+          </li>
+          <li><a href="#summary">まとめ</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="can-do">Antigravityでできること</h2>
       <div class="feature-box">
         <ul>
           <li><strong>ロブロックス（Roblox）のワールドを作れる</strong>：Roblox Studioとつないで、ワールドのオブジェクト配置やスクリプトの作成まで手伝ってくれます。</li>
@@ -348,7 +417,7 @@
         </ul>
       </div>
 
-      <h2>実はこのサイトも基本的にAIに作らせています</h2>
+      <h2 id="ai-made">実はこのサイトも基本的にAIに作らせています</h2>
       <p>
         白状すると、いま見てもらっているこのブログサイト（<code>wakashi.jp</code>）や、家族向けのWebアプリ「<a href="./blog-wakashi-app.html">わかし</a>」も、<strong>基本的にはAntigravity（AI）に作らせています</strong>。
       </p>
@@ -356,13 +425,13 @@
         デザインの雰囲気やボタンの配置、細かい修正までチャットで頼むとそのまま実装して公開・動作確認までやってくれるので、アイデアを思いついた瞬間にすぐ試せるのが本当に便利です。
       </p>
 
-      <h2>初心者でもできる！Antigravityの入れ方（↓順番どおりに進めるだけ）</h2>
+      <h2 id="how-to-install">初心者でもできる！Antigravityの入れ方（↓順番どおりに進めるだけ）</h2>
       <p>
         プログラミングが初めての人でも迷わないように、上から順番に「↓」に沿って進めるだけで入れられる手順をまとめました。
       </p>
 
       <div class="flow-wrap">
-        <div class="flow-step">
+        <div class="flow-step" id="step-1">
           <span class="step-badge">STEP 1</span>
           <h3>公式サイトを開く</h3>
           <p>
@@ -376,7 +445,7 @@
 
         <div class="flow-arrow" aria-hidden="true">↓</div>
 
-        <div class="flow-step">
+        <div class="flow-step" id="step-2">
           <span class="step-badge">STEP 2</span>
           <h3>使っている端末に合わせてダウンロード・準備する</h3>
           <p>
@@ -390,7 +459,7 @@
 
         <div class="flow-arrow" aria-hidden="true">↓</div>
 
-        <div class="flow-step">
+        <div class="flow-step" id="step-3">
           <span class="step-badge">STEP 3</span>
           <h3>端末ごとの入れ方（押すと表示されます）</h3>
           <p style="margin-bottom: 8px; font-size: 14.5px; color: var(--muted);">
@@ -443,7 +512,7 @@
 
         <div class="flow-arrow" aria-hidden="true">↓</div>
 
-        <div class="flow-step">
+        <div class="flow-step" id="step-4">
           <span class="step-badge">STEP 4</span>
           <h3>アプリを開いてGoogleアカウントでログイン</h3>
           <p>
@@ -453,7 +522,7 @@
 
         <div class="flow-arrow" aria-hidden="true">↓</div>
 
-        <div class="flow-step">
+        <div class="flow-step" id="step-5">
           <span class="step-badge">STEP 5</span>
           <h3>あとはチャットでお願いするだけ！</h3>
           <div class="tip-note" style="margin-top: 0; margin-bottom: 14px;">
@@ -470,7 +539,7 @@
         </div>
       </div>
 
-      <h2>まとめ</h2>
+      <h2 id="summary">まとめ</h2>
       <p>
         インストールして Google アカウントでログインするだけなので、初心者でも数分で始められます。ロブロックスのワールド制作も、Webアプリ開発も、ちょっとしたブログ作りも、AIを相棒にすると一気に楽しくなるのでぜひ試してみてください！
       </p>
