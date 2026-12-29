@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravityが楽すぎる件について（入れ方・画像付き）｜わかしの自己紹介ブログ</title>
-  <meta name="description" content="Antigravityを使ってRobloxのワールド制作やブラウザ操作、Webアプリ開発をしている話と、実際の公式スクリーンショット付きの入れ方・インストール手順をまとめました。" />
+  <title>Antigravityが楽すぎる件について（入れ方・画像付き＆公式ガイド要約）｜わかしの自己紹介ブログ</title>
+  <meta name="description" content="AntigravityでRobloxやWebアプリ、サイト制作をしている体験談と、初心者でも迷わない↓矢印つきの入れ方手順（公式スクショ付き）、公式スタートガイドのわかりやすい要約をまとめました。" />
   <link rel="canonical" href="https://wakashi.jp/blog-antigravity.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Antigravityが楽すぎる件について" />
-  <meta property="og:description" content="Antigravityを使ってRobloxのワールド制作やブラウザ操作、Webアプリ開発をしている話と、スクリーンショット付きの入れ方をまとめました。" />
+  <meta property="og:title" content="Antigravityが楽すぎる件について（入れ方・画像付き＆公式ガイド要約）" />
+  <meta property="og:description" content="初心者でも迷わない↓矢印つきの入れ方手順（公式スクショ付き）と、公式スタートガイドの要約をまとめました。" />
   <meta property="og:url" content="https://wakashi.jp/blog-antigravity.html" />
   <meta property="og:image" content="https://wakashi.jp/ag-download.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "headline": "Antigravityが楽すぎる件について",
-    "description": "Antigravityを使ってRobloxのワールド制作やブラウザ操作、Webアプリ開発をしている話と、実際の公式スクリーンショット付きの入れ方・インストール手順をまとめました。",
+    "headline": "Antigravityが楽すぎる件について（入れ方・画像付き＆公式ガイド要約）",
+    "description": "AntigravityでRobloxやWebアプリ、サイト制作をしている体験談と、初心者でも迷わない↓矢印つきの入れ方手順（公式スクショ付き）、公式スタートガイドのわかりやすい要約をまとめました。",
     "datePublished": "2026-12-29",
     "dateModified": "2026-12-30",
     "author": {
@@ -117,15 +117,10 @@
       line-height: 1.45;
     }
     h2 {
-      margin: 32px 0 12px;
+      margin: 34px 0 14px;
       font-size: 19px;
       padding-left: 12px;
       border-left: 4px solid var(--blue);
-    }
-    h3 {
-      margin: 24px 0 10px;
-      font-size: 16.5px;
-      color: var(--ink);
     }
     p {
       margin: 0 0 16px;
@@ -133,7 +128,7 @@
       color: #333333;
     }
     ul {
-      margin: 0 0 18px;
+      margin: 0 0 14px;
       padding-left: 20px;
       font-size: 15px;
       color: #333333;
@@ -145,11 +140,47 @@
       padding: 18px 20px;
       margin: 18px 0;
     }
-    .shot-figure {
-      margin: 18px 0 24px;
+
+    /* Step-by-step ↓ Flow */
+    .flow-wrap {
+      margin: 20px 0 28px;
+    }
+    .flow-step {
       background: var(--bg-soft);
       border: 1px solid var(--line);
-      padding: 12px;
+      padding: 20px 22px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+    .flow-step h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .flow-arrow {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--blue);
+      line-height: 1.2;
+      padding: 8px 0;
+      user-select: none;
+    }
+    .shot-figure {
+      margin: 14px 0 4px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      padding: 10px;
     }
     .shot-figure img {
       width: 100%;
@@ -159,9 +190,35 @@
     }
     .shot-figure figcaption {
       margin-top: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       text-align: center;
+    }
+    .tip-note {
+      background: var(--soft);
+      border-left: 4px solid var(--blue);
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #243b53;
+      margin-top: 10px;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 14.5px;
+    }
+    .summary-table th, .summary-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .summary-table th {
+      width: 28%;
+      background: var(--bg-soft);
+      color: var(--ink);
+      font-weight: 700;
     }
     .cta-box {
       margin-top: 28px;
@@ -211,12 +268,12 @@
     <article class="article-card">
       <div class="meta">
         <span class="tag">アプリ開発</span>
-        <time datetime="2026-12-29">2026.12.29</time>
+        <time datetime="2026-12-30">2026.12.30</time>
       </div>
       <h1>Antigravityが楽すぎる件について</h1>
 
       <p>
-        最近使っているAI開発ツールの<strong>Antigravity</strong>が、正直あまりにも楽すぎて驚いています。ちょっと前までは全部自分で調べてコードを書いていたことが、やりたいことを伝えるだけでどんどん進んでいきます。
+        最近使っているGoogleのAI開発ツール<strong>「Google Antigravity（アンチグラビティ）」</strong>が、正直あまりにも楽すぎて驚いています。ちょっと前までは全部自分で調べてコードを書いていたことが、やりたいことを日本語で伝えるだけでどんどん進んでいきます。
       </p>
 
       <h2>Antigravityでできること</h2>
@@ -236,65 +293,130 @@
         デザインの雰囲気やボタンの配置、細かい修正までチャットで頼むとそのまま実装して公開・動作確認までやってくれるので、アイデアを思いついた瞬間にすぐ試せるのが本当に便利です。
       </p>
 
-      <h2>Antigravityの入れ方（画像付き）</h2>
+      <h2>初心者でもできる！Antigravityの入れ方（↓順番どおりに進めるだけ）</h2>
       <p>
-        「どうやって入れるの？」という方向けに、実際の公式ページのスクリーンショット付きでインストール手順もまとめておきます。
+        プログラミングが初めての人でも迷わないように、上から順番に「↓」に沿って進めるだけで入れられる手順をまとめました。
       </p>
 
-      <h3>1. 公式サイトを開いて「Download」を押す</h3>
-      <p>
-        まずは Google Antigravity の公式サイト（<a href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">https://antigravity.google/</a>）を開き、画面中央や右上にある<strong>「Download（ダウンロード）」</strong>をクリックします。
-      </p>
-      <figure class="shot-figure">
-        <img src="./ag-home.png" alt="Google Antigravity 公式サイトのトップ画面" />
-        <figcaption>Google Antigravity 公式サイト（antigravity.google）</figcaption>
-      </figure>
+      <div class="flow-wrap">
+        <div class="flow-step">
+          <span class="step-badge">STEP 1</span>
+          <h3>公式サイトを開く</h3>
+          <p>
+            まずは Google Antigravity の公式サイト（<a href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">https://antigravity.google/</a>）を開き、画面にある<strong>「Download（ダウンロード）」</strong>ボタンを押します。
+          </p>
+          <figure class="shot-figure">
+            <img src="./ag-home.png" alt="Google Antigravity 公式サイトのトップ画面" />
+            <figcaption>公式サイトのトップ画面。「Download」をクリック</figcaption>
+          </figure>
+        </div>
 
-      <h3>2. 使っているOSに合わせてダウンロードする</h3>
-      <p>
-        ダウンロードページ（<a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a>）が開いたら、自分のパソコンや端末のタブ（macOS / Windows / Linux / Android / iOS）を選んでインストーラーをダウンロードします。
-      </p>
-      <figure class="shot-figure">
-        <img src="./ag-download.png" alt="Google Antigravity のダウンロードページ" />
-        <figcaption>OSごとのダウンロード画面（デスクトップ版・モバイル版・CLIを選択可能）</figcaption>
-      </figure>
+        <div class="flow-arrow" aria-hidden="true">↓</div>
 
-      <div class="feature-box">
-        <ul>
-          <li><strong>Windows の場合</strong>：Windows 10（64ビット）または Windows 11 に対応しています。「x64 版をダウンロード」（通常のPC）または「ARM64 版をダウンロード」を選び、ダウンロードした <code>.exe</code> ファイルを実行して進めます。</li>
-          <li><strong>macOS の場合</strong>：macOS 13（Ventura）以降に対応しています。「Apple Silicon 版」または「Intel 版」の <code>Antigravity.dmg</code> を開き、<strong>Applications</strong> フォルダへドラッグします。</li>
-          <li><strong>Linux の場合</strong>：Ubuntu / Debian 向けの <code>.deb</code> や、Fedora / Arch 向けの <code>.AppImage</code>・<code>.tar.gz</code> が用意されています。</li>
-        </ul>
+        <div class="flow-step">
+          <span class="step-badge">STEP 2</span>
+          <h3>使っているパソコン（OS）を選んでダウンロード</h3>
+          <p>
+            ダウンロード画面（<a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a>）が開いたら、自分のパソコンのタブを選んでファイルをダウンロードします。
+          </p>
+          <ul>
+            <li><strong>Windowsの人</strong>：ほとんどの場合は<strong>「x64 版をダウンロード」</strong>（Windows 10 64bit / Windows 11対応）。</li>
+            <li><strong>Macの人</strong>：M1/M2/M3/M4などのMacは<strong>「Apple Silicon 版」</strong>（macOS 13 Ventura以降）。</li>
+            <li><strong>インストールしたくない人</strong>：ブラウザで <a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a> を開けば<strong>Web版</strong>がそのまま使えます。</li>
+          </ul>
+          <figure class="shot-figure">
+            <img src="./ag-download.png" alt="Google Antigravity のダウンロードページ" />
+            <figcaption>Windows / macOS / Linux / スマホ / CLI を選べるダウンロード画面</figcaption>
+          </figure>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">↓</div>
+
+        <div class="flow-step">
+          <span class="step-badge">STEP 3</span>
+          <h3>ダウンロードしたファイルを開いてインストール</h3>
+          <ul>
+            <li><strong>Windows</strong>：ダウンロードした <code>.exe</code> ファイルをダブルクリックして、「次へ」を押しながら画面の案内に従うだけです。</li>
+            <li><strong>Mac</strong>：<code>Antigravity.dmg</code> を開いて、アイコンを <strong>Applications</strong> フォルダにドラッグします。</li>
+          </ul>
+          <figure class="shot-figure">
+            <img src="./ag-setup.png" alt="Google Antigravity 公式スタートガイドの画面" />
+            <figcaption>公式スタートガイド（Windows向けのダウンロード＆実行案内）</figcaption>
+          </figure>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">↓</div>
+
+        <div class="flow-step">
+          <span class="step-badge">STEP 4</span>
+          <h3>アプリを開いてGoogleアカウントでログイン</h3>
+          <p>
+            アプリを起動するとブラウザが開くので、普段使っている <strong>Googleアカウント</strong> でログインします。
+          </p>
+          <div class="tip-note">
+            <strong>最初の質問で迷ったら：</strong>「どんな作業をしますか？」と聞かれたら、アプリやサイトを作りたい人は「ソフトウェアエンジニアリング」、文章や調べもの中心なら「ナレッジワーク」を選べばOKです（<strong>スキップ</strong>を押してもあとから設定でいつでも変えられます）。
+          </div>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">↓</div>
+
+        <div class="flow-step">
+          <span class="step-badge">STEP 5</span>
+          <h3>あとはチャットでお願いするだけ！</h3>
+          <p>
+            利用規約を確認したら準備完了です。作業したいフォルダを開いて、チャット欄に日本語でやりたいことをそのまま書いてみましょう。
+          </p>
+          <ul>
+            <li>「自己紹介用のシンプルなホームページを作って」</li>
+            <li>「お小遣いを記録できるWebアプリを作って」</li>
+            <li>「この画面のデザインをスマホでも見やすく直して」</li>
+          </ul>
+        </div>
       </div>
 
-      <h3>3. スタートガイドと初回Googleログイン</h3>
+      <h2>公式スタートガイド（getting-started）の要約</h2>
       <p>
-        インストールが終わったら、アプリ一覧から「Google Antigravity」を起動します。公式のスタートガイド（<a href="https://antigravity.google/docs/getting-started" target="_blank" rel="noopener noreferrer">antigravity.google/docs/getting-started</a>）でも、ダウンロードから起動までの流れが確認できます。
+        公式のスタートガイド（<a href="https://antigravity.google/docs/getting-started" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/getting-started</a>）には、パソコン版以外の使い方も載っています。初心者の人向けにポイントをギュッと要約すると次のとおりです。
       </p>
-      <figure class="shot-figure">
-        <img src="./ag-setup.png" alt="Google Antigravity 公式スタートガイドの画面" />
-        <figcaption>公式スタートガイド（Windows 向けのダウンロード・セットアップ案内）</figcaption>
-      </figure>
 
-      <div class="feature-box">
-        <ul>
-          <li><strong>Googleアカウントでサインイン</strong>：初回起動時にブラウザが開くので、自分の Google アカウントでログインします。</li>
-          <li><strong>作業スタイルの選択</strong>：「ソフトウェアエンジニアリング」「ナレッジワーク」「デザイン」など近いものを選びます（あとから設定で変更できます）。</li>
-          <li><strong>利用規約の確認</strong>：利用規約を確認して完了すると、すぐにチャット画面からAIに作業をお願いできるようになります。</li>
-        </ul>
-      </div>
+      <table class="summary-table">
+        <tr>
+          <th>デスクトップアプリ版</th>
+          <td>Windows（10 64bit / 11）・macOS（13以降）・Linux（.deb / .AppImage / .tar.gz）に対応。自分のPCのファイルを直接編集したり、ブラウザ操作を任せたりしたいときのメイン環境です。</td>
+        </tr>
+        <tr>
+          <th>Web版（インストール不要）</th>
+          <td><a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a> にブラウザからアクセスするだけ。Googleのクラウド環境で動くため、タブを閉じても作業が進みます。</td>
+        </tr>
+        <tr>
+          <th>モバイルアプリ版</th>
+          <td>Android（14以降）と iOS / iPadOS（26以降）向けアプリがあり、外出先からクラウド上の作業状況を確認したり、自宅のPCをリモート操作したりできます。</td>
+        </tr>
+        <tr>
+          <th>CLI版（<code>agy</code>）</th>
+          <td>ターミナル（コマンドプロンプトやPowerShell）上で <code>agy</code> コマンドを使って動かせる上級者向けのモードです。</td>
+        </tr>
+        <tr>
+          <th>エディタ拡張機能</th>
+          <td>VS Code・JetBrains系IDE・Android Studio・Visual Studio に拡張機能として組み込んで使うこともできます。</td>
+        </tr>
+        <tr>
+          <th>他のAIツールからの移行</th>
+          <td>初回セットアップで「ソフトウェアエンジニアリング」を選ぶと、Claude Code・Codex・Cursor・Gemini CLI の設定やルールをそのまま取り込めます。</td>
+        </tr>
+      </table>
 
       <h2>まとめ</h2>
       <p>
-        ロブロックスのワールド制作も、Webアプリ開発も、ちょっとしたブログ作りも、AIを相棒にすると一気にハードルが下がります。これからもAntigravityを使い倒しながら、いろいろなものを作っていきたいと思います！
+        インストールして Google アカウントでログインするだけなので、初心者でも数分で始められます。ロブロックスのワールド制作も、Webアプリ開発も、ちょっとしたブログ作りも、AIを相棒にすると一気に楽しくなるのでぜひ試してみてください！
       </p>
 
       <div class="cta-box">
         <div>
-          <strong>AIと一緒に作ったアプリ「わかし」</strong><br />
-          <span style="font-size: 13.5px; color: var(--muted);">お小遣い・お手伝い・家計簿管理アプリの紹介記事はこちら。</span>
+          <strong>公式ダウンロード＆スタートガイド</strong><br />
+          <span style="font-size: 13.5px; color: var(--muted);">まずは公式サイトからダウンロード、またはWeb版を試してみましょう。</span>
         </div>
-        <a href="./blog-wakashi-app.html" class="cta-btn">紹介記事を読む →</a>
+        <a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer" class="cta-btn">公式サイトへ →</a>
       </div>
     </article>
 
