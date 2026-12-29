@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>わかしブログ｜お手伝い・お小遣い教育・家族の家計管理（wakashi.jp）</title>
+  <meta name="description" content="「わかし」公式ブログ。子どもが自分からお手伝いを始める工夫、小学生・中学生のお小遣いの決め方、親子で楽しむシンプル家計簿や家族の計画術を発信しています。" />
+  <link rel="canonical" href="https://wakashi.jp/blog.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8433222267343520"
+     crossorigin="anonymous"></script>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0e8dd;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #5f6368;
+      --blue: #0474da;
+      --soft: #eef5fc;
+      --line: #e5ded3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50% 50% 0 0;
+      background: var(--blue);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .hero-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+    }
+    .hero-card h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+    .hero-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .cat-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .post-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .post-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(4, 116, 218, 0.12);
+    }
+    .post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .post-tag {
+      background: var(--soft);
+      color: var(--blue);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .post-card h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+    .post-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      flex: 1;
+    }
+    .post-read {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="./" class="brand"><span class="dot"></span>わかし（WAKASHI）</a>
+      <div class="nav-links">
+        <a href="./">アプリトップ</a>
+        <a href="./guide.html">お役立ちガイド</a>
+        <a href="./about.html">運営者情報</a>
+      </div>
+    </div>
+
+    <section class="hero-card">
+      <h1>わかしブログ</h1>
+      <p>お手伝い・お小遣い教育・家族の計画表・シンプル家計簿の活用アイデアを発信しています。</p>
+    </section>
+
+    <div class="cat-bar" id="blog-cat-bar">
+      <button type="button" class="cat-btn active" data-cat="all">すべて</button>
+      <button type="button" class="cat-btn" data-cat="chore">お手伝い</button>
+      <button type="button" class="cat-btn" data-cat="money">お小遣い</button>
+      <button type="button" class="cat-btn" data-cat="kakeibo">家計簿</button>
+    </div>
+
+    <div class="post-grid" id="blog-post-grid">
+      <a href="./blog-chore-tips.html" class="post-card" data-cat="chore">
+        <div class="post-meta">
+          <span class="post-tag">お手伝い</span>
+          <time datetime="2026-12-29">2026.12.29</time>
+        </div>
+        <h2>「やりなさい」を卒業！子どもが自分からお手伝いを始める3つの工夫</h2>
+        <p>毎日の声かけに疲れていませんか？「募集と志願」の仕組みを使って、子どもが自発的に動きたくなる家庭のルール作りを紹介します。</p>
+        <span class="post-read">記事を読む →</span>
+      </a>
+
+      <a href="./blog-allowance-age.html" class="post-card" data-cat="money">
+        <div class="post-meta">
+          <span class="post-tag">お小遣い</span>
+          <time datetime="2026-12-29">2026.12.29</time>
+        </div>
+        <h2>小学生・中学生のお小遣いはいくら？失敗しない決め方とデジタル管理のコツ</h2>
+        <p>定額制と報酬制のメリット・デメリットや、学年別の相場目安、親子で揉めない「金額交渉」の取り入れ方をわかりやすく解説します。</p>
+        <span class="post-read">記事を読む →</span>
+      </a>
+
+      <a href="./blog-family-kakeibo.html" class="post-card" data-cat="kakeibo">
+        <div class="post-meta">
+          <span class="post-tag">家計簿</span>
+          <time datetime="2026-12-29">2026.12.29</time>
+        </div>
+        <h2>親子で始めるシンプル家計簿｜1日3分の計算メモで金銭感覚を育てよう</h2>
+        <p>レシートを溜め込まなくても大丈夫。メモ帳感覚で1行ずつ書くだけで自動計算できる家計簿を使って、家族のお金の見える化を始めましょう。</p>
+        <span class="post-read">記事を読む →</span>
+      </a>
+    </div>
+
+    <footer>
+      <a href="./">トップページ</a>
+      <a href="./guide.html">お役立ちガイド</a>
+      <a href="./about.html">運営者情報・お問い合わせ</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = btn.getAttribute("data-cat");
+        document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        document.querySelectorAll("#blog-post-grid .post-card").forEach(function (card) {
+          card.style.display = cat === "all" || card.getAttribute("data-cat") === cat ? "flex" : "none";
+        });
+      });
+    });
+  </script>
+</body>
+</html>
