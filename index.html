@@ -3,685 +3,327 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>わかし｜所沢在住の自己紹介ブログ（wakashi.jp）</title>
-  <meta name="description" content="所沢在住のわかしによる自己紹介ブログ。日々の記録やアプリ開発について発信しています。" />
+  <title>わかしの自己紹介ブログ｜wakashi.jp</title>
+  <meta name="description" content="所沢在住のわかしによる自己紹介ブログ。日々の記録やアプリ開発のことなどを発信していきます。" />
   <link rel="canonical" href="https://wakashi.jp/" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8433222267343520"
      crossorigin="anonymous"></script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #ffffff;
-      --bg-ice: #f1f6f8;
-      --ink: #0a161e;
-      --muted: #5a6872;
-      --cyan: #00a0e9;
-      --cyan-dark: #0086c7;
-      --line: #dbe4e9;
-      --grid-line: rgba(10, 22, 30, 0.045);
+      --bg: #f0e8dd;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #5f6368;
+      --blue: #0474da;
+      --soft: #eef5fc;
+      --line: #e5ded3;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.85;
-      overflow-x: hidden;
+      line-height: 1.8;
     }
-
-    /* Drafting Grid Background */
-    .grid-bg {
-      background-color: var(--bg-ice);
-      background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 48px 48px;
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
     }
-
-    /* Chamfered / Notched Corners */
-    .notch {
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-    }
-    .notch-sm {
-      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-    }
-
-    /* Floating Pill Header */
-    .header-float {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 32px);
-      max-width: 1120px;
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(10, 22, 30, 0.08);
-      border-radius: 999px;
-      padding: 10px 14px 10px 24px;
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 8px 28px rgba(10, 22, 30, 0.08);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .brand {
-      font-family: "Barlow", "Noto Sans JP", sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      letter-spacing: 0.06em;
-      color: var(--cyan);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .nav-center {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .nav-center a {
       text-decoration: none;
       color: var(--ink);
-      font-size: 13.5px;
       font-weight: 700;
-      transition: color 0.2s ease;
-    }
-    .nav-center a:hover { color: var(--cyan); }
-    .header-cta {
+      font-size: 18px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--cyan);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 9px 18px;
-      border-radius: 999px;
-      white-space: nowrap;
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-    .header-cta:hover {
-      background: var(--cyan-dark);
-      transform: translateY(-1px);
-    }
-    @media (max-width: 720px) {
-      .nav-center { display: none; }
-      .header-float { padding: 8px 10px 8px 18px; }
-    }
-
-    /* Full-bleed Hero */
-    .hero {
-      position: relative;
-      height: 100svh;
-      min-height: 540px;
-      max-height: 860px;
-      overflow: hidden;
-      background: #0a161e;
-      display: flex;
-      align-items: flex-end;
-    }
-    .hero-photo {
-      position: absolute;
-      inset: 0;
-      background-image: url("./tokorozawa-night.jpg");
-      background-size: cover;
-      background-position: center 48%;
-      transform: scale(1.06);
-      animation: heroReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards, heroDrift 18s ease-in-out 1.6s infinite alternate;
-      will-change: transform;
-    }
-    @keyframes heroReveal {
-      from { opacity: 0; transform: scale(1.12); }
-      to { opacity: 1; transform: scale(1.03); }
-    }
-    @keyframes heroDrift {
-      from { transform: scale(1.03) translateY(0); }
-      to { transform: scale(1.08) translateY(-1.5%); }
-    }
-    .hero-scrim {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(10, 22, 30, 0.22) 0%, rgba(10, 22, 30, 0.08) 45%, rgba(10, 22, 30, 0.78) 100%);
-    }
-    .hero-vertical {
-      position: absolute;
-      top: 108px;
-      right: 36px;
-      writing-mode: vertical-rl;
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
-      animation: fadeDown 0.9s 0.35s both;
-    }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px 48px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .hero-copy {
-      color: #ffffff;
-      animation: fadeUp 0.9s 0.2s both;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .hero-eyebrow {
-      font-family: "Barlow", sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: #7ee0ff;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-    .hero-title {
-      margin: 0;
-      font-size: clamp(28px, 4.8vw, 48px);
-      font-weight: 700;
-      line-height: 1.28;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-    }
-    .hero-tabs {
-      display: flex;
       gap: 10px;
-      flex-wrap: wrap;
-      animation: fadeUp 0.9s 0.4s both;
     }
-    .hero-tab {
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
-      padding: 10px 18px;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-    }
-    .hero-tab span.num {
-      font-family: "Barlow", sans-serif;
-      color: var(--cyan);
-      font-weight: 700;
-    }
-    .hero-tab:hover {
-      background: var(--cyan);
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
-    .hero-tab:hover span.num { color: #ffffff; }
-
-    /* Sections */
-    .section {
-      padding: 88px 24px;
-    }
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-    .sec-header {
-      margin-bottom: 36px;
-    }
-    .sec-en {
-      font-family: "Barlow", sans-serif;
-      font-weight: 600;
-      font-size: clamp(34px, 5vw, 52px);
-      line-height: 1.05;
-      letter-spacing: -0.01em;
-      margin: 0 0 12px;
-    }
-    .sec-en .line2 {
-      display: block;
-      color: var(--cyan);
-    }
-    .sec-jp {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .tri {
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-bottom: 8px solid var(--cyan);
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50% 50% 0 0;
+      background: var(--blue);
       display: inline-block;
     }
-
-    /* Scroll Reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* About Section */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 48px;
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
       align-items: center;
     }
-    @media (max-width: 800px) {
-      .about-grid { grid-template-columns: 1fr; gap: 32px; }
-      .section { padding: 64px 20px; }
-    }
-    .about-lead {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 16px;
-      line-height: 1.6;
-    }
-    .about-text {
-      font-size: 15px;
-      color: #2f3b44;
-      margin: 0 0 24px;
-    }
-    .profile-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14.5px;
-      border-top: 1px solid var(--line);
-    }
-    .profile-table th, .profile-table td {
-      padding: 13px 8px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-    }
-    .profile-table th {
-      width: 34%;
-      color: var(--muted);
+    .nav-links a {
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 14px;
       font-weight: 600;
     }
-    .profile-table td {
-      font-weight: 700;
+    .profile-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 32px 28px;
+      margin-bottom: 26px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
     }
-    .about-photo-frame {
-      position: relative;
-      overflow: hidden;
-      background: #0a161e;
-      aspect-ratio: 4 / 5;
-      max-height: 440px;
-      width: 100%;
-    }
-    .about-photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .about-photo-frame:hover img {
-      transform: scale(1.05);
-    }
-
-    /* Project Split Card */
-    .split-card {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      overflow: hidden;
-    }
-    @media (max-width: 800px) {
-      .split-card { grid-template-columns: 1fr; }
-    }
-    .split-body {
-      padding: 36px 32px;
+    .profile-header {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 16px;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
-    .tag-row {
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .profile-title h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      line-height: 1.35;
+    }
+    .badge-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .pill-tag {
-      font-size: 12px;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--soft);
+      color: var(--blue);
+      font-size: 13px;
       font-weight: 700;
-      color: var(--cyan);
-      background: #ebf7fd;
       padding: 4px 12px;
       border-radius: 999px;
     }
-    .split-body h3 {
-      margin: 0;
-      font-size: 22px;
-      line-height: 1.4;
+    .profile-bio {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: #333333;
     }
-    .split-body p {
-      margin: 0;
+    .profile-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .detail-box {
+      background: #faf7f2;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .detail-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .detail-value {
       font-size: 14.5px;
-      color: #2f3b44;
+      font-weight: 700;
+      color: var(--ink);
     }
-    .cta-square {
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      background: var(--ink);
+      justify-content: center;
+      background: var(--blue);
       color: #ffffff;
       text-decoration: none;
       font-size: 14px;
       font-weight: 700;
-      padding: 12px 22px;
-      width: fit-content;
-      transition: background 0.2s ease, transform 0.2s ease;
+      padding: 10px 20px;
+      border-radius: 999px;
     }
-    .cta-square:hover {
-      background: var(--cyan);
-      transform: translateX(3px);
-    }
-    .split-visual {
-      background: linear-gradient(135deg, #0a161e 0%, #14364a 100%);
-      color: #ffffff;
-      padding: 36px 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 240px;
-    }
-    .split-visual .num-big {
-      font-family: "Barlow", sans-serif;
-      font-size: 52px;
-      font-weight: 700;
-      color: var(--cyan);
-      line-height: 1;
-    }
-    .split-visual .vis-note {
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--soft);
+      color: var(--blue);
+      text-decoration: none;
       font-size: 14px;
-      color: rgba(255, 255, 255, 0.84);
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 999px;
     }
-
-    /* Blog Section */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
     .cat-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .cat-btn {
       border: 1px solid var(--line);
-      background: #ffffff;
-      color: var(--muted);
+      background: var(--card);
+      color: var(--ink);
       border-radius: 999px;
       padding: 7px 16px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
     .cat-btn.active {
-      background: var(--cyan);
-      color: #ffffff;
-      border-color: var(--cyan);
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
     }
-    .blog-empty {
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      padding: 36px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
-      flex-wrap: wrap;
     }
-    .blog-empty strong {
-      font-size: 16px;
+    .post-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     }
-    .blog-empty span {
+    .post-card h3 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+    .post-card p {
+      margin: 0;
       font-size: 14px;
       color: var(--muted);
     }
-
-    /* Cyan Banner & Footer */
-    .contact-band {
-      background-color: var(--cyan);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-      background-size: 48px 48px;
-      color: #ffffff;
-      padding: 56px 24px;
-    }
-    .contact-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .contact-inner h2 {
-      font-family: "Barlow", "Noto Sans JP", sans-serif;
-      margin: 0 0 6px;
-      font-size: 32px;
-      letter-spacing: 0.02em;
-    }
-    .contact-inner p {
-      margin: 0;
-      font-size: 14.5px;
-      color: rgba(255, 255, 255, 0.92);
-    }
-    .btn-white {
-      background: #ffffff;
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 13px 24px;
-      transition: transform 0.2s ease;
-    }
-    .btn-white:hover { transform: translateY(-2px); }
-
     footer {
-      background: #0a161e;
-      color: rgba(255, 255, 255, 0.72);
-      padding: 36px 24px;
+      margin-top: 40px;
+      text-align: center;
       font-size: 13px;
-    }
-    .footer-inner {
-      max-width: 1080px;
-      margin: 0 auto;
+      color: var(--muted);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      justify-content: center;
+      gap: 18px;
       flex-wrap: wrap;
     }
-    .footer-links {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .footer-links a {
-      color: rgba(255, 255, 255, 0.78);
-      text-decoration: none;
-    }
-    .footer-links a:hover { color: #ffffff; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <header class="header-float">
-    <a href="./" class="brand">WAKASHI</a>
-    <nav class="nav-center">
-      <a href="#about">自己紹介</a>
-      <a href="#project">作ったアプリ</a>
-      <a href="#blog">ブログ</a>
-      <a href="./guide.html">お役立ちガイド</a>
-      <a href="./about.html">運営者情報</a>
-    </nav>
-    <a href="./app.html" class="header-cta">アプリを開く →</a>
-  </header>
-
-  <section class="hero">
-    <div class="hero-photo" id="hero-photo" aria-hidden="true"></div>
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="hero-vertical" aria-hidden="true">所沢から、日々の記録とものづくり。</div>
-
-    <div class="hero-content">
-      <div class="hero-copy">
-        <div class="hero-eyebrow">TOKOROZAWA / PERSONAL BLOG</div>
-        <h1 class="hero-title">わかしの自己紹介ブログ</h1>
-      </div>
-
-      <div class="hero-tabs">
-        <a href="#about" class="hero-tab notch-sm"><span class="num">01</span>自己紹介</a>
-        <a href="#project" class="hero-tab notch-sm"><span class="num">02</span>わかしアプリ</a>
-        <a href="#blog" class="hero-tab notch-sm"><span class="num">03</span>ブログ</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="about" class="section">
-    <div class="container">
-      <div class="sec-header reveal">
-        <h2 class="sec-en">About<span class="line2">ME</span></h2>
-        <div class="sec-jp"><span class="tri"></span>自己紹介</div>
-      </div>
-
-      <div class="about-grid">
-        <div class="reveal">
-          <p class="about-lead">埼玉県所沢市に住んでいる<span id="author-stage-inline">中学生</span>、わかしです。</p>
-          <p class="about-text">
-            普段は学校に通いながら、Webアプリを作ったり、街や電車の写真を撮ったりしています。このサイトは、自分の自己紹介と日々の記録をまとめる個人ブログです。
-          </p>
-
-          <table class="profile-table">
-            <tr>
-              <th>名前</th>
-              <td>わかし</td>
-            </tr>
-            <tr>
-              <th>住んでいる場所</th>
-              <td>埼玉県所沢市</td>
-            </tr>
-            <tr>
-              <th>現在の区分</th>
-              <td id="author-stage">中学生</td>
-            </tr>
-            <tr>
-              <th>作っているもの</th>
-              <td>家族向けお小遣い・家計簿アプリ「わかし」</td>
-            </tr>
-          </table>
-        </div>
-
-        <div class="about-photo-frame notch reveal">
-          <img src="./tokorozawa-night.jpg" alt="所沢の写真" />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="project" class="section grid-bg">
-    <div class="container">
-      <div class="sec-header reveal">
-        <h2 class="sec-en">Our<span class="line2">PROJECT</span></h2>
-        <div class="sec-jp"><span class="tri"></span>作っているアプリ</div>
-      </div>
-
-      <div class="split-card notch reveal">
-        <div class="split-body">
-          <div class="tag-row">
-            <span class="pill-tag">#お手伝い</span>
-            <span class="pill-tag">#お小遣い管理</span>
-            <span class="pill-tag">#家計簿</span>
-            <span class="pill-tag">#完全無料</span>
-          </div>
-          <h3>家族で使えるデジタルお小遣い・お手伝い管理「わかし」</h3>
-          <p>
-            お手伝いの募集・志願、お小遣いの管理、家族の計画表やシンプルな家計簿をブラウザから無料で使えるWebアプリを運営しています。
-          </p>
-          <a href="./app.html" class="cta-square notch-sm">アプリを開く →</a>
-        </div>
-
-        <div class="split-visual">
-          <div class="num-big">01</div>
-          <div class="vis-note">
-            スマホ・PCのブラウザからそのまま使えるWebアプリとして公開中です。
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="blog" class="section">
-    <div class="container">
-      <div class="sec-header reveal">
-        <h2 class="sec-en">Blog<span class="line2">ARCHIVE</span></h2>
-        <div class="sec-jp"><span class="tri"></span>ブログ記事</div>
-      </div>
-
-      <div class="cat-bar reveal" id="blog-cat-bar">
-        <button type="button" class="cat-btn active" data-cat="all">すべて</button>
-        <button type="button" class="cat-btn" data-cat="daily">日常</button>
-        <button type="button" class="cat-btn" data-cat="dev">アプリ開発</button>
-      </div>
-
-      <div class="blog-empty reveal" id="blog-post-grid">
-        <strong>記事はまだありません</strong>
-        <span>現在準備中です。公開までしばらくお待ちください。</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="contact-band">
-    <div class="contact-inner">
-      <div>
-        <h2>APP &amp; GUIDE</h2>
-        <p>アプリ「わかし」の使い方や運営者情報はこちらからご覧いただけます。</p>
-      </div>
-      <a href="./app.html" class="btn-white notch-sm">アプリを開く →</a>
-    </div>
-  </section>
-
-  <footer>
-    <div class="footer-inner">
-      <span>© 2026 WAKASHI</span>
-      <div class="footer-links">
-        <a href="./app.html">アプリ</a>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="./" class="brand"><span class="dot"></span>わかし（WAKASHI）</a>
+      <div class="nav-links">
+        <a href="./app.html">アプリを開く</a>
         <a href="./guide.html">お役立ちガイド</a>
         <a href="./about.html">運営者情報</a>
-        <a href="./privacy.html">プライバシーポリシー</a>
       </div>
     </div>
-  </footer>
+
+    <section class="profile-card">
+      <div class="profile-header">
+        <div class="avatar" aria-hidden="true">わ</div>
+        <div class="profile-title">
+          <h1>わかしの自己紹介ブログ</h1>
+          <div class="badge-row">
+            <span class="badge">所沢在住</span>
+            <span class="badge" id="author-stage">中学生</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="profile-bio">
+        こんにちは、わかしです！埼玉県所沢市に住んでいる<span id="author-stage-inline">中学生</span>です。<br />
+        このサイトでは、自分の日々のことや興味のあること、そして自分で作った家族向けのお手伝い・お小遣い管理アプリ「わかし」のことなどをマイペースに発信していきます。
+      </p>
+
+      <div class="profile-details">
+        <div class="detail-box">
+          <div class="detail-label">住んでいる場所</div>
+          <div class="detail-value">埼玉県所沢市</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">現在の区分</div>
+          <div class="detail-value" id="author-stage-box">中学生</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">作っているもの</div>
+          <div class="detail-value">お小遣い・家計簿アプリ「わかし」</div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a href="./app.html" class="btn-primary">わかしアプリを使ってみる</a>
+        <a href="./about.html" class="btn-secondary">運営者情報を見る</a>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>ブログ記事</h2>
+    </div>
+
+    <div class="cat-bar" id="blog-cat-bar">
+      <button type="button" class="cat-btn active" data-cat="all">すべて</button>
+      <button type="button" class="cat-btn" data-cat="daily">日常・所沢</button>
+      <button type="button" class="cat-btn" data-cat="dev">アプリ開発</button>
+      <button type="button" class="cat-btn" data-cat="money">お小遣い・家計</button>
+    </div>
+
+    <div class="post-grid" id="blog-post-grid">
+      <div class="post-card" style="grid-column: 1 / -1; text-align: center; padding: 40px 24px;">
+        <h3>記事はまだありません</h3>
+        <p>現在、記事を準備中です。公開までしばらくお待ちください。</p>
+      </div>
+    </div>
+
+    <footer>
+      <a href="./app.html">アプリを開く</a>
+      <a href="./guide.html">お役立ちガイド</a>
+      <a href="./about.html">運営者情報・お問い合わせ</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
+    </footer>
+  </div>
 
   <script>
     (function () {
@@ -697,43 +339,20 @@
       } else if (fy >= 2027) {
         stage = "高校生";
       }
-      ["author-stage", "author-stage-inline"].forEach(function (id) {
+      ["author-stage", "author-stage-inline", "author-stage-box"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.textContent = stage;
       });
     })();
 
-    (function () {
-      var heroPhoto = document.getElementById("hero-photo");
-      if (heroPhoto) {
-        window.addEventListener("scroll", function () {
-          var y = Math.min(window.scrollY, 600);
-          heroPhoto.style.backgroundPosition = "center " + (48 + y * 0.03) + "%";
-        }, { passive: true });
-      }
-    })();
-
-    (function () {
-      var items = document.querySelectorAll(".reveal");
-      if (!("IntersectionObserver" in window)) {
-        items.forEach(function (el) { el.classList.add("is-visible"); });
-        return;
-      }
-      var obs = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            obs.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-      items.forEach(function (el) { obs.observe(el); });
-    })();
-
     document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        var cat = btn.getAttribute("data-cat");
         document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (b) {
           b.classList.toggle("active", b === btn);
+        });
+        document.querySelectorAll("#blog-post-grid .post-card[data-cat]").forEach(function (card) {
+          card.style.display = cat === "all" || card.getAttribute("data-cat") === cat ? "flex" : "none";
         });
       });
     });
