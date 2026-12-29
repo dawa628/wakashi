@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>わかしブログ｜お手伝い・お小遣い教育・家族の家計管理（wakashi.jp）</title>
-  <meta name="description" content="「わかし」公式ブログ。子どもが自分からお手伝いを始める工夫、小学生・中学生のお小遣いの決め方、親子で楽しむシンプル家計簿や家族の計画術を発信しています。" />
+  <title>わかしの自己紹介ブログ｜wakashi.jp</title>
+  <meta name="description" content="所沢在住のわかしによる自己紹介ブログ。日々の記録やアプリ開発のことなどを発信していきます。" />
   <link rel="canonical" href="https://wakashi.jp/" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8433222267343520"
      crossorigin="anonymous"></script>
@@ -71,27 +71,129 @@
       font-size: 14px;
       font-weight: 600;
     }
-    .hero-card {
+    .profile-card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 28px;
-      margin-bottom: 22px;
+      border-radius: 22px;
+      padding: 32px 28px;
+      margin-bottom: 26px;
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
     }
-    .hero-card h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
-    .hero-card p {
-      margin: 0;
-      font-size: 14.5px;
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .profile-title h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      line-height: 1.35;
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .profile-bio {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: #333333;
+    }
+    .profile-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .detail-box {
+      background: #faf7f2;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .detail-label {
+      font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .detail-value {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--blue);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 999px;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--soft);
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 999px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
     }
     .cat-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .cat-btn {
       border: 1px solid var(--line);
@@ -123,44 +225,19 @@
       text-decoration: none;
       color: inherit;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .post-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(4, 116, 218, 0.12);
-    }
-    .post-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .post-tag {
-      background: var(--soft);
-      color: var(--blue);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .post-card h2 {
+    .post-card h3 {
       margin: 0;
       font-size: 17px;
       line-height: 1.45;
     }
     .post-card p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--muted);
-      flex: 1;
-    }
-    .post-read {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--blue);
     }
     footer {
-      margin-top: 36px;
+      margin-top: 40px;
       text-align: center;
       font-size: 13px;
       color: var(--muted);
@@ -184,21 +261,58 @@
       </div>
     </div>
 
-    <section class="hero-card">
-      <h1>わかしブログ</h1>
-      <p>お手伝い・お小遣い教育・家族の計画表・シンプル家計簿の活用アイデアを発信しています。</p>
+    <section class="profile-card">
+      <div class="profile-header">
+        <div class="avatar" aria-hidden="true">わ</div>
+        <div class="profile-title">
+          <h1>わかしの自己紹介ブログ</h1>
+          <div class="badge-row">
+            <span class="badge">所沢在住</span>
+            <span class="badge" id="author-stage">中学生</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="profile-bio">
+        こんにちは、わかしです！埼玉県所沢市に住んでいる<span id="author-stage-inline">中学生</span>です。<br />
+        このサイトでは、自分の日々のことや興味のあること、そして自分で作った家族向けのお手伝い・お小遣い管理アプリ「わかし」のことなどをマイペースに発信していきます。
+      </p>
+
+      <div class="profile-details">
+        <div class="detail-box">
+          <div class="detail-label">住んでいる場所</div>
+          <div class="detail-value">埼玉県所沢市</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">現在の区分</div>
+          <div class="detail-value" id="author-stage-box">中学生</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">作っているもの</div>
+          <div class="detail-value">お小遣い・家計簿アプリ「わかし」</div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a href="./app.html" class="btn-primary">わかしアプリを使ってみる</a>
+        <a href="./about.html" class="btn-secondary">運営者情報を見る</a>
+      </div>
     </section>
+
+    <div class="section-head">
+      <h2>ブログ記事</h2>
+    </div>
 
     <div class="cat-bar" id="blog-cat-bar">
       <button type="button" class="cat-btn active" data-cat="all">すべて</button>
-      <button type="button" class="cat-btn" data-cat="chore">お手伝い</button>
-      <button type="button" class="cat-btn" data-cat="money">お小遣い</button>
-      <button type="button" class="cat-btn" data-cat="kakeibo">家計簿</button>
+      <button type="button" class="cat-btn" data-cat="daily">日常・所沢</button>
+      <button type="button" class="cat-btn" data-cat="dev">アプリ開発</button>
+      <button type="button" class="cat-btn" data-cat="money">お小遣い・家計</button>
     </div>
 
     <div class="post-grid" id="blog-post-grid">
-      <div class="post-card" style="grid-column: 1 / -1; text-align: center; padding: 40px 24px; cursor: default;">
-        <h2>記事はまだありません</h2>
+      <div class="post-card" style="grid-column: 1 / -1; text-align: center; padding: 40px 24px;">
+        <h3>記事はまだありません</h3>
         <p>現在、記事を準備中です。公開までしばらくお待ちください。</p>
       </div>
     </div>
@@ -212,13 +326,32 @@
   </div>
 
   <script>
+    (function () {
+      var now = new Date();
+      var fy = now.getMonth() + 1 >= 4 ? now.getFullYear() : now.getFullYear() - 1;
+      var stage = "中学生";
+      if (fy >= 2077) {
+        stage = "老人（65歳以上）";
+      } else if (fy >= 2034) {
+        stage = "大人";
+      } else if (fy >= 2030) {
+        stage = "大学生";
+      } else if (fy >= 2027) {
+        stage = "高校生";
+      }
+      ["author-stage", "author-stage-inline", "author-stage-box"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = stage;
+      });
+    })();
+
     document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var cat = btn.getAttribute("data-cat");
         document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (b) {
           b.classList.toggle("active", b === btn);
         });
-        document.querySelectorAll("#blog-post-grid .post-card").forEach(function (card) {
+        document.querySelectorAll("#blog-post-grid .post-card[data-cat]").forEach(function (card) {
           card.style.display = cat === "all" || card.getAttribute("data-cat") === cat ? "flex" : "none";
         });
       });
