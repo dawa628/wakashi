@@ -6,6 +6,24 @@
   <title>わかしの自己紹介ブログ｜wakashi.jp</title>
   <meta name="description" content="所沢在住のわかしによる自己紹介ブログ。日々の記録やアプリ開発について発信しています。" />
   <link rel="canonical" href="https://wakashi.jp/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="わかしの自己紹介ブログ｜wakashi.jp" />
+  <meta property="og:description" content="所沢在住のわかしによる自己紹介ブログ。日々の記録やアプリ開発について発信しています。" />
+  <meta property="og:url" content="https://wakashi.jp/" />
+  <meta property="og:image" content="https://wakashi.jp/tokorozawa-night.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": "わかしの自己紹介ブログ",
+    "url": "https://wakashi.jp/",
+    "description": "所沢在住のわかしによる自己紹介ブログ。日々の記録やアプリ開発について発信しています。",
+    "author": {
+      "@type": "Person",
+      "name": "わかし"
+    }
+  }
+  </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8433222267343520"
      crossorigin="anonymous"></script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -495,11 +513,34 @@
     }
 
     /* Blog Section */
+    .blog-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
     .cat-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+    }
+    .blog-search-input {
+      border: 1px solid var(--line);
+      background: var(--bg-soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-family: inherit;
+      min-width: 240px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .blog-search-input:focus {
+      border-color: var(--blue);
+      background: #ffffff;
     }
     .cat-btn {
       border: 1px solid var(--line);
@@ -613,7 +654,6 @@
       <a href="#about">自己紹介</a>
       <a href="#project">作ったアプリ</a>
       <a href="#blog">ブログ</a>
-      <a href="./guide.html">お役立ちガイド</a>
       <a href="./about.html">運営者情報</a>
     </nav>
   </header>
@@ -622,7 +662,6 @@
     <a href="#about">自己紹介</a>
     <a href="#project">作ったアプリ</a>
     <a href="#blog">ブログ</a>
-    <a href="./guide.html">お役立ちガイド</a>
     <a href="./about.html">運営者情報</a>
   </nav>
 
@@ -721,10 +760,13 @@
         <div class="sec-jp"><span class="tri"></span>ブログ記事</div>
       </div>
 
-      <div class="cat-bar reveal" id="blog-cat-bar">
-        <button type="button" class="cat-btn active" data-cat="all">すべて</button>
-        <button type="button" class="cat-btn" data-cat="daily">日常</button>
-        <button type="button" class="cat-btn" data-cat="dev">アプリ開発</button>
+      <div class="blog-tools reveal">
+        <div class="cat-bar" id="blog-cat-bar">
+          <button type="button" class="cat-btn active" data-cat="all">すべて</button>
+          <button type="button" class="cat-btn" data-cat="daily">日常</button>
+          <button type="button" class="cat-btn" data-cat="dev">アプリ開発</button>
+        </div>
+        <input type="search" id="blog-search" class="blog-search-input" placeholder="記事タイトル・キーワードで検索..." aria-label="ブログ記事を検索" />
       </div>
 
       <div class="blog-empty notch-sm reveal" id="blog-post-grid">
@@ -737,8 +779,8 @@
   <section class="contact-band">
     <div class="contact-inner">
       <div>
-        <h2>APP &amp; GUIDE</h2>
-        <p>アプリ「わかし」の使い方や運営者情報はこちらからご覧いただけます。</p>
+        <h2>APP &amp; ABOUT</h2>
+        <p>アプリ「わかし」や運営者情報はこちらからご覧いただけます。</p>
       </div>
       <a href="./app.html" class="btn-white notch-sm">アプリを開く →</a>
     </div>
@@ -749,7 +791,6 @@
       <span>© 2026 WAKASHI</span>
       <div class="footer-links">
         <a href="./app.html">アプリ</a>
-        <a href="./guide.html">お役立ちガイド</a>
         <a href="./about.html">運営者情報</a>
         <a href="./privacy.html">プライバシーポリシー</a>
       </div>
@@ -822,13 +863,31 @@
       }
     })();
 
-    document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
+    (function () {
+      var activeCat = "all";
+      var searchInput = document.getElementById("blog-search");
+      function filterPosts() {
+        var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        document.querySelectorAll("#blog-post-grid [data-cat]").forEach(function (card) {
+          var catOk = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
+          var text = (card.textContent + " " + (card.getAttribute("data-keywords") || "")).toLowerCase();
+          var qOk = !q || text.indexOf(q) !== -1;
+          card.style.display = catOk && qOk ? "" : "none";
+        });
+      }
+      document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeCat = btn.getAttribute("data-cat") || "all";
+          document.querySelectorAll("#blog-cat-bar .cat-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          filterPosts();
         });
       });
-    });
+      if (searchInput) {
+        searchInput.addEventListener("input", filterPosts);
+      }
+    })();
   </script>
 </body>
 </html>
