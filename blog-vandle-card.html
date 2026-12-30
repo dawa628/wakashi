@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>バンドルカードは電車やお店でも使える！リアルカードのデメリットも本音レビュー｜わかしの自己紹介ブログ</title>
-  <meta name="description" content="Visaプリペイド「バンドルカード」を実際に使ってみた感想を写真付きで紹介。お店や電車（モバイルSuica・Google Pay）での使い方から、通常のリアルカードが磁気タイプでスライド決済になるデメリットまで正直にまとめました。" />
+  <meta name="description" content="Visaプリペイド「バンドルカード」を実際に使ってみた感想を写真付きで紹介。お店や電車（モバイルSuica・Google Pay）での使い方から、通常のリアルカードが磁気タイプでスライド決済になるデメリットまで2026年12月時点の情報で解説します。" />
   <link rel="canonical" href="https://wakashi.jp/blog-vandle-card.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="バンドルカードは電車やお店でも使える！リアルカードのデメリットも本音レビュー" />
@@ -53,193 +53,77 @@
       font-family: "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.9;
+      line-height: 1.95;
     }
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 36px 20px 64px;
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      text-decoration: none;
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 18px;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50% 50% 0 0;
-      background: var(--blue);
-      display: inline-block;
-    }
-    .back-link {
-      text-decoration: none;
-      color: var(--blue);
-      font-size: 14px;
-      font-weight: 600;
-    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 36px 20px 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
+    .brand { text-decoration: none; color: var(--ink); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; gap: 10px; }
+    .dot { width: 16px; height: 16px; border-radius: 50% 50% 0 0; background: var(--blue); display: inline-block; }
+    .back-link { text-decoration: none; color: var(--blue); font-size: 14px; font-weight: 600; }
     .article-card {
       background: var(--card);
-      padding: 34px 28px;
+      padding: 36px 28px;
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
       clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
     }
-    .meta {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .tag {
-      background: var(--soft);
-      color: var(--blue);
-      font-weight: 700;
-      padding: 3px 12px;
-      border-radius: 999px;
-    }
-    h1 {
-      margin: 0 0 22px;
-      font-size: 25px;
-      line-height: 1.45;
-    }
+    .meta { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .tag { background: var(--soft); color: var(--blue); font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+    h1 { margin: 0 0 22px; font-size: 25px; line-height: 1.45; }
     h2 {
-      margin: 34px 0 14px;
+      margin: 40px 0 16px;
       font-size: 19px;
-      padding-left: 12px;
-      border-left: 4px solid var(--blue);
+      padding: 10px 14px;
+      background: var(--blue);
+      color: #ffffff;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
     }
-    p {
-      margin: 0 0 16px;
-      font-size: 15.5px;
-      color: #333333;
-    }
-    ul {
-      margin: 0 0 14px;
-      padding-left: 20px;
-      font-size: 15px;
-      color: #333333;
-    }
+    p { margin: 0 0 18px; font-size: 15.5px; color: #333333; }
+    ul { margin: 0 0 14px; padding-left: 20px; font-size: 15px; color: #333333; }
     li { margin-bottom: 8px; }
-    .photo-figure {
-      margin: 0 0 22px;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 12px;
-      text-align: center;
+    .marker { background: linear-gradient(transparent 60%, #fcf69f 60%); font-weight: 700; padding: 0 2px; }
+    .photo-figure { margin: 0 0 24px; background: var(--bg-soft); border: 1px solid var(--line); padding: 12px; text-align: center; }
+    .photo-figure img { max-width: 100%; max-height: 460px; width: auto; height: auto; display: inline-block; border: 1px solid var(--line); }
+    .photo-figure figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+    .cap-box { position: relative; border: 2px solid var(--blue); background: #ffffff; padding: 22px 20px 16px; margin: 26px 0; }
+    .cap-title { position: absolute; top: -13px; left: 16px; background: #ffffff; padding: 0 10px; font-size: 14px; font-weight: 700; color: var(--blue); }
+    .bubble-row { display: flex; align-items: flex-start; gap: 14px; margin: 22px 0; }
+    .bubble-row.is-right { flex-direction: row-reverse; }
+    .bubble-icon {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; border: 2px solid var(--line); background: var(--soft); color: var(--blue);
     }
-    .photo-figure img {
-      max-width: 100%;
-      max-height: 460px;
-      width: auto;
-      height: auto;
-      display: inline-block;
-      border: 1px solid var(--line);
+    .bubble-row.is-reader .bubble-icon { background: #fff4e5; color: #b45309; }
+    .bubble-text {
+      background: var(--soft); border-radius: 14px; padding: 14px 18px; font-size: 14.5px; color: #222222; flex: 1;
     }
-    .photo-figure figcaption {
-      margin-top: 8px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-    .conclusion-box {
-      background: var(--soft);
-      border: 1px solid #cfe3f8;
-      border-left: 5px solid var(--blue);
-      padding: 18px 20px;
-      margin: 18px 0 24px;
-    }
-    .conclusion-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--blue);
-      margin: 0 0 6px;
-    }
+    .bubble-row.is-reader .bubble-text { background: var(--bg-soft); border: 1px solid var(--line); }
+    .conclusion-box { background: var(--soft); border: 1px solid #cfe3f8; border-left: 5px solid var(--blue); padding: 18px 20px; margin: 20px 0 24px; }
+    .conclusion-title { font-size: 15px; font-weight: 700; color: var(--blue); margin: 0 0 6px; }
     .toc-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 18px 22px;
-      margin: 22px 0 28px;
+      background: var(--bg-soft); border: 1px solid var(--line); padding: 18px 22px; margin: 22px 0 28px;
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     }
-    .toc-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .toc-title::before {
-      content: "";
-      width: 4px;
-      height: 16px;
-      background: var(--blue);
-      display: inline-block;
-    }
-    .toc-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 14.5px;
-    }
+    .toc-title { font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    .toc-title::before { content: ""; width: 4px; height: 16px; background: var(--blue); display: inline-block; }
+    .toc-list { margin: 0; padding-left: 18px; font-size: 14.5px; }
     .toc-list li { margin-bottom: 6px; font-weight: 600; }
     .toc-box a { color: var(--blue); text-decoration: none; }
     .toc-box a:hover { text-decoration: underline; }
-    .plan-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0 18px;
-      font-size: 14.5px;
-    }
-    .plan-table th, .plan-table td {
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: top;
-    }
-    .plan-table th {
-      width: 28%;
-      background: var(--bg-soft);
-      color: var(--ink);
-      font-weight: 700;
-    }
-    .feature-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 18px 20px;
-      margin: 18px 0;
-    }
-    .tip-note {
-      background: var(--soft);
-      border-left: 4px solid var(--blue);
-      padding: 12px 16px;
-      font-size: 14px;
-      color: #243b53;
-      margin: 16px 0;
-    }
-    footer {
-      margin-top: 32px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
+    .scroll-hint { display: none; font-size: 12px; color: var(--muted); text-align: right; margin-bottom: 4px; }
+    .table-scroll { overflow-x: auto; margin: 14px 0 20px; }
+    @media (max-width: 640px) { .scroll-hint { display: block; } }
+    .plan-table { width: 100%; min-width: 460px; border-collapse: collapse; font-size: 14.5px; }
+    .plan-table th, .plan-table td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .plan-table th { background: var(--bg-soft); color: var(--ink); font-weight: 700; }
+    .faq-item { background: var(--bg-soft); border: 1px solid var(--line); padding: 16px 18px; margin-bottom: 12px; }
+    .faq-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .faq-row:last-child { margin-bottom: 0; }
+    .faq-badge { width: 26px; height: 26px; border-radius: 6px; color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .faq-badge.q { background: #d55656; }
+    .faq-badge.a { background: var(--blue); }
+    .tip-note { background: var(--soft); border-left: 4px solid var(--blue); padding: 12px 16px; font-size: 14px; color: #243b53; margin: 16px 0; }
+    footer { margin-top: 32px; text-align: center; font-size: 13px; color: var(--muted); display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
     footer a { color: var(--muted); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
   </style>
@@ -260,20 +144,29 @@
 
       <figure class="photo-figure">
         <img src="./vandle-real-card.jpg" alt="バンドルカードのリアルカード（VISA PREPAID）の実物写真" />
-        <figcaption>実際に使っているバンドルカードのリアルカード（表面にはICチップがありません）</figcaption>
+        <figcaption>実際に使っているバンドルカードのリアルカード（2026年12月時点・表面にはICチップがありません）</figcaption>
       </figure>
 
+      <div class="cap-box">
+        <div class="cap-title">この記事で解決できるお悩み</div>
+        <ul style="margin-bottom: 0;">
+          <li>バンドルカードはお店や電車でも使えるの？</li>
+          <li>リアルカードを作るときのデメリットはある？</li>
+          <li>「リアル」と「リアル＋」や Google Pay の違いは？</li>
+        </ul>
+      </div>
+
       <p>
-        「クレジットカードがまだ作れないけど、ネットや街のお店、電車でもキャッシュレス決済を使ってみたい！」というときに便利なのが、Visaプリペイドカードの<strong>「バンドルカード」</strong>です。
+        「まだクレジットカードが作れないけど、街のお店や電車でもキャッシュレス決済を使ってみたい！」という人に人気なのが、Visaプリペイドカードの<strong>「バンドルカード」</strong>です。
       </p>
       <p>
-        僕も実際にリアルカードを発行して使っていますが、街のお店や電車で使えてとても便利な一方、<strong>「通常のリアルカードならではのデメリット」</strong>も使ってみてはっきり分かりました。これから作ろうと思っている人向けに、良い点も注意点も正直にまとめます。
+        僕も実際にリアルカードを発行して使っていますが、とても便利な一方で<span class="marker">リアルカードならではのちょっとした弱点</span>も見えてきました。
       </p>
 
       <div class="conclusion-box">
-        <div class="conclusion-title">この記事の結論</div>
+        <div class="conclusion-title">この記事の結論（2026年12月時点）</div>
         <p style="margin: 0; font-size: 14.5px;">
-          バンドルカードは<strong>街のお店や電車（モバイルSuicaチャージ・対応路線のタッチ決済）でも使えてとても便利</strong>です。ただし、<strong>通常の「リアル」カード本体はICチップなしの磁気タイプなので、カードでのタッチ決済やIC差し込みができず、レジでスライド（磁気読み取り）する必要がある</strong>点だけは要注意です。
+          バンドルカードは<strong>街のお店や電車（モバイルSuicaチャージ・対応路線のタッチ決済）でも使えて便利</strong>です。ただし、<strong>通常の「リアル」カード本体はICチップなしの磁気タイプなので、タッチ決済やIC差し込みができず、レジでスライド（磁気読み取り）する必要がある</strong>点は覚えておきましょう。
         </p>
       </div>
 
@@ -283,75 +176,99 @@
           <li><a href="#where">バンドルカードはお店や電車でも使える！</a></li>
           <li><a href="#demerit">使ってみて分かったリアルカードのデメリット（磁気タイプ）</a></li>
           <li><a href="#compare">「リアル」「リアル＋」「Google Pay」の違い</a></li>
+          <li><a href="#faq">よくある質問（Q&amp;A）</a></li>
           <li><a href="#summary">まとめ</a></li>
         </ol>
       </nav>
 
       <h2 id="where">バンドルカードはお店や電車でも使える！</h2>
-      <div class="feature-box">
-        <ul>
-          <li><strong>街のお店で使える</strong>：コンビニや飲食店など、Visaカードが使える実店舗でお買い物ができます。チャージした分だけ使えるので使いすぎを防げるのも安心です。</li>
-          <li><strong>電車でも使える（モバイルSuica・一部タッチ決済）</strong>：モバイルSuicaアプリにバンドルカードを登録すれば、Suicaの残高チャージに使えます。また、Androidスマホなら Google Pay（Google ウォレット）に登録することで、Visaのタッチ決済乗車に対応した一部の私鉄などでも使えます。</li>
-          <li><strong>ネットショッピングやアプリ課金にも</strong>：バーチャルカードやリアルカードの番号を使って、Amazonや各種ネットサービスでも使えます。</li>
+      <p>
+        ネットショッピング専用と思われがちですが、リアルカードやスマホ連携を使えば普段のお出かけでも活躍します。
+      </p>
+      <div class="cap-box">
+        <div class="cap-title">バンドルカードが使える主な場所</div>
+        <ul style="margin-bottom: 0;">
+          <li><strong>街のお店</strong>：コンビニや飲食店など、Visaが使える実店舗でお買い物できます。チャージした分だけ使えるので使いすぎも防げます。</li>
+          <li><strong>電車（モバイルSuica等）</strong>：モバイルSuicaアプリに登録すればSuicaチャージに使えます。Androidの Google Pay 対応路線ならタッチ乗車も可能です。</li>
+          <li><strong>ネットショッピング</strong>：Amazonやアプリの課金など、Visa決済に対応したサイトでそのまま使えます。</li>
         </ul>
       </div>
 
       <h2 id="demerit">使ってみて分かったリアルカードのデメリット（磁気タイプ）</h2>
       <p>
-        実際にバンドルカードの「リアル」を店舗で使ってみて、一番気になったデメリットが<strong>カードの読み取り方式</strong>です。
+        実際に通常の「リアル」カードを店舗で使ってみて、一番気になったのが<strong>レジでの読み取り方法</strong>です。
       </p>
-      <p>
-        上の写真を見ると分かるとおり、通常の「リアル」カードには<strong>ICチップが付いておらず、裏面の磁気テープのみで読み取る磁気タイプ</strong>になっています。そのため、お店のお会計では次のような不便さがあります。
-      </p>
-      <div class="feature-box">
-        <ul>
-          <li><strong>カードをかざす「タッチ決済」ができない</strong>：カード本体にタッチ決済（NFC）機能がないため、端末にピッとタッチして支払うことはできません。</li>
-          <li><strong>ICチップの差し込み決済もできない</strong>：最近のレジは「カードを下に差し込んでください」と案内されることが多いですが、ICチップがないため、<strong>磁気リーダーにスライド（スワイプ）して読み取ってもらう</strong>必要があります。</li>
-          <li><strong>セルフレジや一部店舗で戸惑いやすい</strong>：店員さんに「磁気カードです（スライドでお願いします）」と伝える必要があったり、IC専用・タッチ専用の端末では使いにくい場面があります。</li>
-        </ul>
+
+      <div class="bubble-row is-reader">
+        <div class="bubble-icon">質問</div>
+        <div class="bubble-text">普通のクレジットカードみたいに、端末にピッとタッチしたり差し込んだりできないの？</div>
       </div>
+      <div class="bubble-row">
+        <div class="bubble-icon">わかし</div>
+        <div class="bubble-text">上の写真のとおり、通常の「リアル」は<strong>ICチップがない磁気タイプ</strong>なんだ。だからタッチやIC差し込みはできなくて、<span class="marker">リーダーにスライド（スワイプ）してもらう必要</span>があるよ！</div>
+      </div>
+
+      <p>
+        最近のセルフレジは「カードを下に差し込んでください」と案内されることが多いため、磁気スライド専用のカードだと少し戸惑いやすいのが正直なデメリットです（店員さんに「磁気でお願いします」と伝える場面もあります）。
+      </p>
 
       <h2 id="compare">「リアル」「リアル＋」「Google Pay」の違い</h2>
       <p>
-        僕が実際に持っているのは通常の「リアル」カードだけなので「リアル＋」は使ったことがないのですが、公式の仕様として「じゃあタッチ決済やIC差し込みをしたいときはどうなるの？」という違いもまとめておきます。
+        僕が実際に持っているのは通常の「リアル」カードだけなので「リアル＋」は使ったことがないのですが、公式情報（2026年12月時点）をもとに違いを表にまとめました。
       </p>
-      <table class="plan-table">
-        <tr>
-          <th>種類</th>
-          <th>IC差し込み</th>
-          <th>タッチ決済</th>
-        </tr>
-        <tr>
-          <td><strong>リアル（通常版・僕が使用中）</strong></td>
-          <td>非対応（磁気スライドのみ）</td>
-          <td>非対応</td>
-        </tr>
-        <tr>
-          <td><strong>リアル＋（プラス ※公式情報）</strong></td>
-          <td>対応（ICチップ搭載）</td>
-          <td>非対応</td>
-        </tr>
-        <tr>
-          <td><strong>Google Pay（Androidのみ）</strong></td>
-          <td>—</td>
-          <td>対応（Visaのタッチ決済）</td>
-        </tr>
-      </table>
+      <div class="scroll-hint">← 横にスクロールできます →</div>
+      <div class="table-scroll">
+        <table class="plan-table">
+          <tr>
+            <th>種類</th>
+            <th>IC差し込み</th>
+            <th>タッチ決済</th>
+          </tr>
+          <tr>
+            <td><strong>リアル（通常版・僕が使用中）</strong></td>
+            <td>非対応（磁気スライドのみ）</td>
+            <td>非対応</td>
+          </tr>
+          <tr>
+            <td><strong>リアル＋（プラス ※公式情報）</strong></td>
+            <td>対応（ICチップ搭載）</td>
+            <td>非対応</td>
+          </tr>
+          <tr>
+            <td><strong>Google Pay（Androidのみ）</strong></td>
+            <td>—</td>
+            <td>対応（Visaのタッチ決済）</td>
+          </tr>
+        </table>
+      </div>
 
       <div class="tip-note">
-        <strong>スマホでタッチ決済したい人へ：</strong>Androidスマホを使っているなら、Google Pay（Google ウォレット）にバンドルカードを登録することで、リアルカードを出さずにスマホをかざして「Visaのタッチ決済」ができるようになります（※iPhoneの Apple Pay は現時点では非対応です）。
+        <strong>スマホでタッチ決済したい人へ：</strong>2026年12月時点では、Androidスマホなら Google Pay（Google ウォレット）に登録して「Visaのタッチ決済」が使えます（※iPhoneの Apple Pay は非対応です）。
+      </div>
+
+      <h2 id="faq">よくある質問（Q&amp;A）</h2>
+      <div class="faq-item">
+        <div class="faq-row">
+          <span class="faq-badge q">Q</span>
+          <p style="margin: 0; font-weight: 700;">電車の改札でそのままリアルカードをタッチして通れますか？</p>
+        </div>
+        <div class="faq-row">
+          <span class="faq-badge a">A</span>
+          <p style="margin: 0; font-size: 14.5px;">通常のリアルカードにはタッチ決済機能がないため通れません。電車で使う場合はモバイルSuicaへのチャージ用にするか、Androidで Google Pay に登録してタッチ決済対応路線で使う形になります。</p>
+        </div>
       </div>
 
       <h2 id="summary">まとめ</h2>
-      <div class="feature-box">
+      <div class="cap-box">
+        <div class="cap-title">この記事のポイント</div>
         <ul style="margin-bottom: 0;">
-          <li><strong>お店や電車（モバイルSuica等）でも使える</strong>ので、チャージ式のキャッシュレスとしてとても便利。</li>
-          <li><strong>通常のリアルカードは磁気タイプ</strong>のため、カード本体でのタッチ決済やIC差し込みはできず、スライド決済が必要。</li>
+          <li><strong>お店や電車（モバイルSuica等）でも使える</strong>ので、チャージ式のキャッシュレスとして便利。</li>
+          <li><strong>通常のリアルカードは磁気タイプ</strong>のため、タッチ決済やIC差し込みはできずスライド決済が必要。</li>
           <li><strong>Androidなら Google Pay 連携</strong>でスマホのタッチ決済も使えて快適になる。</li>
         </ul>
       </div>
       <p>
-        通常のリアルカードが磁気タイプという弱点はあるものの、使いすぎを防ぎながらお店・ネット・電車で幅広く使えるのは大きな魅力です。用途に合わせてうまく活用してみてください！
+        記事作成時点（2026年12月）の仕様として磁気スライドのひと手間はありますが、予算を決めてキャッシュレスを使いたい人にはとても頼もしい1枚です。自分の使い方に合うかチェックしてみてくださいね！
       </p>
     </article>
 
@@ -359,7 +276,7 @@
       <a href="./">トップページ</a>
       <a href="./app.html">アプリ</a>
       <a href="./about.html">運営者情報</a>
-        <a href="https://forms.gle/zndFz3BnqcdR2dR86" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>
+      <a href="https://forms.gle/zndFz3BnqcdR2dR86" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>
       <a href="./privacy.html">プライバシーポリシー</a>
     </footer>
   </div>

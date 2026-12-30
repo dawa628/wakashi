@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>【初心者向け】Antigravityの入れ方とできること完全ガイド｜わかしの自己紹介ブログ</title>
-  <meta name="description" content="初心者でも迷わないGoogle Antigravityの入れ方を実体験＆公式スクショ付きで解説。できること・無料/有料の利用枠・メリットデメリット・注意点・Q&Aまで丸わかり。" />
+  <meta name="description" content="初心者でも迷わないGoogle Antigravityの入れ方を実体験＆公式スクショ付きで解説。できること・無料/有料の利用枠・メリットデメリット・注意点・Q&Aまで2026年12月時点の最新情報でまとめました。" />
   <link rel="canonical" href="https://wakashi.jp/blog-antigravity.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="【初心者向け】Antigravityの入れ方とできること完全ガイド" />
@@ -49,365 +49,108 @@
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: "Noto Sans JP", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.9;
-    }
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 36px 20px 64px;
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      text-decoration: none;
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 18px;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50% 50% 0 0;
-      background: var(--blue);
-      display: inline-block;
-    }
-    .back-link {
-      text-decoration: none;
-      color: var(--blue);
-      font-size: 14px;
-      font-weight: 600;
-    }
+    body { margin: 0; font-family: "Noto Sans JP", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.95; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 36px 20px 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
+    .brand { text-decoration: none; color: var(--ink); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; gap: 10px; }
+    .dot { width: 16px; height: 16px; border-radius: 50% 50% 0 0; background: var(--blue); display: inline-block; }
+    .back-link { text-decoration: none; color: var(--blue); font-size: 14px; font-weight: 600; }
     .article-card {
       background: var(--card);
-      padding: 34px 28px;
+      padding: 36px 28px;
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
       clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
     }
-    .meta {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .tag {
-      background: var(--soft);
-      color: var(--blue);
-      font-weight: 700;
-      padding: 3px 12px;
-      border-radius: 999px;
-    }
-    h1 {
-      margin: 0 0 22px;
-      font-size: 25px;
-      line-height: 1.45;
-    }
+    .meta { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .tag { background: var(--soft); color: var(--blue); font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+    h1 { margin: 0 0 22px; font-size: 25px; line-height: 1.45; }
     h2 {
-      margin: 36px 0 14px;
+      margin: 40px 0 16px;
       font-size: 19px;
-      padding-left: 12px;
-      border-left: 4px solid var(--blue);
+      padding: 10px 14px;
+      background: var(--blue);
+      color: #ffffff;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
     }
-    h3 {
-      margin: 22px 0 10px;
-      font-size: 16.5px;
-      color: var(--ink);
-    }
-    p {
-      margin: 0 0 16px;
-      font-size: 15.5px;
-      color: #333333;
-    }
-    ul {
-      margin: 0 0 14px;
-      padding-left: 20px;
-      font-size: 15px;
-      color: #333333;
-    }
+    h3 { margin: 22px 0 10px; font-size: 16.5px; color: var(--ink); }
+    p { margin: 0 0 18px; font-size: 15.5px; color: #333333; }
+    ul { margin: 0 0 14px; padding-left: 20px; font-size: 15px; color: #333333; }
     li { margin-bottom: 8px; }
-    .conclusion-box {
-      background: var(--soft);
-      border: 1px solid #cfe3f8;
-      border-left: 5px solid var(--blue);
-      padding: 18px 20px;
-      margin: 18px 0 24px;
+    .marker { background: linear-gradient(transparent 60%, #fcf69f 60%); font-weight: 700; padding: 0 2px; }
+    .cap-box { position: relative; border: 2px solid var(--blue); background: #ffffff; padding: 22px 20px 16px; margin: 26px 0; }
+    .cap-title { position: absolute; top: -13px; left: 16px; background: #ffffff; padding: 0 10px; font-size: 14px; font-weight: 700; color: var(--blue); }
+    .bubble-row { display: flex; align-items: flex-start; gap: 14px; margin: 22px 0; }
+    .bubble-row.is-reader .bubble-icon { background: #fff4e5; color: #b45309; }
+    .bubble-icon {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; border: 2px solid var(--line); background: var(--soft); color: var(--blue);
     }
-    .conclusion-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--blue);
-      margin: 0 0 6px;
-    }
+    .bubble-text { background: var(--soft); border-radius: 14px; padding: 14px 18px; font-size: 14.5px; color: #222222; flex: 1; }
+    .bubble-row.is-reader .bubble-text { background: var(--bg-soft); border: 1px solid var(--line); }
+    .conclusion-box { background: var(--soft); border: 1px solid #cfe3f8; border-left: 5px solid var(--blue); padding: 18px 20px; margin: 20px 0 24px; }
+    .conclusion-title { font-size: 15px; font-weight: 700; color: var(--blue); margin: 0 0 6px; }
     .toc-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 18px 22px;
-      margin: 22px 0 28px;
+      background: var(--bg-soft); border: 1px solid var(--line); padding: 18px 22px; margin: 22px 0 28px;
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     }
-    .toc-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .toc-title::before {
-      content: "";
-      width: 4px;
-      height: 16px;
-      background: var(--blue);
-      display: inline-block;
-    }
-    .toc-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 14.5px;
-    }
-    .toc-list > li {
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    .toc-sub {
-      margin: 6px 0 4px;
-      padding-left: 16px;
-      list-style: none;
-      font-size: 13.5px;
-      font-weight: 500;
-    }
+    .toc-title { font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    .toc-title::before { content: ""; width: 4px; height: 16px; background: var(--blue); display: inline-block; }
+    .toc-list { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .toc-list > li { margin-bottom: 6px; font-weight: 600; }
+    .toc-sub { margin: 6px 0 4px; padding-left: 16px; list-style: none; font-size: 13.5px; font-weight: 500; }
     .toc-sub li { margin-bottom: 4px; }
-    .toc-box a {
-      color: var(--blue);
-      text-decoration: none;
-    }
+    .toc-box a { color: var(--blue); text-decoration: none; }
     .toc-box a:hover { text-decoration: underline; }
-    .feature-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 18px 20px;
-      margin: 18px 0;
-    }
-    .plan-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0 18px;
-      font-size: 14.5px;
-    }
-    .plan-table th, .plan-table td {
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: top;
-    }
-    .plan-table th {
-      background: var(--bg-soft);
-      color: var(--ink);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .pros-cons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin: 16px 0 22px;
-    }
-    @media (max-width: 640px) {
-      .pros-cons { grid-template-columns: 1fr; }
-    }
-    .pc-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 16px 18px;
-    }
-    .pc-card h3 {
-      margin: 0 0 10px;
-      font-size: 15.5px;
-    }
+    .scroll-hint { display: none; font-size: 12px; color: var(--muted); text-align: right; margin-bottom: 4px; }
+    .table-scroll { overflow-x: auto; margin: 14px 0 20px; }
+    @media (max-width: 640px) { .scroll-hint { display: block; } }
+    .plan-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 14.5px; }
+    .plan-table th, .plan-table td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .plan-table th { background: var(--bg-soft); color: var(--ink); font-weight: 700; white-space: nowrap; }
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 22px; }
+    @media (max-width: 640px) { .pros-cons { grid-template-columns: 1fr; } }
+    .pc-card { background: var(--bg-soft); border: 1px solid var(--line); padding: 16px 18px; }
+    .pc-card h3 { margin: 0 0 10px; font-size: 15.5px; }
     .flow-wrap { margin: 20px 0 28px; }
     .flow-step {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 20px 22px;
+      background: var(--bg-soft); border: 1px solid var(--line); padding: 20px 22px;
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     }
-    .step-badge {
-      display: inline-block;
-      background: var(--blue);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 12px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-      letter-spacing: 0.04em;
-    }
-    .flow-step h3 {
-      margin: 0 0 10px;
-      font-size: 17px;
-      color: var(--ink);
-    }
-    .flow-arrow {
-      text-align: center;
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--blue);
-      line-height: 1.2;
-      padding: 8px 0;
-      user-select: none;
-    }
-    .os-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .os-dropdown {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      overflow: hidden;
-    }
+    .step-badge { display: inline-block; background: var(--blue); color: #ffffff; font-size: 12px; font-weight: 700; padding: 3px 12px; border-radius: 999px; margin-bottom: 8px; letter-spacing: 0.04em; }
+    .flow-step h3 { margin: 0 0 10px; font-size: 17px; color: var(--ink); }
+    .flow-arrow { text-align: center; font-size: 26px; font-weight: 700; color: var(--blue); line-height: 1.2; padding: 8px 0; user-select: none; }
+    .os-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    .os-dropdown { background: #ffffff; border: 1px solid var(--line); overflow: hidden; }
     .os-dropdown summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--blue);
-      user-select: none;
+      list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 700; color: var(--blue); user-select: none;
     }
     .os-dropdown summary::-webkit-details-marker { display: none; }
-    .os-summary-hint {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .os-chevron {
-      display: inline-block;
-      font-size: 12px;
-      color: var(--blue);
-      transition: transform 0.2s ease;
-      flex-shrink: 0;
-    }
+    .os-summary-hint { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .os-chevron { display: inline-block; font-size: 12px; color: var(--blue); transition: transform 0.2s ease; flex-shrink: 0; }
     .os-dropdown[open] .os-chevron { transform: rotate(180deg); }
-    .os-dropdown-body {
-      padding: 4px 16px 16px;
-      border-top: 1px solid var(--line);
-      background: var(--bg-soft);
-    }
-    .os-mini-step {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      padding: 10px 14px;
-      font-size: 14.5px;
-      margin-top: 10px;
-    }
-    .os-mini-arrow {
-      text-align: center;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--blue);
-      line-height: 1.1;
-      padding: 4px 0 0;
-      user-select: none;
-    }
-    .shot-figure {
-      margin: 14px 0 4px;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      padding: 10px;
-    }
-    .shot-figure img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border: 1px solid var(--line);
-    }
-    .shot-figure figcaption {
-      margin-top: 8px;
-      font-size: 12.5px;
-      color: var(--muted);
-      text-align: center;
-    }
-    .tip-note {
-      background: var(--soft);
-      border-left: 4px solid var(--blue);
-      padding: 12px 16px;
-      font-size: 14px;
-      color: #243b53;
-      margin-top: 10px;
-    }
-    .faq-item {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      padding: 16px 18px;
-      margin-bottom: 12px;
-    }
-    .faq-q {
-      font-weight: 700;
-      color: var(--blue);
-      margin: 0 0 6px;
-      font-size: 15px;
-    }
-    .faq-a {
-      margin: 0;
-      font-size: 14.5px;
-      color: #333333;
-    }
-    .cta-box {
-      margin-top: 28px;
-      padding: 22px;
-      background: var(--soft);
-      border: 1px solid #cfe3f8;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+    .os-dropdown-body { padding: 4px 16px 16px; border-top: 1px solid var(--line); background: var(--bg-soft); }
+    .os-mini-step { background: #ffffff; border: 1px solid var(--line); padding: 10px 14px; font-size: 14.5px; margin-top: 10px; }
+    .os-mini-arrow { text-align: center; font-size: 20px; font-weight: 700; color: var(--blue); line-height: 1.1; padding: 4px 0 0; user-select: none; }
+    .shot-figure { margin: 14px 0 4px; background: #ffffff; border: 1px solid var(--line); padding: 10px; }
+    .shot-figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+    .shot-figure figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); text-align: center; }
+    .tip-note { background: var(--soft); border-left: 4px solid var(--blue); padding: 12px 16px; font-size: 14px; color: #243b53; margin-top: 10px; }
+    .faq-item { background: var(--bg-soft); border: 1px solid var(--line); padding: 16px 18px; margin-bottom: 12px; }
+    .faq-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .faq-row:last-child { margin-bottom: 0; }
+    .faq-badge { width: 26px; height: 26px; border-radius: 6px; color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .faq-badge.q { background: #d55656; }
+    .faq-badge.a { background: var(--blue); }
+    .cta-box { margin-top: 28px; padding: 22px; background: var(--soft); border: 1px solid #cfe3f8; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .cta-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--blue);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 11px 22px;
+      display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: #ffffff; text-decoration: none;
+      font-size: 14px; font-weight: 700; padding: 11px 22px;
       clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     }
     .cta-btn:hover { background: var(--blue-dark); }
-    footer {
-      margin-top: 32px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
+    footer { margin-top: 32px; text-align: center; font-size: 13px; color: var(--muted); display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
     footer a { color: var(--muted); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
   </style>
@@ -429,15 +172,24 @@
         <img src="./eyecatch-antigravity.jpg?v=72" alt="Google Antigravity ガイドのアイキャッチ画像" />
       </figure>
 
+      <div class="cap-box">
+        <div class="cap-title">この記事で解決できるお悩み</div>
+        <ul style="margin-bottom: 0;">
+          <li>Google Antigravityって結局なにができるの？</li>
+          <li>無料プランの利用枠でどれくらい使える？</li>
+          <li>初心者でも迷わずパソコンやスマホに入れられる？</li>
+        </ul>
+      </div>
+
       <p>
-        「アプリやホームページを作ってみたいけど、プログラミングの勉強から始めるのはハードルが高い…」「話題のGoogle Antigravityが気になるけど、入れ方や無料でどこまで使えるのかが分からない」と悩んでいませんか？
+        「アプリやホームページを作ってみたいけど、プログラミングをゼロから勉強するのは大変そう…。」
       </p>
       <p>
-        実は僕自身、普段は学校に通う中学生ですが、このブログサイト（<code>wakashi.jp</code>）や家族向けのWebアプリ「<a href="./blog-wakashi-app.html">わかし</a>」、さらにロブロックス（Roblox）のワールド制作まで、<strong>基本的にはGoogle Antigravityに手伝ってもらいながら作っています</strong>。この記事では、実際に使っているからこそ分かった「できること・利用枠の仕組み・初心者でも迷わない入れ方・注意点」をすべて分かりやすくまとめました。
+        実は僕自身、普段は学校に通う中学生ですが、このブログ（<code>wakashi.jp</code>）や家族向けWebアプリ「<a href="./blog-wakashi-app.html">わかし</a>」、さらにロブロックス（Roblox）制作まで<span class="marker">Google Antigravityに手伝ってもらいながら作っています</span>。
       </p>
 
       <div class="conclusion-box">
-        <div class="conclusion-title">この記事の結論</div>
+        <div class="conclusion-title">この記事の結論（2026年12月時点）</div>
         <p style="margin: 0; font-size: 14.5px;">
           Google Antigravityは、<strong>個人のGoogleアカウントさえあれば無料（Freeプラン）で5分ほどで導入でき、日本語でお願いするだけでWebアプリ制作・ブラウザ操作・Roblox制作までこなせるAI開発ツール</strong>です。
         </p>
@@ -467,56 +219,71 @@
 
       <h2 id="can-do">Antigravityでできること</h2>
       <p>
-        Antigravityは「質問に文章で答えるだけ」のチャットAIとは違い、パソコンやスマホ・クラウド上で<strong>実際の作業そのものを代行してくれるAIエージェント</strong>です。初心者でもすぐ恩恵を感じられる主な機能は次のとおりです。
+        Antigravityは「質問に文章で答えるだけ」のAIではありません。
       </p>
-      <div class="feature-box">
-        <ul>
-          <li><strong>Webアプリ・ホームページ制作</strong>：「自己紹介ブログを作りたい」「ここをスマホでも見やすく直して」と日本語で伝えるだけで、HTML/CSS/JavaScriptなどの作成や修正を自動で行ってくれます。</li>
-          <li><strong>ロブロックス（Roblox）のワールド制作</strong>：Roblox Studioと連携し、ワールド内のオブジェクト配置やスクリプト（動き）の作成までサポートしてくれます。</li>
-          <li><strong>ブラウザの自動操作・動作確認</strong>：作ったページを実際にブラウザで開き、エラーが出ていないか確認したり、公開作業（アップロード）まで進めてくれます。</li>
-          <li><strong>スマホからの遠隔操作・クラウド実行</strong>：パソコン版だけでなく、Web版やスマホアプリから自宅PCを遠隔操作したり、クラウド上で作業を続けたりできます。</li>
+      <p>
+        パソコンやスマホ・クラウド上で、<span class="marker">実際の作業そのものを代行してくれるAIエージェント</span>です。
+      </p>
+      <div class="cap-box">
+        <div class="cap-title">Antigravityでできる主なこと</div>
+        <ul style="margin-bottom: 0;">
+          <li><strong>Webアプリ・ホームページ制作</strong>：「こういうサイトを作りたい」と日本語で伝えるだけで、画面作成から修正まで自動で行えます。</li>
+          <li><strong>ロブロックス（Roblox）のワールド制作</strong>：Roblox Studioとつないで、オブジェクト配置やスクリプト作成までサポートしてくれます。</li>
+          <li><strong>ブラウザの自動操作・動作確認</strong>：作ったページを実際にブラウザで開き、エラー確認やアップロード作業まで自動で進めてくれます。</li>
+          <li><strong>スマホからの遠隔操作・クラウド実行</strong>：Web版やスマホアプリから自宅PCを操作したり、クラウド上で作業を続けたりできます。</li>
           <li><strong>作業の並列実行・自動化</strong>：複数の作業を同時に進めたり、決まった時間に自動で動かす設定も可能です。</li>
         </ul>
       </div>
 
       <h2 id="ai-made">【実体験】このサイトもアプリもAIで作った話</h2>
+      <div class="bubble-row is-reader">
+        <div class="bubble-icon">質問</div>
+        <div class="bubble-text">本当にプログラミング初心者でもWebサイトやアプリが作れるの？</div>
+      </div>
+      <div class="bubble-row">
+        <div class="bubble-icon">わかし</div>
+        <div class="bubble-text">本当だよ！いま見てもらっているこのブログ（<code>wakashi.jp</code>）も、お小遣いアプリ「わかし」も、<span class="marker">基本的にはAntigravityにチャットで頼んで作ってもらっている</span>んだ。</div>
+      </div>
       <p>
-        正直に言うと、いま見てもらっているこのブログサイト（<code>wakashi.jp</code>）や、家族で使えるお手伝い・お小遣い管理Webアプリ「<a href="./blog-wakashi-app.html">わかし</a>」は、<strong>基本的にAntigravityに作らせています</strong>。
-      </p>
-      <p>
-        以前は「HTMLって何から書けばいいんだろう」と調べながら進めていましたが、Antigravityを使うようになってからは「この色味のままデザインを直して」「ここに目次を入れて」「スマホ用のメニューボタンを追加して」と伝えるだけで形になります。さらに公開後の画面確認までブラウザ操作でチェックしてくれるので、アイデアを思いついたその日に公開できるのが本当に便利です。
+        「ここに目次を入れて」「スマホ用のメニューボタンを追加して」と伝えるだけで形にしてくれて、公開後の画面確認までブラウザ操作でチェックしてくれるのが本当に便利です。
       </p>
 
       <h2 id="quota">利用枠・料金プランについて（無料でも使える？）</h2>
       <p>
-        「高機能だけど有料なんじゃないの？」と思われがちですが、<strong>個人のGoogleアカウントがあれば無料から使えます</strong>。どのプランでもPCアプリ・Web版・モバイル版・ブラウザ操作などの基本機能はすべて使えて、プランによって<strong>利用枠（使える量）の回復スピード</strong>や選べるモデルが変わります。
+        2026年12月時点では、<strong>個人のGoogleアカウントがあれば無料（Free）から使えます</strong>。
+      </p>
+      <p>
+        どのプランでもPCアプリ・Web版・モバイル版・ブラウザ操作などの基本機能はすべて使えて、プランによって<span class="marker">利用枠（使える量）の回復スピード</span>が変わります（※料金や上限は今後改定される場合があります）。
       </p>
 
-      <table class="plan-table">
-        <tr>
-          <th>プラン</th>
-          <th>利用枠の回復</th>
-          <th>特徴・おすすめな人</th>
-        </tr>
-        <tr>
-          <td><strong>Free（無料） / Google AI Plus</strong></td>
-          <td>1週間ごと（Weekly）</td>
-          <td>個人Googleアカウントだけで無料利用が可能。まずは試したい人や週末の趣味開発にぴったりです。</td>
-        </tr>
-        <tr>
-          <td><strong>Google AI Pro（有料）</strong></td>
-          <td>5時間ごと（＋週間上限アップ）</td>
-          <td>5時間ごとに利用枠が回復するため、毎日ガッツリ開発したい人向け。上位モデルや追加AIクレジットも使えます。</td>
-        </tr>
-        <tr>
-          <td><strong>Google AI Ultra（最上位）</strong></td>
-          <td>5時間ごと（最大上限）</td>
-          <td>5時間枠・週間枠ともに最大の上限。大規模な開発やヘビーな作業に向いています。</td>
-        </tr>
-      </table>
+      <div class="scroll-hint">← 横にスクロールできます →</div>
+      <div class="table-scroll">
+        <table class="plan-table">
+          <tr>
+            <th>プラン</th>
+            <th>利用枠の回復</th>
+            <th>特徴・おすすめな人</th>
+          </tr>
+          <tr>
+            <td><strong>Free（無料） / Google AI Plus</strong></td>
+            <td>1週間ごと（Weekly）</td>
+            <td>個人Googleアカウントだけで無料利用が可能。まず試したい人や週末の制作にぴったりです。</td>
+          </tr>
+          <tr>
+            <td><strong>Google AI Pro（有料）</strong></td>
+            <td>5時間ごと（＋週間上限アップ）</td>
+            <td>5時間ごとに回復するため、毎日ガッツリ開発したい人向け。上位モデルや追加AIクレジットも使えます。</td>
+          </tr>
+          <tr>
+            <td><strong>Google AI Ultra（最上位）</strong></td>
+            <td>5時間ごと（最大上限）</td>
+            <td>5時間枠・週間枠ともに最大の上限。大規模な開発やヘビーな作業に向いています。</td>
+          </tr>
+        </table>
+      </div>
 
       <div class="tip-note" style="margin-bottom: 20px;">
-        <strong>利用枠を長持ちさせるコツ：</strong>利用枠は「1回のお願いでAIがどれだけ作業したか」に応じて消費されます。細かい修正を1つずつ頼めば消費は少なく、何ページも一気に作ったり長時間のブラウザ操作を任せたりすると多く消費します。
+        <strong>利用枠を長持ちさせるコツ：</strong>利用枠は「1回のお願いでAIがどれだけ作業したか」に応じて消費されます。小さな修正を1つずつ頼めば消費は少なく、何ページも一気に作ったり長時間のブラウザ操作を任せたりすると多く消費します。
       </div>
 
       <h2 id="pros-cons">使って分かったメリット・デメリットと注意点</h2>
@@ -532,16 +299,16 @@
         <div class="pc-card">
           <h3 style="color: #b45309;">デメリット・注意点</h3>
           <ul>
-            <li>無料プランは1週間ごとの回復なので、使いすぎると待ち時間が発生する</li>
-            <li>「何を作りたいか」を曖昧に頼むとイメージと違うものができやすい</li>
-            <li>公開や削除などの大事な操作前は、内容を自分で確認するのが安心</li>
+            <li>無料プランは1週間ごとの回復なので使いすぎると待つ必要がある</li>
+            <li>曖昧に頼むとイメージと違うものができやすい</li>
+            <li>公開や削除などの大事な操作前は自分で確認するのが安心</li>
           </ul>
         </div>
       </div>
 
       <h2 id="how-to-install">初心者でもできる！Antigravityの入れ方（↓順番どおりに進めるだけ）</h2>
       <p>
-        パソコン操作に慣れていない人でも迷わないように、上から「↓」の順番どおりに進めるだけで使える手順をまとめました。
+        上から「↓」の順番どおりに進めるだけで導入できるようにまとめました。
       </p>
 
       <div class="flow-wrap">
@@ -549,7 +316,7 @@
           <span class="step-badge">STEP 1</span>
           <h3>公式サイトを開く</h3>
           <p>
-            まずは Google Antigravity の公式サイト（<a href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">https://antigravity.google/</a>）を開き、画面にある<strong>「Download（ダウンロード）」</strong>ボタンを押します。
+            まずは Google Antigravity の公式サイト（<a href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">https://antigravity.google/</a>）を開き、<strong>「Download（ダウンロード）」</strong>を押します。
           </p>
           <figure class="shot-figure">
             <img src="./ag-home.png" alt="Google Antigravity 公式サイトのトップ画面" />
@@ -563,11 +330,14 @@
           <span class="step-badge">STEP 2</span>
           <h3>端末に合わせてダウンロード・準備する</h3>
           <p>
-            ダウンロード画面（<a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a>）が開いたら、自分の端末に合わせて選びます（Linux向け <code>.deb</code> / <code>.AppImage</code> や、インストール不要のWeb版 <a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a>、VS Code拡張機能・CLI <code>agy</code> もあります）。
+            ダウンロード画面（<a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a>）が開いたら、自分の端末に合わせて選びます。
+          </p>
+          <p style="font-size: 14px; color: var(--muted);">
+            ※2026年12月時点では Linux向け（<code>.deb</code> / <code>.AppImage</code>）、インストール不要のWeb版（<a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a>）、VS Code拡張機能、CLI（<code>agy</code>）も用意されています。
           </p>
           <figure class="shot-figure">
             <img src="./ag-download.png" alt="Google Antigravity のダウンロードページ" />
-            <figcaption>Windows / macOS / Linux / スマホ / CLI を選べるダウンロード画面</figcaption>
+            <figcaption>Windows / macOS / Linux / スマホ / CLI を選べるダウンロード画面（※画像ではmacOSタブ選択中）</figcaption>
           </figure>
         </div>
 
@@ -586,7 +356,7 @@
                 <span class="os-chevron" aria-hidden="true">▼</span>
               </summary>
               <div class="os-dropdown-body">
-                <div class="os-mini-step">1. ダウンロード画面で <strong>Windows</strong> タブを選び、<strong>「x64 版をダウンロード」</strong>をクリック（Windows 10 64bit / 11対応。ARM64版もあり）。</div>
+                <div class="os-mini-step">1. ダウンロード画面で <strong>Windows</strong> タブを選び、<strong>「x64 版をダウンロード」</strong>をクリック（2026年12月時点：Windows 10 64bit / 11対応。ARM64版もあり）。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
                 <div class="os-mini-step">2. ダウンロードした <code>.exe</code> ファイルをダブルクリックして開く。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
@@ -600,7 +370,7 @@
                 <span class="os-chevron" aria-hidden="true">▼</span>
               </summary>
               <div class="os-dropdown-body">
-                <div class="os-mini-step">1. ダウンロード画面で <strong>macOS</strong> タブを選び、M1〜M4のMacは<strong>「Apple Silicon 版」</strong>（それ以外は「Intel 版」）をダウンロード（macOS 13以降対応）。</div>
+                <div class="os-mini-step">1. ダウンロード画面で <strong>macOS</strong> タブを選び、M1〜M4のMacは<strong>「Apple Silicon 版」</strong>（それ以外は「Intel 版」）をダウンロード（2026年12月時点：macOS 13以降対応）。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
                 <div class="os-mini-step">2. ダウンロードした <code>Antigravity.dmg</code> を開く。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
@@ -614,7 +384,7 @@
                 <span class="os-chevron" aria-hidden="true">▼</span>
               </summary>
               <div class="os-dropdown-body">
-                <div class="os-mini-step">1. ダウンロード画面の <strong>Android</strong> / <strong>iOS</strong> タブ（またはQRコード・ストア）から「Google Antigravity」アプリを入れる（Android 14以降 / iOS・iPadOS 26以降対応）。</div>
+                <div class="os-mini-step">1. ダウンロード画面の <strong>Android</strong> / <strong>iOS</strong> タブ（またはQRコード・ストア）から「Google Antigravity」アプリを入れる（2026年12月時点：Android 14以降 / iOS・iPadOS 26以降対応）。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
                 <div class="os-mini-step">2. アプリを開いて Googleアカウントでログインし、通知をオンにする。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
@@ -640,10 +410,10 @@
           <span class="step-badge">STEP 5</span>
           <h3>あとはチャットでお願いするだけ！</h3>
           <div class="tip-note" style="margin-top: 0; margin-bottom: 14px;">
-            <strong>最初の質問で迷ったら：</strong>「どんな作業をしますか？」と聞かれたら、アプリやサイトを作りたい人は「ソフトウェアエンジニアリング」（Claude Code・Codex・Cursor・Gemini CLI の設定もそのまま引き継げます）、文章や調べもの中心なら「ナレッジワーク」を選べばOKです（<strong>スキップ</strong>を押してもあとから設定でいつでも変えられます）。
+            <strong>最初の質問で迷ったら：</strong>「どんな作業をしますか？」と聞かれたら、アプリやサイトを作りたい人は「ソフトウェアエンジニアリング」（Claude Code・Codex・Cursor・Gemini CLI の設定も引き継げます）、文章中心なら「ナレッジワーク」を選べばOKです（<strong>スキップ</strong>してもあとから変更できます）。
           </div>
           <p>
-            利用規約を確認したら準備完了です。作業したいフォルダを開いて、チャット欄に日本語でやりたいことをそのまま書いてみましょう。
+            利用規約を確認したら準備完了！チャット欄に日本語でやりたいことをそのまま書いてみましょう。
           </p>
           <ul>
             <li>「自己紹介用のシンプルなホームページを作って」</li>
@@ -655,28 +425,47 @@
 
       <h2 id="faq">よくある質問（Q&amp;A）</h2>
       <div class="faq-item">
-        <p class="faq-q">Q. プログラミングの知識がまったくなくても使えますか？</p>
-        <p class="faq-a">A. はい、使えます。僕も最初は手探りでしたが、「こういう見た目にしたい」「このボタンを押したら動くようにして」と日本語で具体的に伝えるだけで形にしてくれます。</p>
+        <div class="faq-row">
+          <span class="faq-badge q">Q</span>
+          <p style="margin: 0; font-weight: 700;">プログラミングの知識がまったくなくても使えますか？</p>
+        </div>
+        <div class="faq-row">
+          <span class="faq-badge a">A</span>
+          <p style="margin: 0; font-size: 14.5px;">はい、使えます。「こういう見た目にしたい」「このボタンを押したら動くようにして」と日本語で具体的に伝えるだけで形にしてくれます。</p>
+        </div>
       </div>
       <div class="faq-item">
-        <p class="faq-q">Q. パソコンにソフトを入れたくない場合はどうすればいいですか？</p>
-        <p class="faq-a">A. ブラウザから <a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a> を開けば、インストール不要のWeb版をそのまま試すことができます。</p>
+        <div class="faq-row">
+          <span class="faq-badge q">Q</span>
+          <p style="margin: 0; font-weight: 700;">パソコンにソフトを入れたくない場合はどうすればいいですか？</p>
+        </div>
+        <div class="faq-row">
+          <span class="faq-badge a">A</span>
+          <p style="margin: 0; font-size: 14.5px;">ブラウザから <a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a> を開けば、インストール不要のWeb版をそのまま試せます。</p>
+        </div>
       </div>
       <div class="faq-item">
-        <p class="faq-q">Q. 無料プランで利用枠がなくなったらどうなりますか？</p>
-        <p class="faq-a">A. 無料（Free）プランの利用枠は1週間ごとに回復するため、回復を待つか、5時間ごとに回復する Google AI Pro などの有料プランへアップグレードすることで続けて使えます。</p>
+        <div class="faq-row">
+          <span class="faq-badge q">Q</span>
+          <p style="margin: 0; font-weight: 700;">無料プランで利用枠がなくなったらどうなりますか？</p>
+        </div>
+        <div class="faq-row">
+          <span class="faq-badge a">A</span>
+          <p style="margin: 0; font-size: 14.5px;">2026年12月時点の仕様では、無料（Free）プランの利用枠は1週間ごとに回復します。回復を待つか、5時間ごとに回復する Google AI Pro などの有料プランへ切り替えると続けて使えます。</p>
+        </div>
       </div>
 
       <h2 id="summary">まとめ</h2>
-      <div class="feature-box">
+      <div class="cap-box">
+        <div class="cap-title">この記事のポイント</div>
         <ul style="margin-bottom: 0;">
           <li><strong>日本語で頼むだけ</strong>：Webアプリ制作・サイト構築・ブラウザ操作・Roblox制作までAIに任せられる。</li>
-          <li><strong>無料から始められる</strong>：個人GoogleアカウントがあればFreeプラン（1週間ごとに回復）で全機能を体験できる。</li>
+          <li><strong>無料から始められる</strong>：個人GoogleアカウントがあればFreeプラン（1週間ごとに回復）で体験できる。</li>
           <li><strong>5ステップで導入完了</strong>：公式サイトから自分のOS（Windows / Mac / モバイル）に合わせて入れればすぐ使える。</li>
         </ul>
       </div>
       <p>
-        まずは下の公式サイトからインストーラーをダウンロード（またはWeb版をブラウザで開く）して、「自己紹介ページを作って」と1回チャットでお願いするところから試してみてください！
+        まずは下の公式サイトからインストーラーをダウンロード（またはWeb版をブラウザで開く）して、「自己紹介ページを作って」と1回チャットでお願いしてみてください！
       </p>
 
       <div class="cta-box">
@@ -692,7 +481,7 @@
       <a href="./">トップページ</a>
       <a href="./app.html">アプリ</a>
       <a href="./about.html">運営者情報</a>
-        <a href="https://forms.gle/zndFz3BnqcdR2dR86" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>
+      <a href="https://forms.gle/zndFz3BnqcdR2dR86" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>
       <a href="./privacy.html">プライバシーポリシー</a>
     </footer>
   </div>
