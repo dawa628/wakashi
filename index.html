@@ -637,6 +637,78 @@
       color: var(--blue);
     }
 
+    /* Tokorozawa News Section */
+    .news-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .news-list { grid-template-columns: 1fr; }
+    }
+    .news-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .news-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+    }
+    .news-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .news-tag {
+      background: var(--soft);
+      color: var(--blue);
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .news-item h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .news-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .news-links-row {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .news-ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 18px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .news-ext-link:hover {
+      background: var(--soft);
+      border-color: var(--blue);
+    }
+
     /* Blue Banner & Footer */
     .contact-band {
       background-color: var(--blue);
@@ -720,6 +792,7 @@
       <a href="#about">自己紹介</a>
       <a href="#project">作ったアプリ</a>
       <a href="#blog">ブログ</a>
+      <a href="#news">所沢ニュース</a>
       <a href="./about.html">運営者情報</a>
     </nav>
   </header>
@@ -728,6 +801,7 @@
     <a href="#about">自己紹介</a>
     <a href="#project">作ったアプリ</a>
     <a href="#blog">ブログ</a>
+    <a href="#news">所沢ニュース</a>
     <a href="./about.html">運営者情報</a>
   </nav>
 
@@ -866,6 +940,58 @@
       <div class="blog-empty notch-sm" id="blog-empty-msg" style="display: none;">
         <strong>該当する記事がありません</strong>
         <span>条件を変えて検索してみてください。</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="news" class="section grid-bg">
+    <div class="container">
+      <div class="sec-header reveal">
+        <h2 class="sec-en">Tokorozawa<span class="line2">NEWS</span></h2>
+        <div class="sec-jp"><span class="tri"></span>所沢のニュース</div>
+      </div>
+
+      <div class="news-list reveal">
+        <article class="news-item notch-sm">
+          <div class="news-meta">
+            <span class="news-tag">市政・アプリ</span>
+            <time datetime="2026-12-23">2026.12.23</time>
+          </div>
+          <h3>所沢市の地産地消支援アプリ「ロカスタ」がスタート</h3>
+          <p>市内の採れたて野菜や旬の農産物情報をスマートフォンから手軽に見つけられる新しい地域アプリの提供が始まりました。</p>
+        </article>
+
+        <article class="news-item notch-sm">
+          <div class="news-meta">
+            <span class="news-tag">街・交通</span>
+            <time datetime="2026-12-16">2026.12.16</time>
+          </div>
+          <h3>西所沢駅に新しい西口駅舎・改札口の整備計画を発表</h3>
+          <p>西所沢駅の利便性向上に向けて、新たな西口駅舎と改札口を整備する計画が発表されました。</p>
+        </article>
+
+        <article class="news-item notch-sm">
+          <div class="news-meta">
+            <span class="news-tag">グルメ</span>
+            <time datetime="2026-12-01">2026.12.01</time>
+          </div>
+          <h3>「食べログ ラーメン 百名店 2026」に市内から12店舗が選出</h3>
+          <p>新設された埼玉エリアにおいて、所沢市内の人気ラーメン店12店舗が百名店に選ばれました。</p>
+        </article>
+
+        <article class="news-item notch-sm">
+          <div class="news-meta">
+            <span class="news-tag">イベント</span>
+            <span>2026.11.28 〜 2027.01.31</span>
+          </div>
+          <h3>サクラタウン＆所沢駅西口で冬のイルミネーション開催中</h3>
+          <p>ところざわサクラタウン『Let It Glow』や所沢駅西口「ライティングファンタジア」など、冬の街を彩るライトアップが楽しめます。</p>
+        </article>
+      </div>
+
+      <div class="news-links-row reveal">
+        <a href="https://www.city.tokorozawa.saitama.jp/" target="_blank" rel="noopener noreferrer" class="news-ext-link notch-sm">所沢市公式ホームページを見る →</a>
+        <a href="https://news.google.com/search?q=%E6%89%80%E6%B2%A2%E5%B8%82&hl=ja&gl=JP&ceid=JP:ja" target="_blank" rel="noopener noreferrer" class="news-ext-link notch-sm">Googleニュースで最新の所沢を見る →</a>
       </div>
     </div>
   </section>
