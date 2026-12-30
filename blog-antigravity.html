@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravityが楽すぎる件について（できること・利用枠・入れ方まとめ）｜わかしの自己紹介ブログ</title>
-  <meta name="description" content="Google Antigravityでできること（Roblox制作・ブラウザ操作・Webアプリ開発）や無料/有料プランの利用枠、初心者でもわかる画像付きの入れ方をまとめました。" />
+  <title>【初心者向け】Antigravityの入れ方とできること完全ガイド｜わかしの自己紹介ブログ</title>
+  <meta name="description" content="初心者でも迷わないGoogle Antigravityの入れ方を実体験＆公式スクショ付きで解説。できること・無料/有料の利用枠・メリットデメリット・注意点・Q&Aまで丸わかり。" />
   <link rel="canonical" href="https://wakashi.jp/blog-antigravity.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Antigravityが楽すぎる件について（できること・利用枠・入れ方まとめ）" />
-  <meta property="og:description" content="Google Antigravityでできること、無料プランと有料プランの利用枠、初心者でもわかる入れ方をまとめました。" />
+  <meta property="og:title" content="【初心者向け】Antigravityの入れ方とできること完全ガイド" />
+  <meta property="og:description" content="初心者でも迷わないGoogle Antigravityの入れ方を実体験＆公式スクショ付きで解説。できること・利用枠・メリットデメリット・Q&Aまで網羅。" />
   <meta property="og:url" content="https://wakashi.jp/blog-antigravity.html" />
   <meta property="og:image" content="https://wakashi.jp/ag-download.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "headline": "Antigravityが楽すぎる件について（画像付き・入れ方ガイド）",
-    "description": "AntigravityでRobloxやWebアプリ、サイト制作をしている体験談と、初心者でも迷わない入れ方・パソコン版以外の使い方を公式スクショ付きでまとめました。",
+    "headline": "【初心者向け】Antigravityの入れ方とできること完全ガイド",
+    "description": "初心者でも迷わないGoogle Antigravityの入れ方を実体験＆公式スクショ付きで解説。できること・無料/有料の利用枠・メリットデメリット・注意点・Q&Aまで網羅。",
     "datePublished": "2026-12-29",
     "dateModified": "2026-12-30",
     "author": {
@@ -118,10 +118,15 @@
       line-height: 1.45;
     }
     h2 {
-      margin: 34px 0 14px;
+      margin: 36px 0 14px;
       font-size: 19px;
       padding-left: 12px;
       border-left: 4px solid var(--blue);
+    }
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 16.5px;
+      color: var(--ink);
     }
     p {
       margin: 0 0 16px;
@@ -135,6 +140,19 @@
       color: #333333;
     }
     li { margin-bottom: 8px; }
+    .conclusion-box {
+      background: var(--soft);
+      border: 1px solid #cfe3f8;
+      border-left: 5px solid var(--blue);
+      padding: 18px 20px;
+      margin: 18px 0 24px;
+    }
+    .conclusion-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      margin: 0 0 6px;
+    }
     .toc-box {
       background: var(--bg-soft);
       border: 1px solid var(--line);
@@ -174,15 +192,17 @@
       font-size: 13.5px;
       font-weight: 500;
     }
-    .toc-sub li {
-      margin-bottom: 4px;
-    }
+    .toc-sub li { margin-bottom: 4px; }
     .toc-box a {
       color: var(--blue);
       text-decoration: none;
     }
-    .toc-box a:hover {
-      text-decoration: underline;
+    .toc-box a:hover { text-decoration: underline; }
+    .feature-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      padding: 18px 20px;
+      margin: 18px 0;
     }
     .plan-table {
       width: 100%;
@@ -202,17 +222,25 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    .feature-box {
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0 22px;
+    }
+    @media (max-width: 640px) {
+      .pros-cons { grid-template-columns: 1fr; }
+    }
+    .pc-card {
       background: var(--bg-soft);
       border: 1px solid var(--line);
-      padding: 18px 20px;
-      margin: 18px 0;
+      padding: 16px 18px;
     }
-
-    /* Step-by-step ↓ Flow */
-    .flow-wrap {
-      margin: 20px 0 28px;
+    .pc-card h3 {
+      margin: 0 0 10px;
+      font-size: 15.5px;
     }
+    .flow-wrap { margin: 20px 0 28px; }
     .flow-step {
       background: var(--bg-soft);
       border: 1px solid var(--line);
@@ -268,9 +296,7 @@
       color: var(--blue);
       user-select: none;
     }
-    .os-dropdown summary::-webkit-details-marker {
-      display: none;
-    }
+    .os-dropdown summary::-webkit-details-marker { display: none; }
     .os-summary-hint {
       font-size: 12.5px;
       font-weight: 600;
@@ -283,9 +309,7 @@
       transition: transform 0.2s ease;
       flex-shrink: 0;
     }
-    .os-dropdown[open] .os-chevron {
-      transform: rotate(180deg);
-    }
+    .os-dropdown[open] .os-chevron { transform: rotate(180deg); }
     .os-dropdown-body {
       padding: 4px 16px 16px;
       border-top: 1px solid var(--line);
@@ -333,23 +357,22 @@
       color: #243b53;
       margin-top: 10px;
     }
-    .summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0 18px;
-      font-size: 14.5px;
-    }
-    .summary-table th, .summary-table td {
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: top;
-    }
-    .summary-table th {
-      width: 28%;
+    .faq-item {
       background: var(--bg-soft);
-      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .faq-q {
       font-weight: 700;
+      color: var(--blue);
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+    .faq-a {
+      margin: 0;
+      font-size: 14.5px;
+      color: #333333;
     }
     .cta-box {
       margin-top: 28px;
@@ -401,18 +424,29 @@
         <span class="tag">アプリ開発</span>
         <time datetime="2026-12-30">2026.12.30</time>
       </div>
-      <h1>Antigravityが楽すぎる件について</h1>
+      <h1>【初心者向け】Antigravityの入れ方とできること完全ガイド</h1>
 
       <p>
-        最近使っているGoogleのAI開発ツール<strong>「Google Antigravity（アンチグラビティ）」</strong>が、正直あまりにも楽すぎて驚いています。ちょっと前までは全部自分で調べてコードを書いていたことが、やりたいことを日本語で伝えるだけでどんどん進んでいきます。
+        「アプリやホームページを作ってみたいけど、プログラミングの勉強から始めるのはハードルが高い…」「話題のGoogle Antigravityが気になるけど、入れ方や無料でどこまで使えるのかが分からない」と悩んでいませんか？
       </p>
+      <p>
+        実は僕自身、普段は学校に通う中学生ですが、このブログサイト（<code>wakashi.jp</code>）や家族向けのWebアプリ「<a href="./blog-wakashi-app.html">わかし</a>」、さらにロブロックス（Roblox）のワールド制作まで、<strong>基本的にはGoogle Antigravityに手伝ってもらいながら作っています</strong>。この記事では、実際に使っているからこそ分かった「できること・利用枠の仕組み・初心者でも迷わない入れ方・注意点」をすべて分かりやすくまとめました。
+      </p>
+
+      <div class="conclusion-box">
+        <div class="conclusion-title">この記事の結論</div>
+        <p style="margin: 0; font-size: 14.5px;">
+          Google Antigravityは、<strong>個人のGoogleアカウントさえあれば無料（Freeプラン）で5分ほどで導入でき、日本語でお願いするだけでWebアプリ制作・ブラウザ操作・Roblox制作までこなせるAI開発ツール</strong>です。
+        </p>
+      </div>
 
       <nav class="toc-box" aria-label="ページ内マップ">
         <div class="toc-title">このページの目次（サイト内マップ）</div>
         <ol class="toc-list">
           <li><a href="#can-do">Antigravityでできること</a></li>
+          <li><a href="#ai-made">【実体験】このサイトもアプリもAIで作った話</a></li>
           <li><a href="#quota">利用枠・料金プランについて（無料でも使える？）</a></li>
-          <li><a href="#ai-made">実はこのサイトも基本的にAIに作らせています</a></li>
+          <li><a href="#pros-cons">使って分かったメリット・デメリットと注意点</a></li>
           <li>
             <a href="#how-to-install">初心者でもできる！Antigravityの入れ方</a>
             <ul class="toc-sub">
@@ -423,67 +457,88 @@
               <li><a href="#step-5">STEP 5：あとはチャットでお願いするだけ！</a></li>
             </ul>
           </li>
+          <li><a href="#faq">よくある質問（Q&amp;A）</a></li>
           <li><a href="#summary">まとめ</a></li>
         </ol>
       </nav>
 
       <h2 id="can-do">Antigravityでできること</h2>
       <p>
-        Antigravityはただ質問に答えるだけのチャットAIではなく、パソコンやスマホ・クラウド上で<strong>実際の作業まで代行してくれるAIエージェント</strong>です。主なできることは次のとおりです。
+        Antigravityは「質問に文章で答えるだけ」のチャットAIとは違い、パソコンやスマホ・クラウド上で<strong>実際の作業そのものを代行してくれるAIエージェント</strong>です。初心者でもすぐ恩恵を感じられる主な機能は次のとおりです。
       </p>
       <div class="feature-box">
         <ul>
-          <li><strong>Webアプリ・ホームページ制作</strong>：「こんな機能がほしい」「ここを直したい」と日本語で伝えるだけで、画面デザインからプログラム作成・修正まで一気に進められます。</li>
-          <li><strong>ロブロックス（Roblox）のワールド制作</strong>：Roblox Studioとつないで、ワールドのオブジェクト配置やスクリプトの作成まで手伝ってくれます。</li>
-          <li><strong>ブラウザの自動操作・動作確認</strong>：コードを書くだけでなく、実際にブラウザを開いて画面の見た目チェックや設定作業、アップロードまで自動でやってくれます。</li>
-          <li><strong>スマホからの遠隔操作・クラウド実行</strong>：パソコン版だけでなく、Web版やスマホアプリから自宅のPCを操作したり、クラウド上で作業を進めたりできます。</li>
-          <li><strong>定期実行やマルチタスク</strong>：複数の作業を同時にお願いしたり、決まった時間に自動で動かすような設定も可能です。</li>
+          <li><strong>Webアプリ・ホームページ制作</strong>：「自己紹介ブログを作りたい」「ここをスマホでも見やすく直して」と日本語で伝えるだけで、HTML/CSS/JavaScriptなどの作成や修正を自動で行ってくれます。</li>
+          <li><strong>ロブロックス（Roblox）のワールド制作</strong>：Roblox Studioと連携し、ワールド内のオブジェクト配置やスクリプト（動き）の作成までサポートしてくれます。</li>
+          <li><strong>ブラウザの自動操作・動作確認</strong>：作ったページを実際にブラウザで開き、エラーが出ていないか確認したり、公開作業（アップロード）まで進めてくれます。</li>
+          <li><strong>スマホからの遠隔操作・クラウド実行</strong>：パソコン版だけでなく、Web版やスマホアプリから自宅PCを遠隔操作したり、クラウド上で作業を続けたりできます。</li>
+          <li><strong>作業の並列実行・自動化</strong>：複数の作業を同時に進めたり、決まった時間に自動で動かす設定も可能です。</li>
         </ul>
       </div>
 
+      <h2 id="ai-made">【実体験】このサイトもアプリもAIで作った話</h2>
+      <p>
+        正直に言うと、いま見てもらっているこのブログサイト（<code>wakashi.jp</code>）や、家族で使えるお手伝い・お小遣い管理Webアプリ「<a href="./blog-wakashi-app.html">わかし</a>」は、<strong>基本的にAntigravityに作らせています</strong>。
+      </p>
+      <p>
+        以前は「HTMLって何から書けばいいんだろう」と調べながら進めていましたが、Antigravityを使うようになってからは「この色味のままデザインを直して」「ここに目次を入れて」「スマホ用のメニューボタンを追加して」と伝えるだけで形になります。さらに公開後の画面確認までブラウザ操作でチェックしてくれるので、アイデアを思いついたその日に公開できるのが本当に便利です。
+      </p>
+
       <h2 id="quota">利用枠・料金プランについて（無料でも使える？）</h2>
       <p>
-        「こんなにいろいろできてお金はかかるの？」と気になる人も多いと思いますが、<strong>個人のGoogleアカウントがあれば無料から使い始められます</strong>。どのプランでもPCアプリ・Web版・モバイル版・ブラウザ操作などの基本機能はすべて利用でき、プランによって<strong>利用枠（回数・量の上限）の回復スピード</strong>や使えるモデルが変わります。
+        「高機能だけど有料なんじゃないの？」と思われがちですが、<strong>個人のGoogleアカウントがあれば無料から使えます</strong>。どのプランでもPCアプリ・Web版・モバイル版・ブラウザ操作などの基本機能はすべて使えて、プランによって<strong>利用枠（使える量）の回復スピード</strong>や選べるモデルが変わります。
       </p>
 
       <table class="plan-table">
         <tr>
           <th>プラン</th>
           <th>利用枠の回復</th>
-          <th>特徴</th>
+          <th>特徴・おすすめな人</th>
         </tr>
         <tr>
           <td><strong>Free（無料） / Google AI Plus</strong></td>
           <td>1週間ごと（Weekly）</td>
-          <td>個人Googleアカウントだけで無料で利用可能。まずは試してみたい人や趣味の制作にぴったりです。</td>
+          <td>個人Googleアカウントだけで無料利用が可能。まずは試したい人や週末の趣味開発にぴったりです。</td>
         </tr>
         <tr>
           <td><strong>Google AI Pro（有料）</strong></td>
           <td>5時間ごと（＋週間上限アップ）</td>
-          <td>5時間ごとに利用枠が回復するため、毎日ガッツリ開発したい人向け。上位モデルや追加のAIクレジットも使えます。</td>
+          <td>5時間ごとに利用枠が回復するため、毎日ガッツリ開発したい人向け。上位モデルや追加AIクレジットも使えます。</td>
         </tr>
         <tr>
           <td><strong>Google AI Ultra（最上位）</strong></td>
           <td>5時間ごと（最大上限）</td>
-          <td>5時間枠・週間枠ともに最大の上限で、大規模な開発やヘビーな作業に向いています。</td>
+          <td>5時間枠・週間枠ともに最大の上限。大規模な開発やヘビーな作業に向いています。</td>
         </tr>
       </table>
 
       <div class="tip-note" style="margin-bottom: 20px;">
-        <strong>利用枠の減り方のポイント：</strong>1回のやり取りで「AIがどれだけ作業したか」に応じて枠を消費します。ちょっとした文字修正なら少ししか減らず、何ページも一気に作ったりブラウザで長時間作業させたりすると多めに消費する仕組みです。
+        <strong>利用枠を長持ちさせるコツ：</strong>利用枠は「1回のお願いでAIがどれだけ作業したか」に応じて消費されます。細かい修正を1つずつ頼めば消費は少なく、何ページも一気に作ったり長時間のブラウザ操作を任せたりすると多く消費します。
       </div>
 
-      <h2 id="ai-made">実はこのサイトも基本的にAIに作らせています</h2>
-      <p>
-        白状すると、いま見てもらっているこのブログサイト（<code>wakashi.jp</code>）や、家族向けのWebアプリ「<a href="./blog-wakashi-app.html">わかし</a>」も、<strong>基本的にはAntigravity（AI）に作らせています</strong>。
-      </p>
-      <p>
-        デザインの雰囲気やボタンの配置、細かい修正までチャットで頼むとそのまま実装して公開・動作確認までやってくれるので、アイデアを思いついた瞬間にすぐ試せるのが本当に便利です。
-      </p>
+      <h2 id="pros-cons">使って分かったメリット・デメリットと注意点</h2>
+      <div class="pros-cons">
+        <div class="pc-card">
+          <h3 style="color: var(--blue);">メリット</h3>
+          <ul>
+            <li>専門知識が少なくても日本語で指示できる</li>
+            <li>コード作成だけでなくブラウザ確認まで自動</li>
+            <li>無料プランでも一通りの機能を体験できる</li>
+          </ul>
+        </div>
+        <div class="pc-card">
+          <h3 style="color: #b45309;">デメリット・注意点</h3>
+          <ul>
+            <li>無料プランは1週間ごとの回復なので、使いすぎると待ち時間が発生する</li>
+            <li>「何を作りたいか」を曖昧に頼むとイメージと違うものができやすい</li>
+            <li>公開や削除などの大事な操作前は、内容を自分で確認するのが安心</li>
+          </ul>
+        </div>
+      </div>
 
       <h2 id="how-to-install">初心者でもできる！Antigravityの入れ方（↓順番どおりに進めるだけ）</h2>
       <p>
-        プログラミングが初めての人でも迷わないように、上から順番に「↓」に沿って進めるだけで入れられる手順をまとめました。
+        パソコン操作に慣れていない人でも迷わないように、上から「↓」の順番どおりに進めるだけで使える手順をまとめました。
       </p>
 
       <div class="flow-wrap">
@@ -503,9 +558,9 @@
 
         <div class="flow-step" id="step-2">
           <span class="step-badge">STEP 2</span>
-          <h3>使っている端末に合わせてダウンロード・準備する</h3>
+          <h3>端末に合わせてダウンロード・準備する</h3>
           <p>
-            ダウンロード画面（<a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a>）が開いたら、自分の端末に合わせて選びます（Linux向け <code>.deb</code> / <code>.AppImage</code> や Web版 <a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a>、VS Code拡張機能・CLI <code>agy</code> もあります）。
+            ダウンロード画面（<a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a>）が開いたら、自分の端末に合わせて選びます（Linux向け <code>.deb</code> / <code>.AppImage</code> や、インストール不要のWeb版 <a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a>、VS Code拡張機能・CLI <code>agy</code> もあります）。
           </p>
           <figure class="shot-figure">
             <img src="./ag-download.png" alt="Google Antigravity のダウンロードページ" />
@@ -528,7 +583,7 @@
                 <span class="os-chevron" aria-hidden="true">▼</span>
               </summary>
               <div class="os-dropdown-body">
-                <div class="os-mini-step">1. ダウンロード画面で <strong>Windows</strong> タブを選び、<strong>「x64 版をダウンロード」</strong>をクリック（ARM64版もあり）。</div>
+                <div class="os-mini-step">1. ダウンロード画面で <strong>Windows</strong> タブを選び、<strong>「x64 版をダウンロード」</strong>をクリック（Windows 10 64bit / 11対応。ARM64版もあり）。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
                 <div class="os-mini-step">2. ダウンロードした <code>.exe</code> ファイルをダブルクリックして開く。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
@@ -542,7 +597,7 @@
                 <span class="os-chevron" aria-hidden="true">▼</span>
               </summary>
               <div class="os-dropdown-body">
-                <div class="os-mini-step">1. ダウンロード画面で <strong>macOS</strong> タブを選び、M1〜M4のMacは<strong>「Apple Silicon 版」</strong>（それ以外は「Intel 版」）をダウンロード。</div>
+                <div class="os-mini-step">1. ダウンロード画面で <strong>macOS</strong> タブを選び、M1〜M4のMacは<strong>「Apple Silicon 版」</strong>（それ以外は「Intel 版」）をダウンロード（macOS 13以降対応）。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
                 <div class="os-mini-step">2. ダウンロードした <code>Antigravity.dmg</code> を開く。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
@@ -556,7 +611,7 @@
                 <span class="os-chevron" aria-hidden="true">▼</span>
               </summary>
               <div class="os-dropdown-body">
-                <div class="os-mini-step">1. ダウンロード画面の <strong>Android</strong> / <strong>iOS</strong> タブ（またはQRコード・ストア）から「Google Antigravity」アプリを入れる。</div>
+                <div class="os-mini-step">1. ダウンロード画面の <strong>Android</strong> / <strong>iOS</strong> タブ（またはQRコード・ストア）から「Google Antigravity」アプリを入れる（Android 14以降 / iOS・iPadOS 26以降対応）。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
                 <div class="os-mini-step">2. アプリを開いて Googleアカウントでログインし、通知をオンにする。</div>
                 <div class="os-mini-arrow" aria-hidden="true">↓</div>
@@ -595,9 +650,30 @@
         </div>
       </div>
 
+      <h2 id="faq">よくある質問（Q&amp;A）</h2>
+      <div class="faq-item">
+        <p class="faq-q">Q. プログラミングの知識がまったくなくても使えますか？</p>
+        <p class="faq-a">A. はい、使えます。僕も最初は手探りでしたが、「こういう見た目にしたい」「このボタンを押したら動くようにして」と日本語で具体的に伝えるだけで形にしてくれます。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">Q. パソコンにソフトを入れたくない場合はどうすればいいですか？</p>
+        <p class="faq-a">A. ブラウザから <a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">antigravity.google.com</a> を開けば、インストール不要のWeb版をそのまま試すことができます。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">Q. 無料プランで利用枠がなくなったらどうなりますか？</p>
+        <p class="faq-a">A. 無料（Free）プランの利用枠は1週間ごとに回復するため、回復を待つか、5時間ごとに回復する Google AI Pro などの有料プランへアップグレードすることで続けて使えます。</p>
+      </div>
+
       <h2 id="summary">まとめ</h2>
+      <div class="feature-box">
+        <ul style="margin-bottom: 0;">
+          <li><strong>日本語で頼むだけ</strong>：Webアプリ制作・サイト構築・ブラウザ操作・Roblox制作までAIに任せられる。</li>
+          <li><strong>無料から始められる</strong>：個人GoogleアカウントがあればFreeプラン（1週間ごとに回復）で全機能を体験できる。</li>
+          <li><strong>5ステップで導入完了</strong>：公式サイトから自分のOS（Windows / Mac / モバイル）に合わせて入れればすぐ使える。</li>
+        </ul>
+      </div>
       <p>
-        インストールして Google アカウントでログインするだけなので、初心者でも数分で始められます。ロブロックスのワールド制作も、Webアプリ開発も、ちょっとしたブログ作りも、AIを相棒にすると一気に楽しくなるのでぜひ試してみてください！
+        まずは下の公式サイトからインストーラーをダウンロード（またはWeb版をブラウザで開く）して、「自己紹介ページを作って」と1回チャットでお願いするところから試してみてください！
       </p>
 
       <div class="cta-box">
