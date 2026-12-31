@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google ウォレット用オリジナルチケット作成ツール｜わかし（wakashi.jp）</title>
+  <meta name="description" content="イベントや文化祭、家族のお手伝い券などのオリジナルチケットを作成してGoogle ウォレットに追加できる無料Webツールです。" />
+  <link rel="canonical" href="https://wakashi.jp/wallet.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Google ウォレット用オリジナルチケット作成ツール｜わかし" />
+  <meta property="og:description" content="好きなタイトル・日時・QRコードでオリジナルチケットを作成し、Google ウォレットに追加できる無料Webツールです。" />
+  <meta property="og:url" content="https://wakashi.jp/wallet.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8433222267343520"
+     crossorigin="anonymous"></script>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0e8dd;
+      --bg-soft: #faf7f2;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #5f6368;
+      --blue: #0474da;
+      --blue-dark: #035eb3;
+      --soft: #eef5fc;
+      --line: #e5ded3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.85;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 36px 20px 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
+    .brand { text-decoration: none; color: var(--ink); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; gap: 10px; }
+    .dot { width: 16px; height: 16px; border-radius: 50% 50% 0 0; background: var(--blue); display: inline-block; }
+    .back-link { text-decoration: none; color: var(--blue); font-size: 14px; font-weight: 600; }
+    .main-card {
+      background: var(--card);
+      padding: 34px 28px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      margin-bottom: 28px;
+    }
+    h1 { margin: 0 0 10px; font-size: 25px; line-height: 1.4; }
+    .lead { margin: 0 0 24px; font-size: 15px; color: var(--muted); }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .tool-grid { grid-template-columns: 1fr; }
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+    .form-group input, .form-group select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--bg-soft);
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      color: var(--ink);
+      border-radius: 8px;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+    .btn-submit {
+      width: 100%;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 20px;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      transition: background 0.2s ease;
+    }
+    .btn-submit:hover { background: var(--blue-dark); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* Live Wallet Pass Preview */
+    .preview-wrap {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      padding: 20px;
+      border-radius: 16px;
+    }
+    .preview-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+    .wallet-pass {
+      background: #0474da;
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+      transition: background 0.25s ease;
+    }
+    .pass-issuer { font-size: 12.5px; font-weight: 700; opacity: 0.9; margin-bottom: 10px; }
+    .pass-sub { font-size: 12px; opacity: 0.85; }
+    .pass-title { font-size: 21px; font-weight: 700; line-height: 1.35; margin: 2px 0 16px; }
+    .pass-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      padding-top: 12px;
+      font-size: 12.5px;
+    }
+    .pass-meta span { display: block; opacity: 0.8; font-size: 11px; }
+    .pass-meta strong { font-size: 13px; }
+    .pass-qr-box {
+      margin-top: 16px;
+      background: #ffffff;
+      color: #222222;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .result-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      display: none;
+      font-size: 14px;
+    }
+    .result-box.is-ok { display: block; background: var(--soft); border: 1px solid #b9dbf9; }
+    .result-box.is-warn { display: block; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+    .gwallet-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      background: #1f1f1f;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      width: 100%;
+    }
+    .gwallet-btn:hover { background: #000000; }
+    h2 {
+      margin: 28px 0 14px;
+      font-size: 18px;
+      padding-left: 12px;
+      border-left: 4px solid var(--blue);
+    }
+    ul { margin: 0 0 14px; padding-left: 20px; font-size: 14.5px; color: #333333; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="./" class="brand"><span class="dot"></span>わかし（WAKASHI）</a>
+      <a href="./" class="back-link">← トップへ戻る</a>
+    </div>
+
+    <main class="main-card">
+      <h1>Google ウォレット用チケット作成ツール</h1>
+      <p class="lead">
+        イベントや文化祭、家族のお手伝い券などのオリジナルチケットを入力して、<strong>Google ウォレットに追加できるリンク</strong>を発行する無料Webツールです。
+      </p>
+
+      <div class="tool-grid">
+        <form id="wallet-form">
+          <div class="form-group">
+            <label for="f-title">チケット名（必須）</label>
+            <input type="text" id="f-title" maxlength="60" placeholder="例：文化祭 入場チケット / 肩たたき券" required />
+          </div>
+          <div class="form-group">
+            <label for="f-subtitle">サブタイトル・区分</label>
+            <input type="text" id="f-subtitle" maxlength="50" placeholder="例：一般チケット / 特別パス" />
+          </div>
+          <div class="form-group">
+            <label for="f-issuer">発行元・主催者名</label>
+            <input type="text" id="f-issuer" maxlength="40" value="わかし（wakashi.jp）" />
+          </div>
+          <div class="form-group">
+            <label for="f-date">日時</label>
+            <input type="text" id="f-date" maxlength="40" placeholder="例：2026年12月31日 14:00" />
+          </div>
+          <div class="form-group">
+            <label for="f-note">座席・メモ</label>
+            <input type="text" id="f-note" maxlength="80" placeholder="例：Aブロック 12番 / 1回有効" />
+          </div>
+          <div class="form-group">
+            <label for="f-qr">QRコードの値（空欄なら自動発行）</label>
+            <input type="text" id="f-qr" maxlength="160" placeholder="例：WAKASHI-2026-001" />
+          </div>
+          <div class="form-group">
+            <label for="f-color">カードの色</label>
+            <select id="f-color">
+              <option value="#0474da">わかしブルー（#0474da）</option>
+              <option value="#1e293b">ダークネイビー（#1e293b）</option>
+              <option value="#0f766e">ディープグリーン（#0f766e）</option>
+              <option value="#c2410c">ウォームオレンジ（#c2410c）</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit" id="submit-btn">チケットを作成する</button>
+
+          <div class="result-box" id="result-box"></div>
+        </form>
+
+        <div class="preview-wrap">
+          <div class="preview-label">プレビュー（イメージ）</div>
+          <div class="wallet-pass" id="preview-card">
+            <div class="pass-issuer" id="p-issuer">わかし（wakashi.jp）</div>
+            <div class="pass-sub" id="p-sub">オリジナルチケット</div>
+            <div class="pass-title" id="p-title">文化祭 入場チケット</div>
+            <div class="pass-meta">
+              <div>
+                <span>日時</span>
+                <strong id="p-date">未設定</strong>
+              </div>
+              <div>
+                <span>メモ・詳細</span>
+                <strong id="p-note">未設定</strong>
+              </div>
+            </div>
+            <div class="pass-qr-box">
+              QRコード：<span id="p-qr">自動発行</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2>このツールについて（仕組みと注意点）</h2>
+      <ul>
+        <li>入力した内容をもとに、Cloudflare Workers 上の署名APIが Google Wallet Generic Pass 用のリンクを生成します。</li>
+        <li>Google ウォレットへ追加するには、スマートフォンで生成された「Google ウォレットに追加」ボタンを押してください。</li>
+        <li>作成されたチケットは個人のイベント・整理券・プレゼント券などの用途向けです。商用や公式チケットの偽造などには利用しないでください。</li>
+      </ul>
+    </main>
+
+    <footer>
+      <a href="./">トップページ</a>
+      <a href="./app.html">アプリ</a>
+      <a href="./about.html">運営者情報</a>
+      <a href="https://forms.gle/zndFz3BnqcdR2dR86" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var WORKER_URL = "https://wakashi-wallet.fukuwadai-metro.workers.dev/api/create-pass";
+      var fTitle = document.getElementById("f-title");
+      var fSub = document.getElementById("f-subtitle");
+      var fIssuer = document.getElementById("f-issuer");
+      var fDate = document.getElementById("f-date");
+      var fNote = document.getElementById("f-note");
+      var fQr = document.getElementById("f-qr");
+      var fColor = document.getElementById("f-color");
+      var previewCard = document.getElementById("preview-card");
+
+      function updatePreview() {
+        document.getElementById("p-title").textContent = fTitle.value.trim() || "文化祭 入場チケット";
+        document.getElementById("p-sub").textContent = fSub.value.trim() || "オリジナルチケット";
+        document.getElementById("p-issuer").textContent = fIssuer.value.trim() || "わかし（wakashi.jp）";
+        document.getElementById("p-date").textContent = fDate.value.trim() || "未設定";
+        document.getElementById("p-note").textContent = fNote.value.trim() || "未設定";
+        document.getElementById("p-qr").textContent = fQr.value.trim() || "自動発行";
+        previewCard.style.background = fColor.value || "#0474da";
+      }
+
+      [fTitle, fSub, fIssuer, fDate, fNote, fQr, fColor].forEach(function (el) {
+        el.addEventListener("input", updatePreview);
+        el.addEventListener("change", updatePreview);
+      });
+      updatePreview();
+
+      var form = document.getElementById("wallet-form");
+      var btn = document.getElementById("submit-btn");
+      var resultBox = document.getElementById("result-box");
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        btn.disabled = true;
+        btn.textContent = "作成中...";
+        resultBox.className = "result-box";
+        resultBox.innerHTML = "";
+
+        try {
+          var res = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: fTitle.value,
+              subtitle: fSub.value,
+              issuerName: fIssuer.value,
+              eventDate: fDate.value,
+              seatOrNote: fNote.value,
+              qrValue: fQr.value,
+              hexColor: fColor.value
+            })
+          });
+          var data = await res.json();
+          if (res.ok && data.saveUrl) {
+            resultBox.className = "result-box is-ok";
+            resultBox.innerHTML = '<strong>チケットの準備ができました！</strong><a class="gwallet-btn" target="_blank" rel="noopener noreferrer" href="' + data.saveUrl + '">Google ウォレットに追加 →</a>';
+          } else {
+            resultBox.className = "result-box is-warn";
+            resultBox.textContent = data.message || "現在準備中です。";
+          }
+        } catch (err) {
+          resultBox.className = "result-box is-warn";
+          resultBox.textContent = "通信エラーが発生しました。時間をおいて再度お試しください。";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "チケットを作成する";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
